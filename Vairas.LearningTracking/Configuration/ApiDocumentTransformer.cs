@@ -18,7 +18,6 @@ public sealed class ApiDocumentTransformer:IOpenApiDocumentTransformer
             operation.Responses??=new();
             foreach(var status in new[]{"400","401","403","404","409","422","503"})
                 operation.Responses.TryAdd(status,new OpenApiResponse{Description="ProblemDetails with stable code and correlationId; another school's state is never disclosed."});
-            if(path.Contains("/delegated/",StringComparison.Ordinal))operation.Description=(operation.Description??"")+" Requires scheduling.mcp.write, an independently validated X-User-Authorization token and an exact X-Confirmation-ID.";
         }
         foreach(var (path,item) in d.Paths)
         foreach(var (method,operation) in item.Operations!)
