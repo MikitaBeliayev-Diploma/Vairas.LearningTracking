@@ -5,6 +5,16 @@ readiness, completion and document-source facts (ASP.NET Core 10, PostgreSQL, EF
 Scheduling and School events and publishes learning events through an outbox. School owns tenancy; Scheduling owns
 lessons; Documents renders certificates from Learning's authoritative facts.
 
+## Readiness approval invalidation
+
+An approval is withdrawn only for the enrollment a change concerns: its own facts, confirmations or requirement
+version, a change of the enrollment itself in School (group, programme, status), or its approver losing assessor
+authority. A School revision that concerns other learners leaves it untouched. On `SchoolLearningAuthorityChanged`
+the service re-checks every enrollment that still holds an approval against School's current state (one authority
+read and one approver check per such enrollment), so missed revisions and redelivered events are harmless. Without
+the broker, School changes are noticed when a command touches the enrollment and when evidence or readiness is
+evaluated.
+
 ## Projects
 
 | Project | Responsibility |

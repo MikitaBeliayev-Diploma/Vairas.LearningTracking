@@ -9,6 +9,9 @@ internal sealed class TestWorld : ILearningOwners,IChecklistRegistry
     public readonly Guid School=Guid.NewGuid(),Enrollment=Guid.NewGuid(),Student=Guid.NewGuid(),Teacher=Guid.NewGuid(),Group=Guid.NewGuid(),Branch=Guid.NewGuid(),Vehicle=Guid.NewGuid();
     public readonly Guid AdminUser=Guid.NewGuid(),TeacherUser=Guid.NewGuid(),StudentUser=Guid.NewGuid(),ChecklistId=Guid.NewGuid(),PracticalLesson=Guid.NewGuid(),TheoryLesson=Guid.NewGuid();
     public readonly Guid Topic=Guid.NewGuid(),FinalDefinition=Guid.NewGuid(),MidtermDefinition=Guid.NewGuid();
+    /// <summary>A second learner of the same school with an enrollment, group and lessons of their own.</summary>
+    public readonly Guid PeerEnrollment=Guid.NewGuid(),PeerStudent=Guid.NewGuid(),PeerStudentUser=Guid.NewGuid(),PeerGroup=Guid.NewGuid(),PeerPracticalLesson=Guid.NewGuid(),PeerTheoryLesson=Guid.NewGuid();
+    public long PeerEnrollmentRevision=1;
     public Guid Program,ProgramVersion;
     public bool PolicyAvailable=true,SourceAvailable=true,AuthorityAvailable=true,GrantAssessor=true,AssociationAvailable=true;
     public long EnrollmentRevision=1,SchoolRevision=1;
@@ -26,25 +29,30 @@ internal sealed class TestWorld : ILearningOwners,IChecklistRegistry
         Store=Memory;
         Sources[PracticalLesson]=new(PracticalLesson,School,1,TrainingKind.Practical,true,true,Clock.Now.AddHours(-2),Clock.Now.AddHours(-1),null,Teacher,Enrollment,Student,Vehicle,null);
         Sources[TheoryLesson]=new(TheoryLesson,School,1,TrainingKind.Theory,true,true,Clock.Now.AddHours(-3),Clock.Now.AddHours(-2),1,Teacher,null,null,null,Group);
+        Sources[PeerPracticalLesson]=new(PeerPracticalLesson,School,1,TrainingKind.Practical,true,true,Clock.Now.AddHours(-5),Clock.Now.AddHours(-4),null,Teacher,PeerEnrollment,PeerStudent,Vehicle,null);
+        Sources[PeerTheoryLesson]=new(PeerTheoryLesson,School,1,TrainingKind.Theory,true,true,Clock.Now.AddHours(-7),Clock.Now.AddHours(-6),1,Teacher,null,null,null,PeerGroup);
     }
     public LearningService Service=>new(Store,this,this,Clock);
     public LearningActor Admin=>new(Guid.NewGuid(),AdminUser,null,null,Clock.Now.AddSeconds(30),Guid.NewGuid().ToString("D"));
     public LearningActor Instructor=>new(Guid.NewGuid(),TeacherUser,null,Teacher,Clock.Now.AddSeconds(30),Guid.NewGuid().ToString("D"));
     public LearningActor Learner=>new(Guid.NewGuid(),StudentUser,Student,null,Clock.Now.AddSeconds(30),Guid.NewGuid().ToString("D"));
+    public LearningActor Peer=>new(Guid.NewGuid(),PeerStudentUser,PeerStudent,null,Clock.Now.AddSeconds(30),Guid.NewGuid().ToString("D"));
     public ChecklistPolicy Policy=>new(ChecklistId,School,"B","synthetic","https://synthetic.invalid/checklist","test-only",AdminUser,new(2026,11,23,12,0,0,TimeSpan.Zero),new(2026,1,1),new(2027,1,1),true,
         ["Identity","ActualInterval","TeachingMinutes","Distance","Topics"],["Programme","Sources","ConfirmedPracticalRecords","ConfirmedTheoryAttendance","NoPendingReviews"]);
     public ChecklistPolicy? Find(Guid version,Guid school,string category,string pathway,DateOnly date)=>PolicyAvailable && version==ChecklistId && school==School && category=="B" && pathway=="synthetic"?Policy:null;
     public Task<LearningAuthority> AuthorityAsync(Guid school,Guid actor,Guid? enrollment,Guid? teacher,Guid? group,CancellationToken ct)
     {
         if(!AuthorityAvailable)throw LearningErrors.Dependency();
-        if(school!=School || enrollment is not null && enrollment!=Enrollment)throw LearningErrors.Missing();
-        var allowed=actor==Guid.Empty || actor==AdminUser || actor==TeacherUser || actor==StudentUser;
-        return Task.FromResult(new LearningAuthority(school,actor,enrollment,enrollment is null?null:Student,enrollment is null && group is null?"":"B",enrollment is null?"":EnrollmentStatus,
-            SchoolRevision,enrollment is null?0:EnrollmentRevision,allowed,actor==AdminUser,actor==TeacherUser,actor==TeacherUser && GrantAssessor,actor==StudentUser,actor==TeacherUser,
-            group ?? (enrollment is null?null:Group),enrollment is null || !AssociationAvailable?null:ProgramVersion,group is null && enrollment is null?null:Branch,Clock.Now.AddSeconds(30),"synthetic current School authority"));
+        var peer=enrollment==PeerEnrollment;
+        if(school!=School || enrollment is not null && enrollment!=Enrollment && !peer)throw LearningErrors.Missing();
+        // Each learner may act only on their own enrollment; staff and the system actor are not bound to one.
+        var allowed=actor==Guid.Empty || actor==AdminUser || actor==TeacherUser || (peer?actor==PeerStudentUser:actor==StudentUser);
+        return Task.FromResult(new LearningAuthority(school,actor,enrollment,enrollment is null?null:peer?PeerStudent:Student,enrollment is null && group is null?"":"B",enrollment is null?"":peer?"Active":EnrollmentStatus,
+            SchoolRevision,enrollment is null?0:peer?PeerEnrollmentRevision:EnrollmentRevision,allowed,actor==AdminUser,actor==TeacherUser,actor==TeacherUser && GrantAssessor,actor==StudentUser || actor==PeerStudentUser,actor==TeacherUser,
+            group ?? (enrollment is null?null:peer?PeerGroup:Group),enrollment is null || !AssociationAvailable?null:ProgramVersion,group is null && enrollment is null?null:Branch,Clock.Now.AddSeconds(30),"synthetic current School authority"));
     }
     public Task<TrainingSource> SourceAsync(Guid school,Guid lesson,CancellationToken ct)=>SourceAvailable && school==School && Sources.TryGetValue(lesson,out var source)?Task.FromResult(source):throw LearningErrors.Dependency();
-    public Task<Roster> RosterAsync(Guid school,Guid group,long revision,DateTimeOffset from,DateTimeOffset to,CancellationToken ct)=>Task.FromResult(RosterOverride??new Roster(Group,School,1,[new(Enrollment,Student)]));
+    public Task<Roster> RosterAsync(Guid school,Guid group,long revision,DateTimeOffset from,DateTimeOffset to,CancellationToken ct)=>Task.FromResult(RosterOverride??(group==PeerGroup?new Roster(PeerGroup,School,1,[new(PeerEnrollment,PeerStudent)]):new Roster(Group,School,1,[new(Enrollment,Student)])));
     public Task<PlanningResources> ResourcesAsync(Guid school,Guid actor,Guid? enrollment,Guid? group,Guid teacher,CancellationToken ct)=>Task.FromResult(new PlanningResources(School,"B",Branch,[Teacher],[new(Enrollment,Student)],Clock.Now.AddSeconds(30)));
     public Task<Allocations> AllocationsAsync(Guid school,Guid[] enrollments,Guid[] groups,CancellationToken ct)=>Task.FromResult(new Allocations(School,1,Allocated));
     public Task<AssessmentAppointment> AppointmentAsync(Guid school,Guid appointment,CancellationToken ct)=>Task.FromResult(new AssessmentAppointment(School,Enrollment,FinalDefinition,Teacher,"Scheduled",Clock.Now.AddMinutes(-5),Clock.Now.AddMinutes(5)));
@@ -75,6 +83,21 @@ internal sealed class TestWorld : ILearningOwners,IChecklistRegistry
         var source=await Service.VerifySourceAsync(School,TheoryLesson,Instructor,default);
         var record=(await Service.TheoryAsync(null,new(School,TheoryLesson,source.SourceSnapshotId,60,[new(Enrollment,Student,attendance)]),Guid.NewGuid(),Instructor,default)).Value;
         return confirmed?(await Service.ConfirmTheoryAsync(School,record.RecordId,record.Revision,Guid.NewGuid(),Instructor,default)).Value:record;
+    }
+    /// <summary>Takes the second learner through programme start, confirmed practical and theory evidence, and an approved readiness decision.</summary>
+    public async Task ApprovedPeer()
+    {
+        await Service.ConsumeAsync(new(Guid.NewGuid(),"StudentEnrollmentStarted",1,"school",School,PeerEnrollment,1,Clock.Now,"enrollment-2","{}"),default);
+        await Service.StartAsync(new(School,PeerEnrollment,ProgramVersion),Guid.NewGuid(),Admin,default);
+        var practical=await Service.VerifySourceAsync(School,PeerPracticalLesson,Instructor,default);
+        var record=(await Service.PracticalAsync(null,new(School,PeerEnrollment,PeerPracticalLesson,ProgramVersion,practical.SourceSnapshotId,60,12,[Topic]),Guid.NewGuid(),Instructor,default)).Value;
+        record=(await Service.RespondAsync(School,record.RecordId,record.Revision,ResponseKind.Confirm,null,Guid.NewGuid(),Instructor,default)).Value;
+        await Service.RespondAsync(School,record.RecordId,record.Revision,ResponseKind.Confirm,null,Guid.NewGuid(),Peer,default);
+        var theory=await Service.VerifySourceAsync(School,PeerTheoryLesson,Instructor,default);
+        var attendance=(await Service.TheoryAsync(null,new(School,PeerTheoryLesson,theory.SourceSnapshotId,60,[new(PeerEnrollment,PeerStudent,Attendance.Present)]),Guid.NewGuid(),Instructor,default)).Value;
+        await Service.ConfirmTheoryAsync(School,attendance.RecordId,attendance.Revision,Guid.NewGuid(),Instructor,default);
+        var evaluation=(await Service.EvaluateAsync(School,PeerEnrollment,new(FinalDefinition),Guid.NewGuid(),Peer,default)).Value;
+        await Service.DecideAsync(School,PeerEnrollment,new(evaluation.EvaluationId,Decision.Approved,"Observed synthetic competence",evaluation.Revision),Guid.NewGuid(),Instructor,default);
     }
     public async Task<ReadinessResponse> Approved()
     {

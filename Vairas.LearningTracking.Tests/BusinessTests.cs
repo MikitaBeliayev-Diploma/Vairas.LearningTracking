@@ -262,6 +262,82 @@ public sealed class BusinessTests
         Assert.That(w.Memory.Rows.OfType<LessonSourceState>().Single().Freshness,Is.EqualTo(Freshness.Current));
         Assert.That((await w.Service.ProgressAsync(w.School,w.Enrollment,w.Learner,default)).PracticalMinutes,Is.Zero);
     }
+    private static async Task<(TestWorld World,IntegrationMessage Started)> ApprovedLearner()
+    {
+        var w=new TestWorld();await w.Published();
+        var started=new IntegrationMessage(Guid.NewGuid(),"StudentEnrollmentStarted",1,"school",w.School,w.Enrollment,1,w.Clock.Now,"enrollment-1","{}");
+        await w.Service.ConsumeAsync(started,default);await w.Practical(true);await w.Theory(true);
+        var evaluation=(await w.Service.EvaluateAsync(w.School,w.Enrollment,new(w.FinalDefinition),Guid.NewGuid(),w.Learner,default)).Value;
+        await w.Service.DecideAsync(w.School,w.Enrollment,new(evaluation.EvaluationId,Decision.Approved,"Competence observed",evaluation.Revision),Guid.NewGuid(),w.Instructor,default);
+        return (w,started);
+    }
+    private static ReadinessDecision Approval(TestWorld w,Guid? enrollment=null)=>w.Memory.Rows.OfType<ReadinessDecision>().Single(x=>x.Decision==Decision.Approved && x.EnrollmentId==(enrollment??w.Enrollment));
+    private static IntegrationMessage AuthorityChanged(TestWorld w,IntegrationMessage started,long revision)
+    {
+        w.SchoolRevision=revision;
+        return started with{EventId=Guid.NewGuid(),EventType="SchoolLearningAuthorityChanged",AggregateId=w.School,AggregateVersion=revision};
+    }
+    [Test]
+    public async Task School_change_that_does_not_concern_the_enrollment_keeps_its_approval_even_across_missed_revisions()
+    {
+        // AC-067/AC-081: another learner joining a group, a permission grant or any other School revision is not a change to
+        // this learner's prerequisites. Several revisions arriving at once must not escalate to a historical review either.
+        var (w,started)=await ApprovedLearner();
+        var foreign=AuthorityChanged(w,started,4);
+        await w.Service.ConsumeAsync(foreign,default);await w.Service.ConsumeAsync(foreign,default);
+        Assert.That(Approval(w).InvalidatedAt,Is.Null);
+        Assert.That(w.Memory.Rows.OfType<LearningAuditEvent>().Count(x=>x.Action=="ReadinessInvalidated"),Is.Zero);
+        Assert.That(w.Memory.Rows.OfType<SchoolSourceState>().Single().Revision,Is.EqualTo(4));
+    }
+    [Test]
+    public async Task Change_of_the_enrollment_itself_withdraws_its_approval_prospectively_and_only_once()
+    {
+        var (w,started)=await ApprovedLearner();
+        w.EnrollmentRevision=2;
+        await w.Service.ConsumeAsync(AuthorityChanged(w,started,2),default);
+        var approval=Approval(w);
+        Assert.That(approval.InvalidationReason,Is.EqualTo("ENROLLMENT_SOURCE_CHANGED"));Assert.That(approval.InvalidationScope,Is.EqualTo(InvalidationScope.ProspectiveOnly));
+        await w.Service.ConsumeAsync(AuthorityChanged(w,started,3),default);
+        Assert.That(w.Memory.Rows.OfType<LearningAuditEvent>().Count(x=>x.Action=="ReadinessInvalidated"),Is.EqualTo(1));
+    }
+    [Test]
+    public async Task Change_of_one_enrollment_withdraws_only_its_own_approval_among_learners_of_the_same_school()
+    {
+        // AC-067 "the affected approval", AC-081 isolated enrollments: two approved learners, School changes only the second.
+        var (w,started)=await ApprovedLearner();await w.ApprovedPeer();
+        Assert.That(Approval(w,w.PeerEnrollment).InvalidatedAt,Is.Null);Assert.That(Approval(w).InvalidatedAt,Is.Null,"The second learner's own evidence must not touch the first approval.");
+        w.PeerEnrollmentRevision=2;
+        await w.Service.ConsumeAsync(AuthorityChanged(w,started,2),default);
+        var affected=Approval(w,w.PeerEnrollment);
+        Assert.That(affected.InvalidationReason,Is.EqualTo("ENROLLMENT_SOURCE_CHANGED"));Assert.That(affected.InvalidationScope,Is.EqualTo(InvalidationScope.ProspectiveOnly));
+        Assert.That(Approval(w).InvalidatedAt,Is.Null);
+        var invalidations=w.Memory.Rows.OfType<LearningAuditEvent>().Where(x=>x.Action=="ReadinessInvalidated").ToArray();
+        Assert.That(invalidations.Select(x=>x.TargetId),Is.EqualTo(new[]{affected.Id}));
+        // The first learner's own change is still noticed afterwards, and the peer's withdrawn approval is not withdrawn twice.
+        w.EnrollmentRevision=2;
+        await w.Service.ConsumeAsync(AuthorityChanged(w,started,3),default);
+        Assert.That(Approval(w).InvalidationReason,Is.EqualTo("ENROLLMENT_SOURCE_CHANGED"));
+        Assert.That(w.Memory.Rows.OfType<LearningAuditEvent>().Count(x=>x.Action=="ReadinessInvalidated"),Is.EqualTo(2));
+    }
+    [Test]
+    public async Task Approver_losing_assessor_authority_withdraws_the_approval_they_gave()
+    {
+        var (w,started)=await ApprovedLearner();
+        w.GrantAssessor=false;
+        await w.Service.ConsumeAsync(AuthorityChanged(w,started,2),default);
+        Assert.That(Approval(w).InvalidationReason,Is.EqualTo("APPROVAL_AUTHORITY_OR_POLICY_UNVERIFIED"));
+    }
+    [Test]
+    public async Task School_outage_during_revalidation_leaves_approvals_and_the_observed_revision_untouched()
+    {
+        var (w,started)=await ApprovedLearner();
+        var message=AuthorityChanged(w,started,2);w.AuthorityAvailable=false;
+        Business.ThrowsBusinessAsync(async()=>await w.Service.ConsumeAsync(message,default));
+        Assert.That(Approval(w).InvalidatedAt,Is.Null);
+        Assert.That(w.Memory.Rows.OfType<InboxMessage>().Any(x=>x.Id==message.EventId),Is.False,"The message stays undelivered and is retried.");
+        w.AuthorityAvailable=true;await w.Service.ConsumeAsync(message,default);
+        Assert.That(Approval(w).InvalidatedAt,Is.Null);
+    }
     [Test]
     public async Task School_events_and_reconciliation_keep_external_enrollment_ownership()
     {

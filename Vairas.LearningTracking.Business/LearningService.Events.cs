@@ -38,12 +38,12 @@ public sealed partial class LearningService
         {
             var authority = await owners.AuthorityAsync(message.SchoolId, Guid.Empty, null, null, null, ct);
             if (authority.SchoolId != message.SchoolId || authority.SchoolRevision < message.AggregateVersion || authority.ValidUntil <= Now) throw LearningErrors.Dependency("INVALID_SCHOOL_REVISION");
+            await RevalidateSchoolAuthority(message.SchoolId, actor, ct);
             await using var s = await store.OpenAsync(message.SchoolId, true, ct);
             if (await Received(s, message, ct)) return;
             var state = await s.FindAsync<SchoolSourceState>(x => x.Id == message.SchoolId, ct);
-            if (state is null || message.AggregateVersion > state.Revision)
-                await ObserveSchoolRevision(s, message.SchoolId, authority.SchoolRevision, actor, ct,
-                    authority.RevisionEffectScope == "ProspectiveOnly" && authority.RevisionEffectiveAt is not null ? InvalidationScope.ProspectiveOnly : InvalidationScope.HistoricalReviewRequired, authority.RevisionEffectiveAt);
+            if (state is null) s.Add(new SchoolSourceState { Id = message.SchoolId, SchoolId = message.SchoolId, Revision = authority.SchoolRevision, LastVerifiedAt = Now });
+            else { state.Revision = Math.Max(state.Revision, authority.SchoolRevision); state.LastVerifiedAt = Now; }
             Inbox(s, message); await s.CommitAsync(ct);
         }
         else
@@ -51,6 +51,35 @@ public sealed partial class LearningService
             var authority = await owners.AuthorityAsync(message.SchoolId, Guid.Empty, message.AggregateId, null, null, ct);
             if (authority.EnrollmentRevision < message.AggregateVersion) throw LearningErrors.Dependency("OWNER_REVISION_NOT_VISIBLE");
             await ReconcileEnrollment(message.SchoolId, message.AggregateId, authority, actor, ct, message);
+        }
+    }
+    /// <summary>
+    /// A School authority change (membership, permission, group, branch or school status) carries no addressee, and most
+    /// such changes concern nobody's training. Instead of withdrawing every approval of the school, each enrollment that
+    /// still holds an approval is re-checked against School's current state: its own enrollment facts, then the authority
+    /// of whoever approved it. Comparing state rather than counting revisions makes missed revisions and redelivery harmless.
+    /// </summary>
+    private async Task RevalidateSchoolAuthority(Guid school, LearningActor actor, CancellationToken ct)
+    {
+        Guid[] approved;
+        await using (var read = await store.OpenAsync(school, false, ct))
+            approved = (await read.ListAsync<ReadinessDecision>(x => x.Decision == Decision.Approved && x.InvalidatedAt == null, ct)).Select(x => x.EnrollmentId).Distinct().Order().ToArray();
+        foreach (var enrollment in approved)
+        {
+            try
+            {
+                var current = await owners.AuthorityAsync(school, Guid.Empty, enrollment, null, null, ct);
+                await ReconcileEnrollment(school, enrollment, current, actor, ct);
+            }
+            catch (BusinessException e) when (e is ForbiddenException or NotFoundException)
+            {
+                // School no longer vouches for this enrollment (ended access, inactive school or branch): only its approvals go.
+                await using var s = await store.OpenAsync(school, true, ct);
+                await Touch(s, school, [enrollment], actor, "SCHOOL_AUTHORITY_CHANGED", ct, InvalidationScope.ProspectiveOnly);
+                await s.CommitAsync(ct);
+                continue;
+            }
+            await RevalidateApprovers(school, enrollment, actor, ct);
         }
     }
     private async Task ReconcileEnrollment(Guid school, Guid enrollment, LearningAuthority authority, LearningActor actor, CancellationToken ct, IntegrationMessage? message = null)

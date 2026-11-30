@@ -43,8 +43,7 @@ public sealed partial class LearningService(ILearningStore store, ILearningOwner
             if (prior.ActorId != actor.UserId || prior.Fingerprint != fingerprint) throw LearningErrors.Conflict("IDEMPOTENCY_KEY_REUSED");
             return new(Wire.Read<TResult>(prior.ResultJson), true);
         }
-        await ObserveSchoolRevision(s, school, authority.SchoolRevision, actor, ct,
-            authority.RevisionEffectScope == "ProspectiveOnly" && authority.RevisionEffectiveAt is not null ? InvalidationScope.ProspectiveOnly : InvalidationScope.HistoricalReviewRequired, authority.RevisionEffectiveAt);
+        await ObserveAuthority(s, school, authority, actor, ct);
         var result = await apply(s);
         s.Add(new LearningOperation { Id = operation, SchoolId = school, ActorId = actor.UserId, Fingerprint = fingerprint, Command = command,
             ResultJson = Wire.Save(result), ResultId = target ?? Guid.Empty, AppliedAt = Now });
@@ -83,21 +82,27 @@ public sealed partial class LearningService(ILearningStore store, ILearningOwner
             Event(s, school, enrollment, training.DependencyRevision, "TrainingEvidenceInvalidated", new { schoolId = school, enrollmentId = enrollment, dependencyRevision = training.DependencyRevision, reason }, actor);
         }
     }
-    private async Task ObserveSchoolRevision(ILearningSession s, Guid school, long revision, LearningActor actor, CancellationToken ct,
-        InvalidationScope scope = InvalidationScope.HistoricalReviewRequired, DateTimeOffset? effective = null)
+    /// <summary>
+    /// A command observes School authority only for the enrollment it concerns. A newer School revision by itself says
+    /// nothing about other learners: an approval is withdrawn only when its own enrollment changed (AC-067, AC-081).
+    /// The school-wide revision is advanced by <see cref="RevalidateSchoolAuthority"/>, which re-checks each enrollment
+    /// that still holds an approval; a command never advances it, so that re-check is not skipped.
+    /// </summary>
+    private async Task ObserveAuthority(ILearningSession s, Guid school, LearningAuthority authority, LearningActor actor, CancellationToken ct)
     {
         var state = await s.FindAsync<SchoolSourceState>(x => x.Id == school, ct);
-        if (state is null)
-        {
-            s.Add(new SchoolSourceState { Id = school, SchoolId = school, Revision = revision, LastVerifiedAt = Now });
-            return;
-        }
-        if (revision < state.Revision) throw LearningErrors.Dependency("SCHOOL_REVISION_STALE");
-        if (revision == state.Revision) return;
-        if (revision != state.Revision + 1) scope = InvalidationScope.HistoricalReviewRequired;
-        state.Revision = revision; state.LastVerifiedAt = Now;
-        var trainings = await s.ListAsync<StudentTraining>(x => true, ct);
-        await Touch(s, school, trainings.Select(x => x.Id), actor, "SCHOOL_AUTHORITY_CHANGED", ct, scope, effective);
+        if (state is not null && authority.SchoolRevision < state.Revision) throw LearningErrors.Dependency("SCHOOL_REVISION_STALE");
+        if (authority.EnrollmentId is Guid enrollment && authority.EnrollmentRevision > 0) await ObserveEnrollment(s, school, enrollment, authority, actor, ct);
+    }
+    /// <summary>Records the enrollment's School revision and status; returns after withdrawing its approvals when either changed.</summary>
+    private async Task<bool> ObserveEnrollment(ILearningSession s, Guid school, Guid enrollment, LearningAuthority authority, LearningActor actor, CancellationToken ct)
+    {
+        var source = await s.FindAsync<EnrollmentSourceState>(x => x.Id == enrollment, ct);
+        if (source is null || authority.EnrollmentRevision < source.Revision) return false;
+        var changed = source.Revision > 0 && (source.Revision != authority.EnrollmentRevision || source.Status != authority.EnrollmentStatus);
+        source.Revision = authority.EnrollmentRevision; source.Status = authority.EnrollmentStatus; source.VerifiedAt = Now;
+        if (changed) await Touch(s, school, [enrollment], actor, "ENROLLMENT_SOURCE_CHANGED", ct, InvalidationScope.ProspectiveOnly);
+        return changed;
     }
     private async Task<(StudentTraining Training, TrainingProgram Program, TrainingProgramVersion Version, ChecklistPolicy? Policy)> Programme(ILearningSession s, Guid enrollment, CancellationToken ct, bool requireApplicable = true)
     {
