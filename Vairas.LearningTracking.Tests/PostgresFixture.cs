@@ -41,6 +41,20 @@ internal sealed class PostgresFixture:IAsyncDisposable
     public LearningDbContext OwnerDb()=>new(new DbContextOptionsBuilder<LearningDbContext>().UseLearning(Owner).Options);
     public ILearningStore Store=>new LearningStore(new PooledDbContextFactory<LearningDbContext>(new DbContextOptionsBuilder<LearningDbContext>().UseLearning(Runtime).Options));
     public static async Task Sql(string connection,string sql){await using var db=new NpgsqlConnection(connection);await db.OpenAsync();await using var command=new NpgsqlCommand(sql,db);await command.ExecuteNonQueryAsync();}
+    /// <summary>
+    /// Waits until the PostgreSQL clock has passed <paramref name="instant"/>. In-process services stamp facts with the host clock
+    /// while School stamps revisions with the database clock; a container clock that lags the host would otherwise order a later
+    /// School revision before an earlier Learning decision.
+    /// </summary>
+    public static async Task ClockPast(string connection,DateTimeOffset instant)
+    {
+        for(var attempt=0;attempt<300;attempt++)
+        {
+            if((DateTime)(await Scalar(connection,"SELECT clock_timestamp()"))!>instant.UtcDateTime)return;
+            await Task.Delay(100);
+        }
+        throw new TimeoutException("PostgreSQL clock did not pass the host instant within 30 seconds.");
+    }
     public static async Task<object?> Scalar(string connection,string sql){await using var db=new NpgsqlConnection(connection);await db.OpenAsync();await using var command=new NpgsqlCommand(sql,db);return await command.ExecuteScalarAsync();}
     public async ValueTask DisposeAsync()
     {

@@ -243,6 +243,7 @@ public sealed partial class FiveServiceTests
         var e=await Send(learning,HttpMethod.Post,$"/api/v1/student-trainings/{enrollment}/readiness-evaluations?schoolId={school}",env.Outsider,new EvaluateReadinessRequest(final),true);
         var d=await Send(learning,HttpMethod.Post,$"/api/v1/student-trainings/{enrollment}/readiness-decisions?schoolId={school}",env.Target,new ReadinessDecisionRequest(e.GetProperty("evaluationId").GetGuid(),Decision.Approved,"Synthetic assessment readiness",e.GetProperty("revision").GetInt64()),true);
         await Send(learning,HttpMethod.Post,$"/api/v1/student-trainings/{enrollment}/assessments",env.Target,new AssessmentResultRequest(school,enrollment,final,8,DateTimeOffset.UtcNow,d.GetProperty("decisionId").GetGuid()),true);
+        await PostgresFixture.ClockPast(pg.AdminConnection,DateTimeOffset.UtcNow);
         var evidence=await Send(learning,HttpMethod.Post,$"/api/v1/student-trainings/{enrollment}/evidence-snapshots?schoolId={school}",env.Administrator,new PrepareEvidenceRequest(EvidenceKind.CompletionReport),true);
         Assert.That(evidence.GetProperty("status").GetString(),Is.EqualTo("Ready"));
         var status=await Send(env.Client,HttpMethod.Get,$"/api/v1/schools/{school}/enrollments/{enrollment}",env.Administrator);
