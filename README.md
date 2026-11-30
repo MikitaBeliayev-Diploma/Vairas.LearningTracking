@@ -62,7 +62,7 @@ dotnet test Vairas.LearningTracking.slnx        # Docker required; broker tests 
 ```
 
 Contract notes: [CONTRACT-NOTES.md](CONTRACT-NOTES.md). API exports: `api/`. Extended notes, policy documentation,
-validation reports and evidence: `../../Documentation/Backend/Vairas.LearningTracking/`.
+validation reports and evidence: `../../Documentation/Communication/Api/learning-tracking.openapi.yaml` (published contract) and `../../Documentation/Database/learning-tracking/` (database).
 
 ## Tests and coverage
 
