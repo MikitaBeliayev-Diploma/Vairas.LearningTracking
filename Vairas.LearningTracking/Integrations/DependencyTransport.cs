@@ -31,10 +31,24 @@ public sealed class DependencyTransport(IHttpClientFactory factory, IWorkloadTok
                     throw new UnauthorizedException("SESSION_INVALID");
                 throw LearningErrors.Dependency();
             }
+            // A business refusal of the owning service (409, 422) is a definite answer, not an outage: its stable code is
+            // kept so the person is told why (for example IDENTITY_UNRESOLVED). Owner codes never identify another school's data.
+            if ((int)response.StatusCode is 409 or 422 && await RefusalCode(response, ct) is { } code)
+                throw response.StatusCode == HttpStatusCode.Conflict ? new ConflictException(code) : new UnprocessableEntityException(code);
             if (!response.IsSuccessStatusCode)
                 throw LearningErrors.Dependency();
             return await response.Content.ReadFromJsonAsync<T>(new JsonSerializerOptions(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } }, ct) ?? throw LearningErrors.Dependency();
         }
         catch (Exception e) when (e is HttpRequestException or JsonException || e is OperationCanceledException && !ct.IsCancellationRequested) { throw LearningErrors.Dependency(); }
+    }
+    private static async Task<string?> RefusalCode(HttpResponseMessage response, CancellationToken ct)
+    {
+        try
+        {
+            using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+            return problem.RootElement.ValueKind == JsonValueKind.Object && problem.RootElement.TryGetProperty("code", out var code) && code.ValueKind == JsonValueKind.String &&
+                System.Text.RegularExpressions.Regex.IsMatch(code.GetString()!, "^[A-Z][A-Z_]{2,63}$") ? code.GetString() : null;
+        }
+        catch (JsonException) { return null; }
     }
 }
