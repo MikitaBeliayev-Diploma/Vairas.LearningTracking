@@ -5,11 +5,11 @@ public sealed partial class LearningService
 {
     public async Task<PracticalRecordResult[]> PracticalRecordsAsync(Guid school, Guid enrollment, LearningActor actor, CancellationToken ct)
     {
-        JournalReader(await Authority(school, actor, enrollment, ct));
+        var authority = await Authority(school, actor, enrollment, ct); JournalReader(authority);
         await using var s = await store.OpenAsync(school, false, ct);
         var rows = await s.ListAsync<PracticalTrainingRecord>(x => x.EnrollmentId == enrollment, ct);
         var result = new List<PracticalRecordResult>();
-        foreach (var row in rows.OrderBy(x => x.Id)) result.Add(await PracticalDto(s, row, ct));
+        foreach (var row in rows.OrderBy(x => x.Id)) if (WholeJournal(authority) || await OwnLesson(s, row, actor, ct)) result.Add(await PracticalDto(s, row, ct));
         return result.ToArray();
     }
     public async Task<CommandResult<PracticalRecordResult>> PracticalAsync(Guid? id, PracticalFactsRequest request, Guid operation, LearningActor actor, CancellationToken ct)
@@ -77,8 +77,10 @@ public sealed partial class LearningService
     {
         PracticalTrainingRecord record;
         await using (var read = await store.OpenAsync(school, false, ct)) record = await Required<PracticalTrainingRecord>(read, id, ct);
-        JournalReader(await Authority(school, actor, record.EnrollmentId, ct));
-        await using var s = await store.OpenAsync(school, false, ct); return await PracticalDto(s, await Required<PracticalTrainingRecord>(s, id, ct), ct);
+        var authority = await Authority(school, actor, record.EnrollmentId, ct); JournalReader(authority);
+        await using var s = await store.OpenAsync(school, false, ct); var current = await Required<PracticalTrainingRecord>(s, id, ct);
+        if (!WholeJournal(authority) && !await OwnLesson(s, current, actor, ct)) throw LearningErrors.Missing();
+        return await PracticalDto(s, current, ct);
     }
     public async Task<CommandResult<PracticalRecordResult>> RespondAsync(Guid school, Guid id, long revision, ResponseKind response, string? reason, Guid operation, LearningActor actor, CancellationToken ct)
     {

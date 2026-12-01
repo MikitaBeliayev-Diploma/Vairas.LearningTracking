@@ -84,8 +84,13 @@ public sealed class AssessorScopeTests
         var w=new TestWorld();await w.Published();
         Assert.DoesNotThrowAsync(async()=>await w.Service.PracticalRecordsAsync(w.School,w.Enrollment,w.Instructor,default));
         w.AssignedToGroup=false;
-        var denied=Assert.ThrowsAsync<Vairas.LearningTracking.Business.NotFoundException>(async()=>await w.Service.PracticalRecordsAsync(w.School,w.Enrollment,w.Instructor,default));
-        Assert.That(denied,Is.Not.Null,"the answer does not reveal that the enrollment exists");
+        // The instructor of the lesson still reads the record of that lesson; another assessor sees no record at all.
+        var record=await w.Practical(true);
+        Assert.That((await w.Service.PracticalRecordsAsync(w.School,w.Enrollment,w.Instructor,default)).Select(x=>x.RecordId),Is.EqualTo(new[]{record.RecordId}));
+        var other=w.Instructor with {TeacherId=Guid.NewGuid()};
+        Assert.That(await w.Service.PracticalRecordsAsync(w.School,w.Enrollment,other,default),Is.Empty);
+        Assert.ThrowsAsync<Vairas.LearningTracking.Business.NotFoundException>(async()=>await w.Service.PracticalReadAsync(w.School,record.RecordId,other,default));
+        Assert.DoesNotThrowAsync(async()=>await w.Service.PracticalReadAsync(w.School,record.RecordId,w.Instructor,default));
         // The decision the grant exists for stays available.
         Assert.DoesNotThrowAsync(async()=>await w.Service.EvaluateAsync(w.School,w.Enrollment,new(w.FinalDefinition),Guid.NewGuid(),w.Instructor,default));
         Assert.DoesNotThrowAsync(async()=>await w.Service.PracticalRecordsAsync(w.School,w.Enrollment,w.Admin,default));

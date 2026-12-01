@@ -20,6 +20,8 @@ GRANT UPDATE("lesson_id","current_version_id","revision") ON "theory_training_re
 GRANT UPDATE("enrollment_id","program_version_id","definition_version_id","current_evaluation_id","current_decision_id","revision") ON "assessment_readiness" TO v_learning_tracking_runtime;
 GRANT UPDATE("enrollment_id","program_version_id","definition_version_id","attempt_number","appointment_id","revision") ON "assessment" TO v_learning_tracking_runtime;
 GRANT UPDATE(invalidated_at,invalidated_by,invalidation_reason,invalidation_dependency_revision,invalidation_scope,invalidation_effective_at) ON readiness_decision TO v_learning_tracking_runtime;
+-- AC-067: a standing approval is carried to the next dependency revision when no confirmed fact changed.
+GRANT UPDATE(dependency_revision) ON readiness_evaluation TO v_learning_tracking_runtime;
  
 CREATE FUNCTION lt_terminal_invalidation_guard() RETURNS trigger LANGUAGE plpgsql AS $guard$
 BEGIN

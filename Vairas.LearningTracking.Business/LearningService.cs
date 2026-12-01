@@ -26,7 +26,15 @@ public sealed partial class LearningService(ILearningStore store, ILearningOwner
     /// It does not open the learner's journal: individual records are read by the administrator, the learner and the
     /// teacher assigned to the learner's group. Anyone else is answered as if the enrollment did not exist.
     /// </summary>
-    private static void JournalReader(LearningAuthority a) { if (!a.Administrator && !a.Self && !a.AssignedTeacher) throw LearningErrors.Missing(); }
+    private static void JournalReader(LearningAuthority a) { if (!WholeJournal(a) && !a.Teacher) throw LearningErrors.Missing(); }
+    private static bool WholeJournal(LearningAuthority a) => a.Administrator || a.Self || a.AssignedTeacher;
+    /// <summary>A teacher who is not assigned to the learner's group still reads the records of the lessons that teacher gave.</summary>
+    private static async Task<bool> OwnLesson(ILearningSession s, PracticalTrainingRecord record, LearningActor actor, CancellationToken ct)
+    {
+        if (actor.TeacherId is not Guid teacher || record.CurrentVersionId is not Guid current) return false;
+        var version = await Required<PracticalRecordVersion>(s, current, ct);
+        return (await Required<LessonSourceSnapshot>(s, version.SourceSnapshotId, ct)).InstructorId == teacher;
+    }
     private static void Admin(LearningAuthority a) { if (!a.Administrator) throw LearningErrors.Denied(); }
     private static void Active(LearningAuthority a) { if (a.EnrollmentId is not null && a.EnrollmentStatus != "Active") throw LearningErrors.Rule("ENROLLMENT_NOT_ACTIVE"); }
     private static void Assessor(LearningAuthority a) { if (!a.Teacher || !a.Assessor) throw LearningErrors.Denied(); Active(a); }

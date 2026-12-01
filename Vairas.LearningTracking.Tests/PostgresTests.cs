@@ -104,6 +104,22 @@ public sealed class PostgresTests
         Assert.ThrowsAsync<PostgresException>(async()=>await Scoped($"UPDATE readiness_decision SET invalidated_at=NULL,invalidated_by=NULL,invalidation_reason=NULL,invalidation_dependency_revision=NULL,invalidation_scope=NULL,invalidation_effective_at=NULL WHERE id='{approval.DecisionId}'"));
     }
     [Test]
+    public async Task A_change_that_touches_no_confirmed_fact_keeps_the_approval_under_the_runtime_role()
+    {
+        // AC-067 on the real database: the carry-forward updates readiness_evaluation, which the runtime role must be allowed to do
+        // for that one column and nothing else.
+        var w=World();await w.Published();await w.Practical(true);await w.Theory(true);var approval=await w.Approved();
+        var lesson=Guid.NewGuid();
+        w.Sources[lesson]=new(lesson,w.School,1,TrainingKind.Practical,true,true,w.Clock.Now.AddHours(-9),w.Clock.Now.AddHours(-8),null,w.Teacher,w.Enrollment,w.Student,w.Vehicle,null);
+        var source=await w.Service.VerifySourceAsync(w.School,lesson,w.Instructor,default);
+        await w.Service.PracticalAsync(null,new(w.School,w.Enrollment,lesson,w.ProgramVersion,source.SourceSnapshotId,60,12,[w.Topic]),Guid.NewGuid(),w.Instructor,default);
+        var standing=(await w.Service.ReadinessAsync(w.School,w.Enrollment,w.Admin,default)).Single(x=>x.DecisionId==approval.DecisionId);
+        Assert.That(standing.Status,Is.EqualTo("Approved"));
+        Assert.That(await PostgresFixture.Scalar(pg.Owner,$"SELECT invalidated_at FROM readiness_decision WHERE id='{approval.DecisionId}'"),Is.EqualTo(DBNull.Value).Or.Null);
+        async Task Scoped(string sql)=>await PostgresFixture.Sql(pg.Runtime,$"BEGIN;SELECT set_config('vairas.school_id','{w.School}',true);{sql};COMMIT");
+        Assert.ThrowsAsync<PostgresException>(async()=>await Scoped($"UPDATE readiness_evaluation SET formal_status='Satisfied' WHERE school_id='{w.School}'"));
+    }
+    [Test]
     public async Task Ready_evidence_requires_relational_checks_and_release_is_revalidated()
     {
         var w=World();await w.Published();await w.Practical(true);
