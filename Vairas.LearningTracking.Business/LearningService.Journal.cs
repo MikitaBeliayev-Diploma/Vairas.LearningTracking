@@ -5,7 +5,7 @@ public sealed partial class LearningService
 {
     public async Task<PracticalRecordResult[]> PracticalRecordsAsync(Guid school, Guid enrollment, LearningActor actor, CancellationToken ct)
     {
-        await Authority(school, actor, enrollment, ct);
+        JournalReader(await Authority(school, actor, enrollment, ct));
         await using var s = await store.OpenAsync(school, false, ct);
         var rows = await s.ListAsync<PracticalTrainingRecord>(x => x.EnrollmentId == enrollment, ct);
         var result = new List<PracticalRecordResult>();
@@ -33,6 +33,7 @@ public sealed partial class LearningService
             if (request.TopicIds.Any(x => !topics.Any(t => t.Id == x))) throw LearningErrors.Rule("TOPIC_PROGRAMME_MISMATCH");
             if (policy is null) throw LearningErrors.Rule("VERIFIED_CHECKLIST_REQUIRED");
             PracticalTrainingRecord record;
+            var creditedBefore = await CreditedFacts(s, training.Id, ct);
             if (id is Guid existing)
             {
                 record = await Required<PracticalTrainingRecord>(s, existing, ct);
@@ -52,8 +53,9 @@ public sealed partial class LearningService
             foreach (var topic in request.TopicIds) s.Add(new PracticalRecordTopic { Id = Guid.NewGuid(), SchoolId = request.SchoolId, RecordVersionId = fact.Id, ProgramVersionId = version.Id, TopicId = topic });
             var previousRevision = record.Revision;
             record.CurrentVersionId = fact.Id; record.Revision++;
+            await s.FlushAsync(ct);
             await Touch(s, request.SchoolId, [training.Id], actor, "PRACTICAL_FACT_VERSION_CHANGED", ct,
-                old is null ? InvalidationScope.ProspectiveOnly : InvalidationScope.HistoricalReviewRequired);
+                old is null ? InvalidationScope.ProspectiveOnly : InvalidationScope.HistoricalReviewRequired, material: creditedBefore != await CreditedFacts(s, training.Id, ct));
             if (old is not null) Event(s, request.SchoolId, record.Id, record.Revision, "PracticalRecordRevised", new { schoolId = request.SchoolId, enrollmentId = training.Id,
                 lessonId = record.LessonId, recordId = record.Id, previousRevision, recordRevision = record.Revision, revisedAt = Now }, actor);
             await s.FlushAsync(ct); return await PracticalDto(s, record, ct);
@@ -75,7 +77,7 @@ public sealed partial class LearningService
     {
         PracticalTrainingRecord record;
         await using (var read = await store.OpenAsync(school, false, ct)) record = await Required<PracticalTrainingRecord>(read, id, ct);
-        await Authority(school, actor, record.EnrollmentId, ct);
+        JournalReader(await Authority(school, actor, record.EnrollmentId, ct));
         await using var s = await store.OpenAsync(school, false, ct); return await PracticalDto(s, await Required<PracticalTrainingRecord>(s, id, ct), ct);
     }
     public async Task<CommandResult<PracticalRecordResult>> RespondAsync(Guid school, Guid id, long revision, ResponseKind response, string? reason, Guid operation, LearningActor actor, CancellationToken ct)
@@ -100,14 +102,16 @@ public sealed partial class LearningService
             if (fact.Validation != Validation.Valid) throw LearningErrors.Rule("VALID_FACT_VERSION_REQUIRED");
             LearningRules.TeachingMinutes(source, fact.TrainingMinutes ?? 0, fact.DurationExplanation);
             var prior = await s.ListAsync<PracticalRecordResponse>(x => x.RecordId == root.Id, ct);
+            var creditedBefore = await CreditedFacts(s, root.EnrollmentId, ct);
             var versionResponses = prior.Where(x => x.RecordVersionId == fact.Id).ToArray();
             if (versionResponses.Any(x => x.Response == ResponseKind.Dispute)) throw LearningErrors.Conflict("DISPUTED_VERSION_CLOSED");
             if (response == ResponseKind.Confirm && versionResponses.Any(x => x.ActorRole == role && x.Response == ResponseKind.Confirm)) return await PracticalDto(s, root, ct);
             s.Add(new PracticalRecordResponse { Id = Guid.NewGuid(), SchoolId = school, RecordId = root.Id, RecordVersionId = fact.Id,
                 Sequence = prior.Count == 0 ? 1 : prior.Max(x => x.Sequence) + 1, ActorId = actor.UserId, ActorRole = role, Response = response, RespondedAt = Now, Reason = reason, CommandId = operation });
             root.Revision++;
+            await s.FlushAsync(ct);
             await Touch(s, school, [root.EnrollmentId], actor, response == ResponseKind.Dispute ? "PRACTICAL_VERSION_DISPUTED" : "PRACTICAL_CONFIRMATION_CHANGED", ct,
-                response == ResponseKind.Dispute ? InvalidationScope.HistoricalReviewRequired : InvalidationScope.ProspectiveOnly);
+                response == ResponseKind.Dispute ? InvalidationScope.HistoricalReviewRequired : InvalidationScope.ProspectiveOnly, material: creditedBefore != await CreditedFacts(s, root.EnrollmentId, ct));
             await s.FlushAsync(ct);
             var result = await PracticalDto(s, root, ct);
             if (result.Status == "Confirmed") Event(s, school, root.Id, root.Revision, "PracticalRecordConfirmed", new { schoolId = school, enrollmentId = root.EnrollmentId, lessonId = root.LessonId,

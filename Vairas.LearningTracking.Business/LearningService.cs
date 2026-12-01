@@ -21,6 +21,12 @@ public sealed partial class LearningService(ILearningStore store, ILearningOwner
         if (!a.Allowed) throw LearningErrors.Missing();
         Admission(actor); return a;
     }
+    /// <summary>
+    /// AC-061: the Assessor grant admits a teacher to an enrollment for the readiness decision and the assessment result.
+    /// It does not open the learner's journal: individual records are read by the administrator, the learner and the
+    /// teacher assigned to the learner's group. Anyone else is answered as if the enrollment did not exist.
+    /// </summary>
+    private static void JournalReader(LearningAuthority a) { if (!a.Administrator && !a.Self && !a.AssignedTeacher) throw LearningErrors.Missing(); }
     private static void Admin(LearningAuthority a) { if (!a.Administrator) throw LearningErrors.Denied(); }
     private static void Active(LearningAuthority a) { if (a.EnrollmentId is not null && a.EnrollmentStatus != "Active") throw LearningErrors.Rule("ENROLLMENT_NOT_ACTIVE"); }
     private static void Assessor(LearningAuthority a) { if (!a.Teacher || !a.Assessor) throw LearningErrors.Denied(); Active(a); }
@@ -64,8 +70,15 @@ public sealed partial class LearningService(ILearningStore store, ILearningOwner
         s.Add(new OutboxMessage { Id = Guid.NewGuid(), SchoolId = school, AggregateId = aggregate, AggregateVersion = revision, EventType = type,
             Payload = Wire.Save(payload), CorrelationId = actor.CorrelationId, OccurredAt = Now, NextAttemptAt = Now });
     }
+    /// <summary>
+    /// The confirmed practical facts readiness is calculated from: every credited record version that carries training time.
+    /// A change that leaves this unchanged (a new record awaiting confirmation, a zero-minute record, the first of two
+    /// confirmations) is not a material change of a prerequisite fact.
+    /// </summary>
+    private async Task<string> CreditedFacts(ILearningSession s, Guid enrollment, CancellationToken ct) =>
+        string.Join(',', (await Credit(s, enrollment, ct)).Practical.Where(x => x.Eligible && (x.Version.TrainingMinutes ?? 0) > 0).Select(x => x.Version.Id).Order());
     private async Task Touch(ILearningSession s, Guid school, IEnumerable<Guid> enrollments, LearningActor actor, string reason, CancellationToken ct,
-        InvalidationScope scope = InvalidationScope.HistoricalReviewRequired, DateTimeOffset? effective = null, Guid? preserveDecision = null)
+        InvalidationScope scope = InvalidationScope.HistoricalReviewRequired, DateTimeOffset? effective = null, Guid? preserveDecision = null, bool material = true)
     {
         foreach (var enrollment in enrollments.Distinct().Order())
         {
@@ -75,6 +88,18 @@ public sealed partial class LearningService(ILearningStore store, ILearningOwner
             foreach (var decision in await s.ListAsync<ReadinessDecision>(x => x.EnrollmentId == enrollment && x.Decision == Decision.Approved && x.InvalidatedAt == null, ct))
             {
                 if (decision.Id == preserveDecision) continue;
+                if (!material)
+                {
+                    // AC-067: the journal changed, but no confirmed prerequisite fact did. The approval stands; its evaluation is
+                    // carried to the new revision so that it is not reported as stale, and the carry is audited.
+                    var evaluation = await Required<ReadinessEvaluation>(s, decision.EvaluationId, ct);
+                    if (evaluation.DependencyRevision == training.DependencyRevision - 1)
+                    {
+                        evaluation.DependencyRevision = training.DependencyRevision;
+                        Audit(s, school, actor, "ReadinessCarriedForward", decision.Id, reason: reason, dependency: training.DependencyRevision);
+                    }
+                    continue;
+                }
                 decision.InvalidatedAt = NotBefore(Now, decision.DecidedAt); decision.InvalidatedBy = actor.UserId; decision.InvalidationReason = reason;
                 decision.InvalidationDependencyRevision = training.DependencyRevision;
                 decision.InvalidationScope = scope == InvalidationScope.ProspectiveOnly && effective < decision.DecidedAt ? InvalidationScope.HistoricalReviewRequired : scope;

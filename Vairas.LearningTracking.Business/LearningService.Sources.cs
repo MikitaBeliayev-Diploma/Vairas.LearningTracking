@@ -53,7 +53,8 @@ public sealed partial class LearningService
         state.CurrentSnapshotId = source.Id; state.Freshness = Freshness.Current; state.LastVerifiedAt = Now; state.Reason = null;
         var affected = await SourceEnrollments(s, source, ct);
         if (previous is not null) affected = affected.Concat(await SourceEnrollments(s, previous, ct)).Distinct().ToArray();
-        await Touch(s, school, affected, actor, "SCHEDULING_SOURCE_CHANGED", ct);
+        // A lesson seen for the first time carries no record yet, so it changes no confirmed fact (AC-067).
+        await Touch(s, school, affected, actor, "SCHEDULING_SOURCE_CHANGED", ct, material: previous is not null);
         Audit(s, school, actor, "SourceReconciled", lesson, source: source.Id);
         if (message is not null) Inbox(s, message);
         await s.CommitAsync(ct); return source;

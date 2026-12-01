@@ -13,7 +13,7 @@ internal sealed class TestWorld : ILearningOwners,IChecklistRegistry
     public readonly Guid PeerEnrollment=Guid.NewGuid(),PeerStudent=Guid.NewGuid(),PeerStudentUser=Guid.NewGuid(),PeerGroup=Guid.NewGuid(),PeerPracticalLesson=Guid.NewGuid(),PeerTheoryLesson=Guid.NewGuid();
     public long PeerEnrollmentRevision=1;
     public Guid Program,ProgramVersion;
-    public bool PolicyAvailable=true,SourceAvailable=true,AuthorityAvailable=true,GrantAssessor=true,AssociationAvailable=true;
+    public bool PolicyAvailable=true,SourceAvailable=true,AuthorityAvailable=true,GrantAssessor=true,AssociationAvailable=true,AssignedToGroup=true;
     public long EnrollmentRevision=1,SchoolRevision=1;
     public string EnrollmentStatus="Active";
     public readonly TestClock Clock=new();
@@ -48,7 +48,7 @@ internal sealed class TestWorld : ILearningOwners,IChecklistRegistry
         // Each learner may act only on their own enrollment; staff and the system actor are not bound to one.
         var allowed=actor==Guid.Empty || actor==AdminUser || actor==TeacherUser || (peer?actor==PeerStudentUser:actor==StudentUser);
         return Task.FromResult(new LearningAuthority(school,actor,enrollment,enrollment is null?null:peer?PeerStudent:Student,enrollment is null && group is null?"":"B",enrollment is null?"":peer?"Active":EnrollmentStatus,
-            SchoolRevision,enrollment is null?0:peer?PeerEnrollmentRevision:EnrollmentRevision,allowed,actor==AdminUser,actor==TeacherUser,actor==TeacherUser && GrantAssessor,actor==StudentUser || actor==PeerStudentUser,actor==TeacherUser,
+            SchoolRevision,enrollment is null?0:peer?PeerEnrollmentRevision:EnrollmentRevision,allowed,actor==AdminUser,actor==TeacherUser,actor==TeacherUser && GrantAssessor,actor==StudentUser || actor==PeerStudentUser,actor==TeacherUser && AssignedToGroup,
             group ?? (enrollment is null?null:peer?PeerGroup:Group),enrollment is null || !AssociationAvailable?null:ProgramVersion,group is null && enrollment is null?null:Branch,Clock.Now.AddSeconds(30),"synthetic current School authority"));
     }
     public Task<TrainingSource> SourceAsync(Guid school,Guid lesson,CancellationToken ct)=>SourceAvailable && school==School && Sources.TryGetValue(lesson,out var source)?Task.FromResult(source):throw LearningErrors.Dependency();
