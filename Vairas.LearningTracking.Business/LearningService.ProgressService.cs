@@ -57,9 +57,9 @@ public sealed partial class LearningService
         if (theoryDeficit > 0) outstanding.Add($"{theoryDeficit} theory minutes remain.");
         if (practicalDeficit > 0) outstanding.Add($"{practicalDeficit} practical minutes remain.");
         var disputes = c.Practical.Count(x => x.Responses.Any(r => r.Response == ResponseKind.Dispute));
-        var pending = c.Practical.Count(x => !x.Eligible) + c.Theory.Count(x => !x.Eligible && x.Attendance.Attendance == Attendance.Present);
+        var pending = c.Practical.Count(x => !x.Eligible && !x.Responses.Any(r => r.Response == ResponseKind.Dispute)) + c.Theory.Count(x => !x.Eligible && x.Attendance.Attendance == Attendance.Present);
         return new(c.Training.Id, c.TheoryMinutes, c.PracticalMinutes, LearningRules.Percent(c.TheoryMinutes, c.PracticalMinutes, c.Version.RequiredTheoryMinutes, c.Version.RequiredPracticalMinutes),
-            outstanding.ToArray(), pending, disputes, theoryDeficit, practicalDeficit, c.Training.DependencyRevision, c.SourcesVerified);
+            outstanding.ToArray(), pending, disputes, theoryDeficit, practicalDeficit, c.Training.DependencyRevision, c.SourcesVerified, ProgramVersionId: c.Version.Id, ProgramVersion: c.Version.Version);
     }
     public async Task<ProgressResponse> ProgressAsync(Guid school, Guid enrollment, LearningActor actor, CancellationToken ct)
     {
@@ -90,7 +90,15 @@ public sealed partial class LearningService
                 satisfied = r.Kind == RequirementKind.AssessmentPassed ? results.Any(x => x.Version.Outcome == Outcome.Passed) : mark >= r.MinimumMark;
             }
             var status = !c.SourcesVerified ? FormalStatus.Unverified : satisfied ? FormalStatus.Satisfied : FormalStatus.Incomplete;
-            return new RequirementResult(r.Id, status, minutes, mark, status == FormalStatus.Satisfied ? "Requirement satisfied by current eligible evidence." : status == FormalStatus.Unverified ? "Authoritative basis is unverified." : "Requirement is outstanding.");
+            // AC-062: an outstanding prerequisite is named, with what is required and what is currently confirmed.
+            var named = r.Kind switch
+            {
+                RequirementKind.MinimumTheoryMinutes => $"{r.Code}: at least {r.MinimumMinutes} confirmed theory minutes are required; {minutes ?? 0} are confirmed.",
+                RequirementKind.MinimumPracticalMinutes => $"{r.Code}: at least {r.MinimumMinutes} confirmed practical minutes are required; {minutes ?? 0} are confirmed.",
+                RequirementKind.AssessmentPassed => $"{r.Code}: the prerequisite assessment must be passed; {(mark is null ? "no result is recorded" : "the recorded result is not a pass")}.",
+                _ => $"{r.Code}: a mark of at least {r.MinimumMark} is required in the prerequisite assessment; {(mark is null ? "no result is recorded" : $"the best recorded mark is {mark}")}."
+            };
+            return new RequirementResult(r.Id, status, minutes, mark, status == FormalStatus.Satisfied ? "Requirement satisfied by current eligible evidence." : status == FormalStatus.Unverified ? "Authoritative basis is unverified." : named);
         }).ToArray();
     }
     public async Task<CommandResult<ReadinessResponse>> EvaluateAsync(Guid school, Guid enrollment, EvaluateReadinessRequest request, Guid operation, LearningActor actor, CancellationToken ct)
@@ -109,6 +117,18 @@ public sealed partial class LearningService
             if (root is null)
             {
                 root = new AssessmentReadiness { Id = Guid.NewGuid(), SchoolId = school, EnrollmentId = enrollment, ProgramVersionId = definition.ProgramVersionId, DefinitionVersionId = definition.Id }; s.Add(root);
+            }
+            // AC-064/AC-066: only the assessor's own decision changes readiness. While the evidence is unchanged, a repeated
+            // evaluation keeps a standing approval for everyone, and a non-approval can be reopened only by an assessor or an
+            // administrator. New evidence always allows a new evaluation: a material change has already invalidated the
+            // approval (Touch), and an approval whose assessment was recorded is spent, while the recorded result keeps its
+            // own link to that decision.
+            if (root.CurrentDecisionId is Guid standingId && root.CurrentEvaluationId is Guid standingEvaluation)
+            {
+                var standing = await Required<ReadinessDecision>(s, standingId, ct);
+                var unchanged = standing.InvalidatedAt is null && (await Required<ReadinessEvaluation>(s, standingEvaluation, ct)).DependencyRevision == c.Training.DependencyRevision;
+                var keep = unchanged && (standing.Decision == Decision.Approved || !(authority.Administrator || authority.Teacher && authority.Assessor));
+                if (keep) return await ReadinessDto(s, root, ct);
             }
             var evaluation = new ReadinessEvaluation { Id = Guid.NewGuid(), SchoolId = school, ReadinessId = root.Id, EnrollmentId = enrollment, DefinitionVersionId = definition.Id,
                 DependencyRevision = c.Training.DependencyRevision, FormalStatus = !c.SourcesVerified || results.Any(x => x.Status == FormalStatus.Unverified) ? FormalStatus.Unverified : results.All(x => x.Status == FormalStatus.Satisfied) ? FormalStatus.Satisfied : FormalStatus.Incomplete,

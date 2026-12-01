@@ -173,7 +173,9 @@ public sealed class BusinessTests
         Assert.That(assessment.Status,Is.EqualTo(ResultStatus.Recorded));Assert.That(assessment.Outcome,Is.EqualTo(Outcome.Passed));
         var prepared=(await w.Service.PrepareEvidenceAsync(w.School,w.Enrollment,new(EvidenceKind.CompletionReport),Guid.NewGuid(),w.Admin,default)).Value;
         Assert.That(prepared.Status,Is.EqualTo(EvidenceStatus.Ready));
-        var read=await w.Service.EvidenceAsync(w.School,prepared.SnapshotId,w.Learner,default);Assert.That(read.Current,Is.True);
+        var read=await w.Service.EvidenceAsync(w.School,prepared.SnapshotId,w.Admin,default);Assert.That(read.Current,Is.True);
+        Assert.That(Business.ThrowsBusinessAsync(async()=>await w.Service.EvidenceAsync(w.School,prepared.SnapshotId,w.Learner,default))!.HttpStatus(),Is.EqualTo(403),"the journal and the completion report are administrator documents");
+        Assert.That(Business.ThrowsBusinessAsync(async()=>await w.Service.EvidenceAsync(w.School,prepared.SnapshotId,w.Instructor,default))!.HttpStatus(),Is.EqualTo(403));
         var completion=await w.Service.CompletionAsync(w.School,w.Enrollment,default);Assert.That(completion.SnapshotId,Is.EqualTo(prepared.SnapshotId));
         var declaration=await w.Service.DeclareAsync(w.School,w.Enrollment,new(prepared.SnapshotId,"Administrator reports manual handoff"),Guid.NewGuid(),w.Admin,default);
         Assert.That(declaration.Value.SnapshotId,Is.EqualTo(prepared.SnapshotId));

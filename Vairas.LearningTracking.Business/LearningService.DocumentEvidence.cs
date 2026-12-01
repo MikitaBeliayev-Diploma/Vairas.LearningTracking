@@ -47,7 +47,9 @@ public sealed partial class LearningService : ILearningDocuments
             .Select(x => new DocumentEvidenceRuleSource(x.RuleCode,x.SourceUri,x.SourceEdition,x.Applicability,x.VerifiedBy,x.VerifiedAt)).ToArray();
         return new(school,enrollment,snapshotId,snapshot.Kind == EvidenceKind.Journal ? "PracticalJournal" : "CompletionReport",snapshot.DependencyRevision,credit.Training.DependencyRevision,
             snapshot.Status.ToString(),current.Current,credit.SourcesVerified,$"evidence-{snapshot.Id:D}-{snapshot.DependencyRevision}","learning-document-evidence-v1",snapshot.PreparedAt,
-            rows.OrderBy(x => x.ActualStart ?? x.AssessedAt ?? DateTimeOffset.MaxValue).ThenBy(x => x.ItemId).ToArray(),checks,snapshot.ProgramVersionId,snapshot.ChecklistVersionId,rules);
+            rows.OrderBy(x => x.ActualStart ?? x.AssessedAt ?? DateTimeOffset.MaxValue).ThenBy(x => x.ItemId).ToArray(),checks,snapshot.ProgramVersionId,snapshot.ChecklistVersionId,rules,
+            // AC-040: the report names who prepared it and the confirmed training it is based on.
+            snapshot.PreparedBy,credit.TheoryMinutes,credit.PracticalMinutes);
     }
     public async Task<DocumentReleaseResponse> DecideDocumentAsync(Guid operation, DocumentReleaseRequest request, CancellationToken ct)
     {

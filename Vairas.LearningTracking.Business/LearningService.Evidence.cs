@@ -103,7 +103,7 @@ public sealed partial class LearningService
     {
         TrainingEvidenceSnapshot snapshot;
         await using (var read = await store.OpenAsync(school, false, ct)) snapshot = await Required<TrainingEvidenceSnapshot>(read, snapshotId, ct);
-        var authority = await Authority(school, actor, snapshot.EnrollmentId, ct); await RefreshSources(school, snapshot.EnrollmentId, actor, ct); Admission(actor);
+        var authority = await Authority(school, actor, snapshot.EnrollmentId, ct); Admin(authority); await RefreshSources(school, snapshot.EnrollmentId, actor, ct); Admission(actor);
         await using var s = await store.OpenAsync(school, false, ct);
         var result = await CurrentEvidence(s, await Required<TrainingEvidenceSnapshot>(s, snapshotId, ct), ct);
         return result.Kind == EvidenceKind.CompletionReport && authority.EnrollmentStatus is not ("Active" or "Completed") ? result with { Current = false } : result;

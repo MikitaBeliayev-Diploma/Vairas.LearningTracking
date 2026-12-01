@@ -3087,6 +3087,25 @@ components:
             - array
           items:
             $ref: '#/components/schemas/DocumentEvidenceRuleSource'
+        preparedBy:
+          type:
+            - 'null'
+            - string
+          format: uuid
+        confirmedTheoryMinutes:
+          pattern: '^-?(?:0|[1-9]\d*)$'
+          type:
+            - 'null'
+            - integer
+            - string
+          format: int32
+        confirmedPracticalMinutes:
+          pattern: '^-?(?:0|[1-9]\d*)$'
+          type:
+            - 'null'
+            - integer
+            - string
+          format: int32
     DocumentEvidenceRow:
       required:
         - kind
@@ -4105,6 +4124,18 @@ components:
         state:
           type: string
           default: Assigned
+        programVersionId:
+          type:
+            - 'null'
+            - string
+          format: uuid
+        programVersion:
+          pattern: '^-?(?:0|[1-9]\d*)$'
+          type:
+            - 'null'
+            - integer
+            - string
+          format: int32
     ReadinessDecisionRequest:
       required:
         - evaluationId
