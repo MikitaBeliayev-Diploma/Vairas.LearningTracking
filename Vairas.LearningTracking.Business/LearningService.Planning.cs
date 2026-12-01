@@ -86,14 +86,18 @@ public sealed partial class LearningService : ILearningIntegrationService
         foreach (var enrollment in enrollments)
         {
             var c = await Credit(s, enrollment, ct);
-            if (c.Training.ProgramVersionId != programVersion || !c.SourcesVerified) throw LearningErrors.Dependency("PROGRAMME_OR_PROGRESS_UNVERIFIED");
+            // AC-009: a learner following another programme version is a definite problem of the draft, named as such.
+            if (c.Training.ProgramVersionId != programVersion) throw LearningErrors.Rule("ENROLLMENT_PROGRAMME_MISMATCH");
+            if (!c.SourcesVerified) throw LearningErrors.Dependency("PROGRAMME_OR_PROGRESS_UNVERIFIED");
             credits.Add(enrollment, c);
         }
         var demands = new List<PlanningDemand>(); var basis = new List<string>();
         foreach (var resource in resources)
         {
             var r = resource.Resource;
-            if (r.SchoolId != x.SchoolId || r.Category != program.CategoryCode || r.ValidUntil <= Now || r.BranchId == Guid.Empty || r.Participants.Length == 0) throw LearningErrors.Dependency("INVALID_RESOURCE_BASIS");
+            if (r.SchoolId == x.SchoolId && r.Category != program.CategoryCode) throw LearningErrors.Rule("CATEGORY_MISMATCH");
+            if (r.SchoolId == x.SchoolId && r.Participants.Length == 0) throw LearningErrors.Rule("NO_ELIGIBLE_PARTICIPANTS");
+            if (r.SchoolId != x.SchoolId || r.ValidUntil <= Now || r.BranchId == Guid.Empty) throw LearningErrors.Dependency("INVALID_RESOURCE_BASIS");
             foreach (var kind in resource.Enrollment is null ? new[] { TrainingKind.Theory } : new[] { TrainingKind.Practical })
             {
                 var policy = planning.SingleOrDefault(p => p.Kind == kind) ?? throw LearningErrors.Rule("PLANNING_POLICY_REQUIRED");
