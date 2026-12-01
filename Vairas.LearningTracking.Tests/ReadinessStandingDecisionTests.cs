@@ -124,3 +124,23 @@ public sealed class MaterialChangeTests
         Assert.That(decision.InvalidationReason,Is.EqualTo("PRACTICAL_CONFIRMATION_CHANGED"));
     }
 }
+
+/// <summary>AC-028 / AC-059 / AC-075: the instructor of a lesson acts on that learner's record without a group assignment.</summary>
+[TestFixture,Category("Unit")]
+public sealed class LessonInstructorTests
+{
+    [Test]
+    public async Task The_instructor_of_the_lesson_records_confirms_and_reads_without_a_group_assignment_or_assessor_grant()
+    {
+        var w=new TestWorld();await w.Published();w.GrantAssessor=false;w.AssignedToGroup=false;
+        // No lesson source yet: the teacher has no connection to the enrollment.
+        Assert.ThrowsAsync<Vairas.LearningTracking.Business.NotFoundException>(async()=>await w.Service.ProgressAsync(w.School,w.Enrollment,w.Instructor,default));
+        var record=await w.Practical(true);
+        Assert.That(record.CreditEligible,Is.True);
+        Assert.That((await w.Service.ProgressAsync(w.School,w.Enrollment,w.Instructor,default)).PracticalMinutes,Is.EqualTo(60));
+        Assert.That((await w.Service.EnrollmentTopicsAsync(w.School,w.Enrollment,w.Instructor,default)).Select(x=>x.TopicId),Does.Contain(w.Topic));
+        // Another teacher of the school, who gave this learner no lesson, stays outside.
+        var other=w.Instructor with {TeacherId=Guid.NewGuid()};
+        Assert.ThrowsAsync<Vairas.LearningTracking.Business.NotFoundException>(async()=>await w.Service.ProgressAsync(w.School,w.Enrollment,other,default));
+    }
+}

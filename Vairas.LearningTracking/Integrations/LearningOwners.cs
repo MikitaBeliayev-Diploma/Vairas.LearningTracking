@@ -12,8 +12,8 @@ namespace Vairas.LearningTracking.Integrations;
 public sealed class LearningOwners(IDependencyTransport transport, IOptions<DependencyOptions> optionsSettings) : ILearningOwners
 {
     private readonly DependencyOptions options = optionsSettings.Value;
-    public Task<LearningAuthority> AuthorityAsync(Guid school, Guid actor, Guid? enrollment, Guid? teacher, Guid? group, CancellationToken ct) =>
-        transport.SendAsync<LearningAuthority>(options.SchoolBaseUrl, "internal/v1/learning/authority", new { schoolId = school, actorUserId = actor, enrollmentId = enrollment, teacherId = teacher, groupId = group }, null, ct);
+    public Task<LearningAuthority> AuthorityAsync(Guid school, Guid actor, Guid? enrollment, Guid? teacher, Guid? group, CancellationToken ct, bool lessonInstructor = false) =>
+        transport.SendAsync<LearningAuthority>(options.SchoolBaseUrl, "internal/v1/learning/authority", new { schoolId = school, actorUserId = actor, enrollmentId = enrollment, teacherId = teacher, groupId = group, lessonInstructor }, null, ct);
     public Task<LearningAuthority> ApproverAuthorityAsync(Guid school, Guid actor, Guid enrollment, CancellationToken ct) =>
         transport.SendAsync<LearningAuthority>(options.SchoolBaseUrl, "internal/v1/learning/authority", new { schoolId = school, actorUserId = actor, enrollmentId = enrollment, evidenceRevalidation = true }, null, ct);
     public Task<TrainingSource> SourceAsync(Guid school, Guid lesson, CancellationToken ct) => transport.SendAsync<TrainingSource>(Required(options.SchedulingBaseUrl), $"internal/v1/lessons/{lesson:D}/training-source?schoolId={school:D}", null, null, ct);

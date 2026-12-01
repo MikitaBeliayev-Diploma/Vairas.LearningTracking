@@ -82,7 +82,8 @@ public sealed partial class LearningService
     {
         Id(lesson); Admission(actor);
         var incoming = await owners.SourceAsync(school, lesson, ct);
-        var authority = await Authority(school, actor, incoming.EnrollmentId, ct, incoming.TeacherId, incoming.GroupId);
+        // The source read from Scheduling names the instructor; that is the connection of this teacher to the learner.
+        var authority = await Authority(school, actor, incoming.EnrollmentId, ct, incoming.TeacherId, incoming.GroupId, incoming.EnrollmentId is not null && actor.TeacherId == incoming.TeacherId);
         if (!authority.Administrator && !(authority.Teacher && actor.TeacherId == incoming.TeacherId) && !authority.Self) throw LearningErrors.Missing();
         var source = await Reconcile(school, lesson, incoming, actor, ct);
         return new(source.Id, source.LessonId, source.LessonRevision, Freshness.Current, source.PhysicallyCompleted, source.ActualStart, source.ActualEnd);

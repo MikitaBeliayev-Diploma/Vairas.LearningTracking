@@ -11,6 +11,10 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
     [HttpGet("{enrollmentId:guid}/assessment-definitions", Name="getEnrollmentAssessmentDefinitions")]
     public async Task<ActionResult<DefinitionInput[]>> Definitions(Guid enrollmentId, Guid schoolId, CancellationToken ct) =>
         Ok(await service.EnrollmentDefinitionsAsync(schoolId, enrollmentId, await Actor(ct), ct));
+    /// <summary>Read the topics of the programme version an authorized enrollment follows.</summary>
+    [HttpGet("{enrollmentId:guid}/topics", Name="getEnrollmentTopics")]
+    public async Task<ActionResult<TopicInput[]>> Topics(Guid enrollmentId, Guid schoolId, CancellationToken ct) =>
+        Ok(await service.EnrollmentTopicsAsync(schoolId, enrollmentId, await Actor(ct), ct));
     /// <summary>Pin a verified published programme to one School-owned enrollment.</summary>
     [HttpPost(Name = "startStudentTraining"), ProducesResponseType<TrainingEnrollmentResponse>(201)]
     public async Task<ActionResult<TrainingEnrollmentResponse>> Start(StartTrainingRequest request, CancellationToken ct)

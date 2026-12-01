@@ -120,6 +120,17 @@ public sealed partial class LearningService
             planning.OrderBy(x => x.Kind).Select(x => new PlanningPolicyInput(x.Kind, x.LessonMinutes, x.AllowShortFinalLesson, x.MinimumFinalLessonMinutes)).ToArray());
         return new(v.Id, p.Id, p.SchoolId, v.Version, v.Status, p.Revision, curriculum);
     }
+    /// <summary>The topics of the programme an enrollment follows, for whoever may act on that enrollment (the instructor records them).</summary>
+    public async Task<TopicInput[]> EnrollmentTopicsAsync(Guid school, Guid enrollment, LearningActor actor, CancellationToken ct)
+    {
+        Id(enrollment); await Authority(school, actor, enrollment, ct);
+        await using var s = await store.OpenAsync(school, false, ct);
+        var training = await Required<StudentTraining>(s, enrollment, ct);
+        if (training.ProgramVersionId is not Guid id) throw LearningErrors.Rule("PROGRAMME_NOT_ASSIGNED");
+        var version = await Required<TrainingProgramVersion>(s, id, ct);
+        var program = await Required<TrainingProgram>(s, version.ProgramId, ct);
+        return (await VersionDto(s, program, version, ct)).Curriculum.Topics;
+    }
     public async Task<DefinitionInput[]> EnrollmentDefinitionsAsync(Guid school, Guid enrollment, LearningActor actor, CancellationToken ct)
     {
         Id(enrollment); await Authority(school, actor, enrollment, ct);

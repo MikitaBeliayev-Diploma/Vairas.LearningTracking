@@ -40,13 +40,14 @@ internal sealed class TestWorld : ILearningOwners,IChecklistRegistry
     public ChecklistPolicy Policy=>new(ChecklistId,School,"B","synthetic","https://synthetic.invalid/checklist","test-only",AdminUser,new(2026,11,23,12,0,0,TimeSpan.Zero),new(2026,1,1),new(2027,1,1),true,
         ["Identity","ActualInterval","TeachingMinutes","Distance","Topics"],["Programme","Sources","ConfirmedPracticalRecords","ConfirmedTheoryAttendance","NoPendingReviews"]);
     public ChecklistPolicy? Find(Guid version,Guid school,string category,string pathway,DateOnly date)=>PolicyAvailable && version==ChecklistId && school==School && category=="B" && pathway=="synthetic"?Policy:null;
-    public Task<LearningAuthority> AuthorityAsync(Guid school,Guid actor,Guid? enrollment,Guid? teacher,Guid? group,CancellationToken ct)
+    public Task<LearningAuthority> AuthorityAsync(Guid school,Guid actor,Guid? enrollment,Guid? teacher,Guid? group,CancellationToken ct,bool lessonInstructor=false)
     {
         if(!AuthorityAvailable)throw LearningErrors.Dependency();
         var peer=enrollment==PeerEnrollment;
         if(school!=School || enrollment is not null && enrollment!=Enrollment && !peer)throw LearningErrors.Missing();
         // Each learner may act only on their own enrollment; staff and the system actor are not bound to one.
-        var allowed=actor==Guid.Empty || actor==AdminUser || actor==TeacherUser || (peer?actor==PeerStudentUser:actor==StudentUser);
+        // As in School: a teacher is admitted by the Assessor grant, by the group assignment, or as the instructor of a lesson of this learner.
+        var allowed=actor==Guid.Empty || actor==AdminUser || actor==TeacherUser && (enrollment is null || GrantAssessor || AssignedToGroup || lessonInstructor) || (peer?actor==PeerStudentUser:actor==StudentUser);
         return Task.FromResult(new LearningAuthority(school,actor,enrollment,enrollment is null?null:peer?PeerStudent:Student,enrollment is null && group is null?"":"B",enrollment is null?"":peer?"Active":EnrollmentStatus,
             SchoolRevision,enrollment is null?0:peer?PeerEnrollmentRevision:EnrollmentRevision,allowed,actor==AdminUser,actor==TeacherUser,actor==TeacherUser && GrantAssessor,actor==StudentUser || actor==PeerStudentUser,actor==TeacherUser && AssignedToGroup,
             group ?? (enrollment is null?null:peer?PeerGroup:Group),enrollment is null || !AssociationAvailable?null:ProgramVersion,group is null && enrollment is null?null:Branch,Clock.Now.AddSeconds(30),"synthetic current School authority"));

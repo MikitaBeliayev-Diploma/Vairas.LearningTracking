@@ -13,10 +13,17 @@ public sealed partial class LearningService(ILearningStore store, ILearningOwner
     private static void Id(Guid value) { if (value == Guid.Empty) throw LearningErrors.Invalid(); }
     private static void Text(string? value, int max = 1000) { if (string.IsNullOrWhiteSpace(value) || value.Length > max) throw LearningErrors.Invalid(); }
     private void Admission(LearningActor actor) { Id(actor.UserId); if (actor.ValidUntil <= Now) throw LearningErrors.Dependency("ADMISSION_EXPIRED"); }
-    private async Task<LearningAuthority> Authority(Guid school, LearningActor actor, Guid? enrollment, CancellationToken ct, Guid? teacher = null, Guid? group = null)
+    private async Task<LearningAuthority> Authority(Guid school, LearningActor actor, Guid? enrollment, CancellationToken ct, Guid? teacher = null, Guid? group = null, bool instructsLesson = false)
     {
         Id(school); Admission(actor);
-        var a = await owners.AuthorityAsync(school, actor.UserId, enrollment, teacher ?? actor.TeacherId, group, ct);
+        // AC-028/059/075: the instructor of one of this learner's lessons is connected to the enrollment by that lesson.
+        var instructs = instructsLesson;
+        if (!instructs && enrollment is Guid learner && actor.TeacherId is Guid own && (teacher is null || teacher == own))
+        {
+            await using var sources = await store.OpenAsync(school, false, ct);
+            instructs = (await sources.ListAsync<LessonSourceSnapshot>(x => x.EnrollmentId == learner && x.InstructorId == own, ct)).Count > 0;
+        }
+        var a = await owners.AuthorityAsync(school, actor.UserId, enrollment, teacher ?? actor.TeacherId, group, ct, instructs);
         if (a.SchoolId != school || a.ActorUserId != actor.UserId || a.EnrollmentId != enrollment || a.SchoolRevision < 1 || a.ValidUntil <= Now) throw LearningErrors.Dependency("INVALID_SCHOOL_EVIDENCE");
         if (!a.Allowed) throw LearningErrors.Missing();
         Admission(actor); return a;
