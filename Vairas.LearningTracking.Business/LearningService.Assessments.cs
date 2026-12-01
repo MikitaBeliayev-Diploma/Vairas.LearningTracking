@@ -53,7 +53,7 @@ public sealed partial class LearningService
             if (request.AppointmentId is Guid appointment && await s.FindAsync<Assessment>(x => x.AppointmentId == appointment, ct) is not null) throw LearningErrors.Conflict("APPOINTMENT_ALREADY_RECORDED");
             s.Add(attempt);
             var result = new AssessmentResultVersion { Id = Guid.NewGuid(), SchoolId = request.SchoolId, AssessmentId = attempt.Id, EnrollmentId = training.Id, DefinitionVersionId = definition.Id,
-                Version = 1, CommandId = operation, Status = ResultStatus.Recorded, AssessorId = actor.TeacherId.Value, AssessedAt = request.AssessedAt.ToUniversalTime(), RecordedBy = actor.UserId, RecordedAt = Now,
+                Version = 1, CommandId = operation, Status = ResultStatus.Recorded, AssessorId = actor.TeacherId.Value, AssessedAt = request.AssessedAt.ToUniversalTime(), RecordedBy = actor.UserId, RecordedAt = NotBefore(Now, request.AssessedAt.ToUniversalTime()),
                 Mark = request.Mark, Outcome = request.Mark >= definition.PassingMark ? Outcome.Passed : Outcome.Failed, ReadinessId = decision?.ReadinessId, ReadinessDecisionId = decision?.Id, Comment = request.Comment };
             s.Add(result); await TopicMarks(s, definition, result, request.TopicMarks, ct);
             await Touch(s, request.SchoolId, [training.Id], actor, "ASSESSMENT_RESULT_RECORDED", ct, InvalidationScope.ProspectiveOnly, preserveDecision: decision?.Id);
@@ -85,7 +85,7 @@ public sealed partial class LearningService
                 { if (request.Status == ResultStatus.Recorded) throw LearningErrors.Rule("ASSESSMENT_WITHOUT_VALID_APPROVAL"); }
             }
             var version = new AssessmentResultVersion { Id = Guid.NewGuid(), SchoolId = school, AssessmentId = root.Id, EnrollmentId = root.EnrollmentId, DefinitionVersionId = definition.Id,
-                Version = prior.Version + 1, CommandId = operation, Status = request.Status, AssessorId = prior.AssessorId, AssessedAt = prior.AssessedAt, RecordedBy = actor.UserId, RecordedAt = Now,
+                Version = prior.Version + 1, CommandId = operation, Status = request.Status, AssessorId = prior.AssessorId, AssessedAt = prior.AssessedAt, RecordedBy = actor.UserId, RecordedAt = NotBefore(NotBefore(Now, prior.AssessedAt), request.ReviewedInvalidationAt),
                 Mark = request.Mark, Outcome = request.Mark >= definition.PassingMark ? Outcome.Passed : Outcome.Failed, ReadinessId = prior.ReadinessId, ReadinessDecisionId = prior.ReadinessDecisionId,
                 Comment = request.Comment, CorrectionReason = request.CorrectionReason, ReviewedInvalidationAt = request.ReviewedInvalidationAt };
             s.Add(version); await TopicMarks(s, definition, version, request.TopicMarks, ct); root.Revision++;

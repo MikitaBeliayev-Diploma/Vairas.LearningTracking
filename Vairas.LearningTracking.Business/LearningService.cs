@@ -7,6 +7,8 @@ namespace Vairas.LearningTracking.Business;
 public sealed partial class LearningService(ILearningStore store, ILearningOwners owners, IChecklistRegistry policies, TimeProvider clock) : ILearningService
 {
     private DateTimeOffset Now => clock.GetUtcNow();
+    /// <summary>The system clock can step back. A later fact is never recorded earlier than the fact it follows.</summary>
+    private static DateTimeOffset NotBefore(DateTimeOffset now, DateTimeOffset? floor) => floor is { } f && now < f ? f : now;
     private DateOnly Today => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(Now, TimeZoneInfo.FindSystemTimeZoneById("Europe/Vilnius")).DateTime);
     private static void Id(Guid value) { if (value == Guid.Empty) throw LearningErrors.Invalid(); }
     private static void Text(string? value, int max = 1000) { if (string.IsNullOrWhiteSpace(value) || value.Length > max) throw LearningErrors.Invalid(); }
@@ -73,10 +75,10 @@ public sealed partial class LearningService(ILearningStore store, ILearningOwner
             foreach (var decision in await s.ListAsync<ReadinessDecision>(x => x.EnrollmentId == enrollment && x.Decision == Decision.Approved && x.InvalidatedAt == null, ct))
             {
                 if (decision.Id == preserveDecision) continue;
-                decision.InvalidatedAt = Now; decision.InvalidatedBy = actor.UserId; decision.InvalidationReason = reason;
+                decision.InvalidatedAt = NotBefore(Now, decision.DecidedAt); decision.InvalidatedBy = actor.UserId; decision.InvalidationReason = reason;
                 decision.InvalidationDependencyRevision = training.DependencyRevision;
                 decision.InvalidationScope = scope == InvalidationScope.ProspectiveOnly && effective < decision.DecidedAt ? InvalidationScope.HistoricalReviewRequired : scope;
-                decision.InvalidationEffectiveAt = scope == InvalidationScope.ProspectiveOnly ? effective ?? Now : effective;
+                decision.InvalidationEffectiveAt = scope == InvalidationScope.ProspectiveOnly ? effective ?? NotBefore(Now, decision.DecidedAt) : effective;
                 Audit(s, school, actor, "ReadinessInvalidated", decision.Id, reason: reason, dependency: training.DependencyRevision);
             }
             Event(s, school, enrollment, training.DependencyRevision, "TrainingEvidenceInvalidated", new { schoolId = school, enrollmentId = enrollment, dependencyRevision = training.DependencyRevision, reason }, actor);

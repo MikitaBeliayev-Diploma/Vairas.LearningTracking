@@ -163,7 +163,7 @@ public sealed partial class LearningService
             {
                 Text(request.Reason);
                 if (v.Status != ProgramStatus.Published) throw LearningErrors.Conflict("NOT_PUBLISHED");
-                v.Status = ProgramStatus.Retired; v.RetiredAt = Now;
+                v.Status = ProgramStatus.Retired; v.RetiredAt = NotBefore(Now, v.PublishedAt);
             }
             p.Revision++; await s.FlushAsync(ct); return await VersionDto(s, p, v, ct);
         }, ct);
