@@ -64,7 +64,7 @@ public sealed class BusinessTests
     [Test]
     public async Task Administrator_cannot_sign_and_dispute_permanently_closes_version()
     {
-        var w=new TestWorld();await w.Published();var record=await w.Practical(true);
+        var w=new TestWorld();await w.Published();var record=await w.Practical();
         Business.ThrowsBusinessAsync(async()=>await w.Service.RespondAsync(w.School,record.RecordId,record.Revision,ResponseKind.Confirm,null,Guid.NewGuid(),w.Admin,default));
         var disputed=(await w.Service.RespondAsync(w.School,record.RecordId,record.Revision,ResponseKind.Dispute,"Distance is incorrect",Guid.NewGuid(),w.Learner,default)).Value;
         Assert.That(disputed.Status,Is.EqualTo("Disputed"));
@@ -72,6 +72,25 @@ public sealed class BusinessTests
         Business.ThrowsBusinessAsync(async()=>await w.Service.RespondAsync(w.School,record.RecordId,disputed.Revision,ResponseKind.Confirm,null,Guid.NewGuid(),w.Instructor,default));
         var fixedRecord=(await w.Service.PracticalAsync(record.RecordId,record.Facts with{ExpectedRevision=disputed.Revision,CorrectionReason="Correct distance",DistanceKm=13},Guid.NewGuid(),w.Instructor,default)).Value;
         Assert.That(fixedRecord.FactVersion,Is.EqualTo(2));Assert.That(fixedRecord.Responses,Is.Empty);
+    }
+    [Test]
+    public async Task A_party_that_confirmed_cannot_dispute_the_same_version_and_the_state_is_kept()
+    {
+        // AC-032: once a party has confirmed, its confirmation is no longer pending; a later dispute is rejected.
+        var w=new TestWorld();await w.Published();var record=await w.Practical();
+        var learnerConfirmed=(await w.Service.RespondAsync(w.School,record.RecordId,record.Revision,ResponseKind.Confirm,null,Guid.NewGuid(),w.Learner,default)).Value;
+        var refused=Business.ThrowsBusinessAsync(async()=>await w.Service.RespondAsync(w.School,record.RecordId,learnerConfirmed.Revision,ResponseKind.Dispute,"Changed my mind",Guid.NewGuid(),w.Learner,default));
+        Assert.That(refused.Code,Is.EqualTo("CONFIRMATION_NOT_PENDING"));
+        var kept=await w.Service.PracticalReadAsync(w.School,record.RecordId,w.Admin,default);
+        Assert.That(kept.Revision,Is.EqualTo(learnerConfirmed.Revision));Assert.That(kept.Status,Is.EqualTo("Pending"));Assert.That(kept.Responses,Has.Length.EqualTo(1));
+        // The other party is still pending and may dispute.
+        var disputed=(await w.Service.RespondAsync(w.School,record.RecordId,kept.Revision,ResponseKind.Dispute,"Distance is incorrect",Guid.NewGuid(),w.Instructor,default)).Value;
+        Assert.That(disputed.Status,Is.EqualTo("Disputed"));
+        // A fully confirmed version keeps its credited hours when either party later tries to dispute.
+        var w2=new TestWorld();await w2.Published();var confirmed=await w2.Practical(true);
+        foreach(var actor in new[]{w2.Learner,w2.Instructor})
+            Assert.That(Business.ThrowsBusinessAsync(async()=>await w2.Service.RespondAsync(w2.School,confirmed.RecordId,confirmed.Revision,ResponseKind.Dispute,"Late dispute",Guid.NewGuid(),actor,default)).Code,Is.EqualTo("CONFIRMATION_NOT_PENDING"));
+        Assert.That((await w2.Service.ProgressAsync(w2.School,w2.Enrollment,w2.Learner,default)).PracticalMinutes,Is.EqualTo(60));
     }
     [Test]
     public async Task Shorter_teaching_duration_needs_explanation_and_invalid_topics_do_not_persist()
@@ -206,7 +225,7 @@ public sealed class BusinessTests
         var a=(await w.Service.RespondAsync(w.School,practical.RecordId,practical.Revision,ResponseKind.Confirm,null,Guid.NewGuid(),w.Instructor,default)).Value;
         var b=(await w.Service.RespondAsync(w.School,practical.RecordId,a.Revision,ResponseKind.Confirm,null,Guid.NewGuid(),w.Learner,default)).Value;
         var ready=(await w.Service.PrepareEvidenceAsync(w.School,w.Enrollment,new(EvidenceKind.Journal),Guid.NewGuid(),w.Admin,default)).Value;Assert.That(ready.Status,Is.EqualTo(EvidenceStatus.Ready));
-        await w.Service.RespondAsync(w.School,b.RecordId,b.Revision,ResponseKind.Dispute,"Check original distance",Guid.NewGuid(),w.Learner,default);
+        await w.Service.PracticalAsync(b.RecordId,b.Facts with{ExpectedRevision=b.Revision,CorrectionReason="Check original distance",DistanceKm=13},Guid.NewGuid(),w.Instructor,default);
         Assert.That((await w.Service.EvidenceAsync(w.School,ready.SnapshotId,w.Admin,default)).Current,Is.False);
     }
     [Test]
@@ -247,6 +266,22 @@ public sealed class BusinessTests
         var covered=await w.Service.PlanAsync(new(input,w.AdminUser),default);Assert.That(covered.Demands,Is.Empty);
         Assert.That((await w.Service.ProgressAsync(w.School,w.Enrollment,w.Learner,default)).PracticalMinutes,Is.Zero);
         var groupPlan=await w.Service.PlanAsync(new(input with{EnrollmentIds=[],GroupIds=[w.Group]},w.AdminUser),default);Assert.That(groupPlan.Demands.Single().Kind,Is.EqualTo(TrainingKind.Theory));
+    }
+    [Test]
+    public async Task Unverified_or_expired_programme_version_is_a_draft_issue_not_an_outage()
+    {
+        // AC-054: the draft lacks a verified applicable requirement version; that is a validation issue (422).
+        var w=new TestWorld();await w.Published();
+        var input=new DraftInputs(w.School,w.ProgramVersion,[w.Enrollment],[],[w.Teacher],[w.Vehicle],new(2026,11,25),new(2026,11,25),Windows:[new(w.Clock.Now.AddDays(1),w.Clock.Now.AddDays(1).AddHours(2))]);
+        var version=w.Memory.Rows.OfType<TrainingProgramVersion>().Single(x=>x.Id==w.ProgramVersion);
+        foreach(var change in new Action[]{()=>version.LegalBasisVerified=false,()=>{version.LegalBasisVerified=true;version.EffectiveTo=DateOnly.FromDateTime(w.Clock.Now.UtcDateTime).AddDays(-1);}})
+        {
+            change();
+            var error=Business.ThrowsBusinessAsync(async()=>await w.Service.PlanAsync(new(input,w.AdminUser),default));
+            Assert.That((error.HttpStatus(),error.Code),Is.EqualTo((422,"PROGRAMME_VERSION_UNVERIFIED")));
+            var groups=Business.ThrowsBusinessAsync(async()=>await w.Service.PlanAsync(new(input with{EnrollmentIds=[],GroupIds=[w.Group]},w.AdminUser),default));
+            Assert.That(groups.Code,Is.EqualTo("PROGRAMME_VERSION_UNVERIFIED"));
+        }
     }
     [Test]
     public async Task Integration_duplicate_out_of_order_and_malformed_old_sources_never_recredit()

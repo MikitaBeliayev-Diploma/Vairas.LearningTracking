@@ -107,7 +107,14 @@ public sealed partial class LearningService
             var creditedBefore = await CreditedFacts(s, root.EnrollmentId, ct);
             var versionResponses = prior.Where(x => x.RecordVersionId == fact.Id).ToArray();
             if (versionResponses.Any(x => x.Response == ResponseKind.Dispute)) throw LearningErrors.Conflict("DISPUTED_VERSION_CLOSED");
-            if (response == ResponseKind.Confirm && versionResponses.Any(x => x.ActorRole == role && x.Response == ResponseKind.Confirm)) return await PracticalDto(s, root, ct);
+            if (versionResponses.Any(x => x.ActorRole == role && x.Response == ResponseKind.Confirm))
+            {
+                // AC-032: once this party has confirmed the version, its confirmation is no longer pending. A repeated
+                // confirmation replays the current state; a later dispute is rejected and the state is preserved. A wrong
+                // record is corrected by a new version, which asks both parties again.
+                if (response == ResponseKind.Dispute) throw LearningErrors.Conflict("CONFIRMATION_NOT_PENDING");
+                return await PracticalDto(s, root, ct);
+            }
             s.Add(new PracticalRecordResponse { Id = Guid.NewGuid(), SchoolId = school, RecordId = root.Id, RecordVersionId = fact.Id,
                 Sequence = prior.Count == 0 ? 1 : prior.Max(x => x.Sequence) + 1, ActorId = actor.UserId, ActorRole = role, Response = response, RespondedAt = Now, Reason = reason, CommandId = operation });
             root.Revision++;

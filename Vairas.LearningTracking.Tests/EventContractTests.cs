@@ -14,7 +14,7 @@ public sealed class EventContractTests
         var w=new TestWorld();await w.Published();var practical=await w.Practical(true);await w.Theory(true);var approval=await w.Approved();w.Clock.Now=w.Clock.Now.AddSeconds(1);
         var assessment=(await w.Service.AssessAsync(new(w.School,w.Enrollment,w.FinalDefinition,8,w.Clock.Now,approval.DecisionId),Guid.NewGuid(),w.Instructor,default)).Value;
         await w.Service.CorrectAssessmentAsync(w.School,assessment.AssessmentId,new(assessment.Revision,9,ResultStatus.Recorded,"Corrected recorded grade"),Guid.NewGuid(),w.Instructor,default);
-        await w.Service.RespondAsync(w.School,practical.RecordId,practical.Revision,ResponseKind.Dispute,"Distance needs review",Guid.NewGuid(),w.Learner,default);
+        await w.Service.PracticalAsync(practical.RecordId,practical.Facts with{ExpectedRevision=practical.Revision,CorrectionReason="Distance needs review",DistanceKm=13},Guid.NewGuid(),w.Instructor,default);
         await w.Service.AssessAsync(new(w.School,w.Enrollment,w.MidtermDefinition,3,w.Clock.Now),Guid.NewGuid(),w.Instructor,default);
         var events=w.Memory.Rows.OfType<OutboxMessage>().ToArray();
         var confirmed=JsonDocument.Parse(events.Single(x=>x.EventType=="PracticalRecordConfirmed").Payload).RootElement;

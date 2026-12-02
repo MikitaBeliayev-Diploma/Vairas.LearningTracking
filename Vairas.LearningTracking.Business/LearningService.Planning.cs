@@ -81,6 +81,10 @@ public sealed partial class LearningService : ILearningIntegrationService
         if (allocations.SchoolId != x.SchoolId || allocations.Revision < 0 || allocations.Items is null) throw LearningErrors.Dependency("INVALID_ALLOCATION_BASIS");
         await using var s = await store.OpenAsync(x.SchoolId, false, ct);
         var version = await Required<TrainingProgramVersion>(s, programVersion, ct); var program = await Required<TrainingProgram>(s, version.ProgramId, ct);
+        // AC-054: a programme version that is not legally verified, not in effect or without its journal checklist is a
+        // problem of the draft input, reported as such; 503 stays for sources that could not be read.
+        if (Policy(program, version) is null || !version.LegalBasisVerified || version.Status == ProgramStatus.Draft || version.EffectiveFrom > Today || version.EffectiveTo < Today)
+            throw LearningErrors.Rule("PROGRAMME_VERSION_UNVERIFIED");
         var planning = await s.ListAsync<LessonPlanningPolicy>(p => p.ProgramVersionId == programVersion, ct);
         var credits = new Dictionary<Guid, CreditState>();
         foreach (var enrollment in enrollments)

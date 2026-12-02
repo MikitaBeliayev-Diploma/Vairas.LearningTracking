@@ -37,7 +37,7 @@ public sealed class JournalController(ILearningService service, ILearningActorFa
     /// <summary>Assigned instructor or enrolled student confirms the exact current revision.</summary>
     [HttpPost("practical-records/{recordId:guid}/confirmations", Name = "confirmPracticalRecord")]
     public async Task<ActionResult<PracticalRecordResult>> Confirm(Guid recordId, Guid schoolId, ConfirmationRequest request, CancellationToken ct) => Ok((await service.RespondAsync(schoolId, recordId, request.Revision, ResponseKind.Confirm, null, Operation(), await Actor(ct), ct)).Value);
-    /// <summary>Dispute the current fact version, permanently closing its credit.</summary>
+    /// <summary>Dispute the current fact version while the caller has not confirmed it, permanently closing its credit.</summary>
     [HttpPost("practical-records/{recordId:guid}/disputes", Name = "disputePracticalRecord")]
     public async Task<ActionResult<PracticalRecordResult>> Dispute(Guid recordId, Guid schoolId, DisputeRequest request, CancellationToken ct) => Ok((await service.RespondAsync(schoolId, recordId, request.Revision, ResponseKind.Dispute, request.Reason, Operation(), await Actor(ct), ct)).Value);
     /// <summary>Create a whole-group theory record with a complete frozen roster.</summary>
