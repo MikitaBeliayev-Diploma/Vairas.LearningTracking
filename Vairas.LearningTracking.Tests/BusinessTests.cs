@@ -81,6 +81,8 @@ public sealed class BusinessTests
         var learnerConfirmed=(await w.Service.RespondAsync(w.School,record.RecordId,record.Revision,ResponseKind.Confirm,null,Guid.NewGuid(),w.Learner,default)).Value;
         var refused=Business.ThrowsBusinessAsync(async()=>await w.Service.RespondAsync(w.School,record.RecordId,learnerConfirmed.Revision,ResponseKind.Dispute,"Changed my mind",Guid.NewGuid(),w.Learner,default));
         Assert.That(refused.Code,Is.EqualTo("CONFIRMATION_NOT_PENDING"));
+        var again=Business.ThrowsBusinessAsync(async()=>await w.Service.RespondAsync(w.School,record.RecordId,learnerConfirmed.Revision,ResponseKind.Confirm,null,Guid.NewGuid(),w.Learner,default));
+        Assert.That((again.HttpStatus(),again.Code),Is.EqualTo((409,"CONFIRMATION_NOT_PENDING")));
         var kept=await w.Service.PracticalReadAsync(w.School,record.RecordId,w.Admin,default);
         Assert.That(kept.Revision,Is.EqualTo(learnerConfirmed.Revision));Assert.That(kept.Status,Is.EqualTo("Pending"));Assert.That(kept.Responses,Has.Length.EqualTo(1));
         // The other party is still pending and may dispute.

@@ -21,7 +21,11 @@ public sealed partial class LearningService(ILearningStore store, ILearningOwner
         if (!instructs && enrollment is Guid learner && actor.TeacherId is Guid own && (teacher is null || teacher == own))
         {
             await using var sources = await store.OpenAsync(school, false, ct);
-            instructs = (await sources.ListAsync<LessonSourceSnapshot>(x => x.EnrollmentId == learner && x.InstructorId == own, ct)).Count > 0;
+            // Only the latest valid state of each lesson counts: an instructor replaced on the lesson, or a lesson whose
+            // source is no longer valid, does not keep the connection (AC-061).
+            instructs = (await sources.ListAsync<LessonSourceSnapshot>(x => x.EnrollmentId == learner, ct))
+                .GroupBy(x => x.LessonId).Select(g => g.OrderByDescending(x => x.LessonRevision).ThenByDescending(x => x.CapturedAt).First())
+                .Any(x => x.InstructorId == own && x.SourceValid);
         }
         var a = await owners.AuthorityAsync(school, actor.UserId, enrollment, teacher ?? actor.TeacherId, group, ct, instructs);
         if (a.SchoolId != school || a.ActorUserId != actor.UserId || a.EnrollmentId != enrollment || a.SchoolRevision < 1 || a.ValidUntil <= Now) throw LearningErrors.Dependency("INVALID_SCHOOL_EVIDENCE");

@@ -109,11 +109,11 @@ public sealed partial class LearningService
             if (versionResponses.Any(x => x.Response == ResponseKind.Dispute)) throw LearningErrors.Conflict("DISPUTED_VERSION_CLOSED");
             if (versionResponses.Any(x => x.ActorRole == role && x.Response == ResponseKind.Confirm))
             {
-                // AC-032: once this party has confirmed the version, its confirmation is no longer pending. A repeated
-                // confirmation replays the current state; a later dispute is rejected and the state is preserved. A wrong
-                // record is corrected by a new version, which asks both parties again.
-                if (response == ResponseKind.Dispute) throw LearningErrors.Conflict("CONFIRMATION_NOT_PENDING");
-                return await PracticalDto(s, root, ct);
+                // AC-032: once this party has confirmed the version, its confirmation is no longer pending: a further
+                // confirmation or a dispute is rejected and the state is preserved. A retry with the same Idempotency-Key is
+                // answered from the stored operation before this point. A wrong record is corrected by a new version, which
+                // asks both parties again.
+                throw LearningErrors.Conflict("CONFIRMATION_NOT_PENDING");
             }
             s.Add(new PracticalRecordResponse { Id = Guid.NewGuid(), SchoolId = school, RecordId = root.Id, RecordVersionId = fact.Id,
                 Sequence = prior.Count == 0 ? 1 : prior.Max(x => x.Sequence) + 1, ActorId = actor.UserId, ActorRole = role, Response = response, RespondedAt = Now, Reason = reason, CommandId = operation });

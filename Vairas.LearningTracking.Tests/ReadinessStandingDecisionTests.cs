@@ -143,4 +143,15 @@ public sealed class LessonInstructorTests
         var other=w.Instructor with {TeacherId=Guid.NewGuid()};
         Assert.ThrowsAsync<Vairas.LearningTracking.Business.NotFoundException>(async()=>await w.Service.ProgressAsync(w.School,w.Enrollment,other,default));
     }
+    [Test]
+    public async Task An_instructor_replaced_on_the_lesson_loses_the_connection()
+    {
+        // AC-061: only the latest state of the lesson connects its instructor to the learner.
+        var w=new TestWorld();await w.Published();w.GrantAssessor=false;w.AssignedToGroup=false;
+        await w.Practical(true);
+        var snapshot=w.Memory.Rows.OfType<LessonSourceSnapshot>().Single(x=>x.LessonId==w.PracticalLesson);
+        w.Memory.Rows.Add(new LessonSourceSnapshot{Id=Guid.NewGuid(),SchoolId=snapshot.SchoolId,LessonId=snapshot.LessonId,LessonRevision=snapshot.LessonRevision+1,Kind=snapshot.Kind,
+            InstructorId=Guid.NewGuid(),EnrollmentId=snapshot.EnrollmentId,StudentId=snapshot.StudentId,VehicleId=snapshot.VehicleId,SourceValid=true,CapturedAt=snapshot.CapturedAt.AddMinutes(1)});
+        Assert.ThrowsAsync<Vairas.LearningTracking.Business.NotFoundException>(async()=>await w.Service.ProgressAsync(w.School,w.Enrollment,w.Instructor,default));
+    }
 }
