@@ -32,6 +32,9 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
     /// <summary>Read current evaluations, decisions and invalidation state.</summary>
     [HttpGet("{enrollmentId:guid}/readiness", Name = "getReadiness")]
     public async Task<ActionResult<ReadinessResponse[]>> Readiness(Guid enrollmentId, Guid schoolId, CancellationToken ct) => Ok(await service.ReadinessAsync(schoolId, enrollmentId, await Actor(ct), ct));
+    /// <summary>Read the whole readiness decision history of the enrollment (actor, time, decision, reason, basis, invalidation), newest first.</summary>
+    [HttpGet("{enrollmentId:guid}/readiness-decisions", Name = "listReadinessDecisions")]
+    public async Task<ActionResult<ReadinessDecisionHistoryItem[]>> ReadinessDecisions(Guid enrollmentId, Guid schoolId, CancellationToken ct) => Ok(await service.ReadinessDecisionsAsync(schoolId, enrollmentId, await Actor(ct), ct));
     /// <summary>Record a performed assessment attempt separately from scheduling and readiness.</summary>
     [HttpPost("{enrollmentId:guid}/assessments", Name = "recordAssessmentResult"), ProducesResponseType<AssessmentResponse>(201)]
     public async Task<ActionResult<AssessmentResponse>> Assess(Guid enrollmentId, AssessmentResultRequest request, CancellationToken ct)

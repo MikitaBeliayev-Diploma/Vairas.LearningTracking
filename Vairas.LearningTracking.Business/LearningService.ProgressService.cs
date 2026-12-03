@@ -189,4 +189,18 @@ public sealed partial class LearningService
         foreach (var root in await s.ListAsync<AssessmentReadiness>(x => x.EnrollmentId == enrollment, ct)) result.Add(await ReadinessDto(s, root, ct));
         return result.ToArray();
     }
+    /// <summary>R.25 / AC-064: the whole decision history of the enrollment's readiness, newest first, for whoever may read
+    /// its readiness.</summary>
+    public async Task<ReadinessDecisionHistoryItem[]> ReadinessDecisionsAsync(Guid school, Guid enrollment, LearningActor actor, CancellationToken ct)
+    {
+        await Authority(school, actor, enrollment, ct);
+        await using var s = await store.OpenAsync(school, false, ct);
+        var roots = (await s.ListAsync<AssessmentReadiness>(x => x.EnrollmentId == enrollment, ct)).ToDictionary(x => x.Id);
+        var ids = roots.Keys.ToArray();
+        return (await s.ListAsync<ReadinessDecision>(x => ids.Contains(x.ReadinessId), ct))
+            .OrderByDescending(x => x.DecidedAt).ThenBy(x => x.Id)
+            .Select(x => new ReadinessDecisionHistoryItem(x.Id, x.ReadinessId, roots[x.ReadinessId].DefinitionVersionId, roots[x.ReadinessId].ProgramVersionId, x.EvaluationId,
+                x.Decision, x.Reason, x.ActorId, x.DecidedAt, x.AuthorityBasis, roots[x.ReadinessId].CurrentDecisionId == x.Id && x.InvalidatedAt is null, x.InvalidatedAt, x.InvalidationReason))
+            .ToArray();
+    }
 }

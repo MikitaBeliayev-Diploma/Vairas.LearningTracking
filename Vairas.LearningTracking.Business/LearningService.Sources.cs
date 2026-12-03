@@ -70,12 +70,22 @@ public sealed partial class LearningService
         Audit(s, school, actor, "SourceUnavailable", lesson, source: previous.Id);
         await s.CommitAsync(ct);
     }
+    private async Task<bool> KnownSource(Guid school, Guid lesson, CancellationToken ct)
+    {
+        await using var s = await store.OpenAsync(school, false, ct);
+        return await s.FindAsync<LessonSourceState>(x => x.LessonId == lesson, ct) is not null;
+    }
     private async Task<LessonSourceSnapshot> FetchSource(Guid school, Guid lesson, LearningActor actor, CancellationToken ct)
     {
         TrainingSource incoming;
         try { incoming = await owners.SourceAsync(school, lesson, ct); }
         catch (BusinessException e) when (e is ServiceUnavailableException or NotFoundException)
-        { await MarkUnavailable(school, lesson, actor, ct); throw LearningErrors.Dependency("SOURCE_UNAVAILABLE"); }
+        {
+            // A lesson Learning Tracking has never seen and Scheduling does not show is foreign or absent: not found, the
+            // same answer as for any other identifier the caller may not see. A known source that disappears is stale.
+            if (e is NotFoundException && !await KnownSource(school, lesson, ct)) throw LearningErrors.Missing();
+            await MarkUnavailable(school, lesson, actor, ct); throw LearningErrors.Dependency("SOURCE_UNAVAILABLE");
+        }
         return await Reconcile(school, lesson, incoming, actor, ct);
     }
     public async Task<LessonSourceSnapshotResult> VerifySourceAsync(Guid school, Guid lesson, LearningActor actor, CancellationToken ct)

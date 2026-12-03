@@ -29,6 +29,7 @@ public interface ILearningService
     Task<CommandResult<ReadinessResponse>> EvaluateAsync(Guid school, Guid enrollment, EvaluateReadinessRequest request, Guid operation, LearningActor actor, CancellationToken ct);
     Task<CommandResult<ReadinessResponse>> DecideAsync(Guid school, Guid enrollment, ReadinessDecisionRequest request, Guid operation, LearningActor actor, CancellationToken ct);
     Task<ReadinessResponse[]> ReadinessAsync(Guid school, Guid enrollment, LearningActor actor, CancellationToken ct);
+    Task<ReadinessDecisionHistoryItem[]> ReadinessDecisionsAsync(Guid school, Guid enrollment, LearningActor actor, CancellationToken ct);
     Task<CommandResult<AssessmentResponse>> AssessAsync(AssessmentResultRequest request, Guid operation, LearningActor actor, CancellationToken ct);
     Task<CommandResult<AssessmentResponse>> CorrectAssessmentAsync(Guid school, Guid assessment, CorrectAssessmentRequest request, Guid operation, LearningActor actor, CancellationToken ct);
     Task<AssessmentResponse[]> AssessmentsAsync(Guid school, Guid enrollment, LearningActor actor, CancellationToken ct);

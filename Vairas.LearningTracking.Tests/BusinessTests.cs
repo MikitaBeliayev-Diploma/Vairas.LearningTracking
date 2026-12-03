@@ -74,6 +74,17 @@ public sealed class BusinessTests
         Assert.That(fixedRecord.FactVersion,Is.EqualTo(2));Assert.That(fixedRecord.Responses,Is.Empty);
     }
     [Test]
+    public async Task A_record_for_a_lesson_Scheduling_does_not_show_is_not_found_not_an_outage()
+    {
+        // R.29: an unknown or foreign lesson is answered like any identifier the caller may not see (404), not as 503.
+        var w=new TestWorld();await w.Published();var source=await w.Service.VerifySourceAsync(w.School,w.PracticalLesson,w.Instructor,default);
+        var unknown=Business.ThrowsBusinessAsync(async()=>await w.Service.PracticalAsync(null,new(w.School,w.Enrollment,Guid.NewGuid(),w.ProgramVersion,source.SourceSnapshotId,60,12,[w.Topic]),Guid.NewGuid(),w.Instructor,default));
+        Assert.That(unknown.HttpStatus(),Is.EqualTo(404));
+        w.SourceAvailable=false;
+        var outage=Business.ThrowsBusinessAsync(async()=>await w.Service.PracticalAsync(null,new(w.School,w.Enrollment,w.PracticalLesson,w.ProgramVersion,source.SourceSnapshotId,60,12,[w.Topic]),Guid.NewGuid(),w.Instructor,default));
+        Assert.That((outage.HttpStatus(),outage.Code),Is.EqualTo((503,"SOURCE_UNAVAILABLE")));
+    }
+    [Test]
     public async Task A_party_that_confirmed_cannot_dispute_the_same_version_and_the_state_is_kept()
     {
         // AC-032: once a party has confirmed, its confirmation is no longer pending; a later dispute is rejected.
@@ -133,6 +144,20 @@ public sealed class BusinessTests
         var progress=await w.Service.ProgressAsync(w.School,w.Enrollment,w.Learner,default);Assert.That(progress.PracticalMinutes,Is.Zero);
         var readiness=(await w.Service.ReadinessAsync(w.School,w.Enrollment,w.Admin,default)).Single();Assert.That(readiness.Invalidated,Is.True);
         Assert.That(w.Memory.Rows.OfType<ReadinessDecision>().Single(x=>x.Id==approval.DecisionId).InvalidatedAt,Is.Not.Null);
+    }
+    [Test]
+    public async Task Readiness_decision_history_keeps_invalidated_decisions_readable()
+    {
+        // R.25 / AC-064: the history lists every decision with actor, time, reason and its later invalidation.
+        var w=new TestWorld();await w.Published();await w.Practical(true);await w.Theory(true);var approval=await w.Approved();
+        var current=(await w.Service.ReadinessDecisionsAsync(w.School,w.Enrollment,w.Admin,default)).Single();
+        Assert.That((current.DecisionId,current.Decision,current.Current,current.Reason),Is.EqualTo((approval.DecisionId!.Value,Decision.Approved,true,"Observed synthetic competence")));
+        w.Sources[w.PracticalLesson]=w.Sources[w.PracticalLesson] with{LessonRevision=2,ActualEnd=w.Sources[w.PracticalLesson].ActualEnd!.Value.AddMinutes(-10)};
+        await w.Service.ProgressAsync(w.School,w.Enrollment,w.Learner,default);
+        var history=await w.Service.ReadinessDecisionsAsync(w.School,w.Enrollment,w.Admin,default);
+        Assert.That(history.Single().Current,Is.False);Assert.That(history.Single().InvalidatedAt,Is.Not.Null);Assert.That(history.Single().InvalidationReason,Is.Not.Empty);
+        // Someone without access to the enrollment learns nothing.
+        Assert.That(Business.ThrowsBusinessAsync(async()=>await w.Service.ReadinessDecisionsAsync(w.School,w.Enrollment,w.Instructor with{TeacherId=Guid.NewGuid(),UserId=Guid.NewGuid()},default)).HttpStatus(),Is.EqualTo(404));
     }
     [Test]
     public async Task Held_result_exposes_the_authoritative_invalidation_time_and_review_must_echo_it_exactly()
