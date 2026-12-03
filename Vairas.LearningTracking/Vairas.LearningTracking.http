@@ -258,3 +258,61 @@ Authorization: Bearer {{workloadToken}}
 Content-Type: application/json
 
 {"actorUserId":"{{actorUserId}}","request":{"schoolId":"{{schoolId}}","enrollmentId":"{{enrollmentId}}","assessmentDefinitionVersionId":"{{definitionVersionId}}","readinessEvaluationId":"{{evaluationId}}","teacherId":"00000000-0000-4000-8000-000000000006","branchId":"00000000-0000-4000-8000-000000000008","startsAt":"2026-11-25T10:00:00Z","endsAt":"2026-11-25T11:00:00Z","reason":"Synthetic final allocation"}}
+
+### Workload: does an additional lesson of this kind address an outstanding requirement (US-010)
+POST {{baseUrl}}/internal/v1/scheduling/training-requirement
+Authorization: Bearer {{workloadToken}}
+Content-Type: application/json
+
+{"schoolId":"{{schoolId}}","enrollmentId":"{{enrollmentId}}","kind":"Practical","actorUserId":"{{actorUserId}}"}
+
+### Programme versions: all retained draft, published and retired versions (administrator)
+GET {{baseUrl}}/api/v1/training-programs/{{programId}}/versions?schoolId={{schoolId}}
+Authorization: Bearer {{token}}
+
+### Enrollment topics of the pinned programme version
+GET {{baseUrl}}/api/v1/student-trainings/{{enrollmentId}}/topics?schoolId={{schoolId}}
+Authorization: Bearer {{token}}
+
+### Enrollment assessment definitions and prerequisites
+GET {{baseUrl}}/api/v1/student-trainings/{{enrollmentId}}/assessment-definitions?schoolId={{schoolId}}
+Authorization: Bearer {{token}}
+
+### Practical records of one authorized enrollment
+GET {{baseUrl}}/api/v1/student-trainings/{{enrollmentId}}/practical-records?schoolId={{schoolId}}
+Authorization: Bearer {{token}}
+
+### Readiness decision history, newest first
+GET {{baseUrl}}/api/v1/student-trainings/{{enrollmentId}}/readiness-decisions?schoolId={{schoolId}}
+Authorization: Bearer {{token}}
+
+### Internal manual-reporting declarations (not external acknowledgements)
+GET {{baseUrl}}/api/v1/student-trainings/{{enrollmentId}}/reporting-declarations?schoolId={{schoolId}}
+Authorization: Bearer {{token}}
+
+### Theory lesson: retained historical roster
+GET {{baseUrl}}/api/v1/lessons/{{lessonId}}/theory-roster?schoolId={{schoolId}}
+Authorization: Bearer {{token}}
+
+### Theory lesson: existing theory records
+GET {{baseUrl}}/api/v1/lessons/{{lessonId}}/theory-records?schoolId={{schoolId}}
+Authorization: Bearer {{token}}
+
+### Workload (Documents): expand one retained evidence snapshot for rendering
+GET {{baseUrl}}/internal/v1/documents/evidence/{{snapshotId}}?schoolId={{schoolId}}&enrollmentId={{enrollmentId}}&actorUserId={{actorUserId}}
+Authorization: Bearer {{workloadToken}}
+
+### Workload (Documents): authoritative current dependency revision
+GET {{baseUrl}}/internal/v1/documents/enrollments/{{enrollmentId}}/revision?schoolId={{schoolId}}
+Authorization: Bearer {{workloadToken}}
+
+### Workload (Documents): commit an idempotent Ready decision; the path UUID is the operation id
+POST {{baseUrl}}/internal/v1/documents/decisions/00000000-0000-4000-8000-000000000009
+Authorization: Bearer {{workloadToken}}
+Content-Type: application/json
+
+{"schoolId":"{{schoolId}}","enrollmentId":"{{enrollmentId}}","snapshotId":"{{snapshotId}}","expectedDependencyRevision":3,"documentVersionId":"00000000-0000-4000-8000-00000000000a","actorUserId":"{{actorUserId}}","kind":"CompletionReport","artifactDigest":"3f0a9c1e5b7d2468ace013579bdf2468ace013579bdf2468ace013579bdf2468","purpose":"Synthetic completion report","teacherId":null}
+
+### Workload (Documents): recover a decision outcome after a lost response
+GET {{baseUrl}}/internal/v1/documents/decisions/00000000-0000-4000-8000-000000000009?schoolId={{schoolId}}&actorUserId={{actorUserId}}
+Authorization: Bearer {{workloadToken}}

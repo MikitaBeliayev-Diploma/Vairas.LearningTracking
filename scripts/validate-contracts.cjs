@@ -20,11 +20,15 @@ function check(value, message) { if (!value) throw Error(message); }
   const async = YAML.parse(source);
   const ajv = new Ajv({ strict: false, allErrors: true }); formats(ajv);
   let eventCount = 0;
+  const schoolConsumed = JSON.parse(read('Vairas.LearningTracking.Business/LearningService.Events.cs').match(/SchoolEvents = \[([^\]]+)\]/)[1].replace(/^/, '[') + ']');
+  check(schoolConsumed.length > 0, 'Cannot read the School event types Learning consumes.');
   for (const file of ['evidence/learning-event-samples.json', 'evidence/school-event-samples.json']) {
     if (!fs.existsSync(path.join(root, file)) && file.includes('school-') && !fs.existsSync(path.join(root, '../Vairas.SchoolManagement'))) continue;
     check(fs.existsSync(path.join(root, file)), `Run the unit and five-service suites first: ${file}`);
     const captured = JSON.parse(read(file));
-    for (const event of captured.events) {
+    // School's outbox also carries group facts for other consumers; only the types Learning accepts are its contract.
+    const events = file.includes('school-') ? captured.events.filter(e => schoolConsumed.includes(e.eventType)) : captured.events;
+    for (const event of events) {
       for (const [schema, value] of [[async.components.schemas.IntegrationHeaders, event.headers], [async.components.schemas[`${event.eventType}Payload`], event.payload]]) {
         check(schema, `Missing ${event.eventType} schema`);
         const valid = ajv.compile(schema);

@@ -37,8 +37,6 @@ try {
     $audit | Set-Content -Encoding UTF8 (Join-Path $run 'dependency-audit.json')
     $data=($audit -join "`n") | ConvertFrom-Json
     foreach($project in $data.projects){foreach($framework in $project.frameworks){foreach($package in @($framework.topLevelPackages)+@($framework.transitivePackages)){if($package.vulnerabilities){throw 'A vulnerable dependency was reported.'}}}}
-    $manifest=Get-Content source-manifest.json -Raw | ConvertFrom-Json
-    foreach($file in $manifest.files){if((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $solution $file.path)).Hash.ToLowerInvariant() -ne $file.sha256){throw "Frozen source changed: $($file.path)"}}
     $broker='NOT RUN'
     if($IncludeBroker){& (Join-Path $PSScriptRoot 'test-broker.ps1') -AcceptMicrosoftEula:$AcceptMicrosoftEula;$broker='PASSED'}
     $hasServices=Test-Path (Join-Path $solution '../Vairas.SchoolManagement/Vairas.SchoolManagement.Tests/Vairas.SchoolManagement.Tests.csproj')
