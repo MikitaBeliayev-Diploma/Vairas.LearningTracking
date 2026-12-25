@@ -284,6 +284,8 @@ public sealed partial class FiveServiceTests
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Testing");builder.UseContentRoot(root);builder.ConfigureAppConfiguration((_,c)=>c.AddInMemoryCollection(config));builder.ConfigureLogging(l=>l.ClearProviders());
+            // A service may read its connection string before the host is built; only host settings are visible that early.
+            foreach(var (key,value) in config.Where(p=>p.Key.StartsWith("ConnectionStrings:",StringComparison.Ordinal)))builder.UseSetting(key,value);
             builder.ConfigureTestServices(services=>
             {
                 services.AddHttpClient("dependencies").ConfigurePrimaryHttpMessageHandler(()=>new Bridge(env));
