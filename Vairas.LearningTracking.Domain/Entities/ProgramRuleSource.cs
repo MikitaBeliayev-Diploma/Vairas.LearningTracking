@@ -2,9 +2,9 @@ namespace Vairas.LearningTracking.Domain.Entities;
 
 public sealed class ProgramRuleSource : ISchoolRow
 {
-    public Guid Id { get; set; }
-    public Guid SchoolId { get; set; }
-    public Guid ProgramVersionId { get; set; }
+    public required Guid Id { get; init; }
+    public required Guid SchoolId { get; init; }
+    public required Guid ProgramVersionId { get; init; }
     public string RuleCode { get; set; } = "";
     public string SourceUri { get; set; } = "";
     public string SourceEdition { get; set; } = "";

@@ -69,15 +69,17 @@ public sealed class ProgramVersionService(
                     };
                     programRepository.Add(v);
                 }
-                v.PathwayCode = command.PathwayCode;
-                v.RequiredTheoryMinutes = command.RequiredTheoryMinutes;
-                v.RequiredPracticalMinutes = command.RequiredPracticalMinutes;
-                v.TheoryMinutesPerUnit = command.TheoryMinutesPerUnit;
-                v.PracticalMinutesPerUnit = command.PracticalMinutesPerUnit;
-                v.EffectiveFrom = command.EffectiveFrom;
-                v.EffectiveTo = command.EffectiveTo;
-                v.JournalChecklistVersionId = command.ChecklistVersionId;
-                v.LegalBasisVerified = command.Sources.Length > 0 && command.Sources.All(x => x.Verified);
+                v.Describe(
+                    command.PathwayCode,
+                    command.RequiredTheoryMinutes,
+                    command.RequiredPracticalMinutes,
+                    command.TheoryMinutesPerUnit,
+                    command.PracticalMinutesPerUnit,
+                    command.EffectiveFrom,
+                    command.EffectiveTo,
+                    command.ChecklistVersionId,
+                    legalBasisVerified: command.Sources.Length > 0 && command.Sources.All(x => x.Verified)
+                );
                 // The SQL-owned deferred FK graph is not an EF navigation graph. Persist the Draft parent before its immediate immutability guards inspect children.
                 await unitOfWork.SaveChangesAsync(ct);
                 foreach (var t in command.Topics)
@@ -207,7 +209,7 @@ public sealed class ProgramVersionService(
                     );
                 }
 
-                root.Revision++;
+                root.MarkChanged();
                 await unitOfWork.SaveChangesAsync(ct);
                 return await programVersionReader.ReadAsync(root, v, ct);
             },
@@ -299,9 +301,7 @@ public sealed class ProgramVersionService(
                         throw new ConflictException(FailureReasons.PublishedPeriodOverlap);
                     }
 
-                    v.Status = ProgramStatus.Published;
-                    v.PublishedBy = actor.UserId;
-                    v.PublishedAt = Now;
+                    v.Publish(actor.UserId, Now);
                 }
                 else
                 {
@@ -311,10 +311,9 @@ public sealed class ProgramVersionService(
                         throw new ConflictException(FailureReasons.NotPublished);
                     }
 
-                    v.Status = ProgramStatus.Retired;
-                    v.RetiredAt = LearningTime.NotBefore(Now, v.PublishedAt);
+                    v.Retire(LearningTime.NotBefore(Now, v.PublishedAt));
                 }
-                p.Revision++;
+                p.MarkChanged();
                 await unitOfWork.SaveChangesAsync(ct);
                 return await programVersionReader.ReadAsync(p, v, ct);
             },

@@ -162,8 +162,7 @@ public sealed class TheoryJournalService(
                     );
                 }
 
-                record.CurrentVersionId = fact.Id;
-                record.Revision++;
+                record.Revise(fact.Id);
                 await readinessWithdrawal.RecordChangeAsync(
                     facts.SchoolId,
                     facts.AttendanceRows.Select(x => x.EnrollmentId),

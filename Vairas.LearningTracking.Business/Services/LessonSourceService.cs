@@ -77,25 +77,29 @@ public sealed class LessonSourceService(
         {
             if (state is not null)
             {
-                state.Freshness = Freshness.ReconciliationPending;
-                state.Reason = "SOURCE_REVISION_CONFLICT";
+                state.Hold(SourceChangeReasons.RevisionConflict);
                 await readinessWithdrawal.RecordChangeAsync(
                     school,
                     await SourceEnrollments(previous!, ct),
                     actor,
-                    state.Reason,
+                    SourceChangeReasons.RevisionConflict,
                     ct
                 );
-                auditTrail.Record(school, actor, "SourceHeld", lesson, source: previous!.Id, reason: state.Reason);
+                auditTrail.Record(
+                    school,
+                    actor,
+                    "SourceHeld",
+                    lesson,
+                    source: previous!.Id,
+                    reason: SourceChangeReasons.RevisionConflict
+                );
                 await transaction.CommitAsync(ct);
             }
             throw new ServiceUnavailableException(FailureReasons.SourceReconciliationRequired);
         }
         if (previous is not null && incoming.LessonRevision == previous.LessonRevision)
         {
-            state!.Freshness = Freshness.Current;
-            state.LastVerifiedAt = Now;
-            state.Reason = null;
+            state!.Confirm(Now);
             if (message is not null)
             {
                 inboxJournal.Accept(message);
@@ -112,13 +116,11 @@ public sealed class LessonSourceService(
                 Id = Guid.NewGuid(),
                 SchoolId = school,
                 LessonId = lesson,
+                CurrentSnapshotId = source.Id,
             };
             sourceRepository.Add(state);
         }
-        state.CurrentSnapshotId = source.Id;
-        state.Freshness = Freshness.Current;
-        state.LastVerifiedAt = Now;
-        state.Reason = null;
+        state.Follow(source.Id, Now);
         var affected = await SourceEnrollments(source, ct);
         if (previous is not null)
         {
@@ -129,7 +131,7 @@ public sealed class LessonSourceService(
             school,
             affected,
             actor,
-            "SCHEDULING_SOURCE_CHANGED",
+            SourceChangeReasons.SchedulingSourceChanged,
             ct,
             material: previous is not null
         );
@@ -152,14 +154,13 @@ public sealed class LessonSourceService(
             return;
         }
 
-        state.Freshness = Freshness.Unavailable;
-        state.Reason = "SOURCE_UNAVAILABLE";
+        state.MarkUnavailable(SourceChangeReasons.Unavailable);
         var previous = await sourceRepository.FindSnapshotAsync(state.CurrentSnapshotId, ct).RequiredAsync();
         await readinessWithdrawal.RecordChangeAsync(
             school,
             await SourceEnrollments(previous, ct),
             actor,
-            state.Reason,
+            SourceChangeReasons.Unavailable,
             ct
         );
         auditTrail.Record(school, actor, "SourceUnavailable", lesson, source: previous.Id);

@@ -2,8 +2,8 @@ namespace Vairas.LearningTracking.Domain.Entities;
 
 public sealed class AssessmentDefinition : ISchoolRow
 {
-    public Guid Id { get; set; }
-    public Guid SchoolId { get; set; }
-    public Guid ProgramId { get; set; }
+    public required Guid Id { get; init; }
+    public required Guid SchoolId { get; init; }
+    public required Guid ProgramId { get; init; }
     public string Code { get; set; } = "";
 }

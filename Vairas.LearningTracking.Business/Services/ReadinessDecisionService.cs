@@ -93,8 +93,7 @@ public sealed class ReadinessDecisionService(
                     CommandId = operation,
                 };
                 readinessRepository.Add(decision);
-                root.CurrentDecisionId = decision.Id;
-                root.Revision++;
+                root.Decide(decision.Id);
                 await unitOfWork.SaveChangesAsync(ct);
                 return await readinessReader.ReadAsync(root, ct);
             },

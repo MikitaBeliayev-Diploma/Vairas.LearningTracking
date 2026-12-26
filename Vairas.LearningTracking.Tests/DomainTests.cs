@@ -16,6 +16,9 @@ public sealed class DomainTests
                 minutes,
                 new()
                 {
+                    Id = Guid.NewGuid(),
+                    SchoolId = Guid.NewGuid(),
+                    ProgramVersionId = Guid.NewGuid(),
                     LessonMinutes = 60,
                     MinimumFinalLessonMinutes = 15,
                     AllowShortFinalLesson = allowShort,
@@ -35,6 +38,9 @@ public sealed class DomainTests
                 minutes,
                 new()
                 {
+                    Id = Guid.NewGuid(),
+                    SchoolId = Guid.NewGuid(),
+                    ProgramVersionId = Guid.NewGuid(),
                     LessonMinutes = 60,
                     MinimumFinalLessonMinutes = 15,
                     AllowShortFinalLesson = allowShort,
@@ -66,6 +72,7 @@ public sealed class DomainTests
         var w = new TestWorld();
         var s = new LessonSourceSnapshot
         {
+            Id = Guid.NewGuid(),
             SchoolId = w.School,
             LessonId = w.PracticalLesson,
             LessonRevision = 1,
@@ -104,6 +111,12 @@ public sealed class DomainTests
         var now = DateTimeOffset.UtcNow;
         var decision = new ReadinessDecision
         {
+            SchoolId = Guid.NewGuid(),
+            ReadinessId = Guid.NewGuid(),
+            EvaluationId = Guid.NewGuid(),
+            EnrollmentId = Guid.NewGuid(),
+            ActorId = Guid.NewGuid(),
+            CommandId = Guid.NewGuid(),
             Id = Guid.NewGuid(),
             Decision = Decision.Approved,
             DecidedAt = now.AddDays(-2),
@@ -113,6 +126,14 @@ public sealed class DomainTests
         };
         var result = new AssessmentResultVersion
         {
+            Id = Guid.NewGuid(),
+            SchoolId = Guid.NewGuid(),
+            AssessmentId = Guid.NewGuid(),
+            DefinitionVersionId = Guid.NewGuid(),
+            EnrollmentId = Guid.NewGuid(),
+            AssessorId = Guid.NewGuid(),
+            RecordedBy = Guid.NewGuid(),
+            CommandId = Guid.NewGuid(),
             Status = ResultStatus.Recorded,
             ReadinessDecisionId = decision.Id,
             AssessedAt = now,
@@ -137,12 +158,15 @@ public sealed class DomainTests
         var school = Guid.NewGuid();
         var a = new LessonSourceSnapshot
         {
+            Id = Guid.NewGuid(),
+            InstructorId = Guid.Empty,
             SchoolId = school,
             LessonId = id,
             LessonRevision = 1,
         };
         var b = new LessonSourceSnapshot
         {
+            InstructorId = Guid.Empty,
             SchoolId = school,
             LessonId = id,
             LessonRevision = 1,

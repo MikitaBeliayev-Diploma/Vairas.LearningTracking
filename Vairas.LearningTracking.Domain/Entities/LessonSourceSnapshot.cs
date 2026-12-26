@@ -2,12 +2,12 @@ namespace Vairas.LearningTracking.Domain.Entities;
 
 public sealed class LessonSourceSnapshot : ISchoolRow
 {
-    public Guid Id { get; set; }
-    public Guid SchoolId { get; set; }
-    public Guid LessonId { get; set; }
+    public required Guid Id { get; init; }
+    public required Guid SchoolId { get; init; }
+    public required Guid LessonId { get; init; }
     public int LessonRevision { get; set; }
     public TrainingKind Kind { get; set; }
-    public Guid InstructorId { get; set; }
+    public required Guid InstructorId { get; init; }
     public Guid? EnrollmentId { get; set; }
     public Guid? StudentId { get; set; }
     public Guid? VehicleId { get; set; }

@@ -31,7 +31,7 @@ public sealed class ReadinessWithdrawal(
                 continue;
             }
 
-            training.DependencyRevision++;
+            training.MarkDependencyChanged();
             foreach (var decision in await readinessRepository.ListStandingApprovalsAsync(enrollment, ct))
             {
                 if (decision.Id == preserveDecision)
@@ -48,7 +48,7 @@ public sealed class ReadinessWithdrawal(
                         .RequiredAsync();
                     if (evaluation.DependencyRevision == training.DependencyRevision - 1)
                     {
-                        evaluation.DependencyRevision = training.DependencyRevision;
+                        evaluation.CarryForward(training.DependencyRevision);
                         auditTrail.Record(
                             school,
                             actor,
@@ -60,18 +60,17 @@ public sealed class ReadinessWithdrawal(
                     }
                     continue;
                 }
-                decision.InvalidatedAt = LearningTime.NotBefore(Now, decision.DecidedAt);
-                decision.InvalidatedBy = actor.UserId;
-                decision.InvalidationReason = reason;
-                decision.InvalidationDependencyRevision = training.DependencyRevision;
-                decision.InvalidationScope =
+                var invalidatedAt = LearningTime.NotBefore(Now, decision.DecidedAt);
+                decision.Invalidate(
+                    actor.UserId,
+                    invalidatedAt,
+                    reason,
+                    training.DependencyRevision,
                     scope == InvalidationScope.ProspectiveOnly && effective < decision.DecidedAt
                         ? InvalidationScope.HistoricalReviewRequired
-                        : scope;
-                decision.InvalidationEffectiveAt =
-                    scope == InvalidationScope.ProspectiveOnly
-                        ? effective ?? LearningTime.NotBefore(Now, decision.DecidedAt)
-                        : effective;
+                        : scope,
+                    scope == InvalidationScope.ProspectiveOnly ? effective ?? invalidatedAt : effective
+                );
                 auditTrail.Record(
                     school,
                     actor,
@@ -138,9 +137,7 @@ public sealed class ReadinessWithdrawal(
         var changed =
             source.Revision > 0
             && (source.Revision != authority.EnrollmentRevision || source.Status != authority.EnrollmentStatus);
-        source.Revision = authority.EnrollmentRevision;
-        source.Status = authority.EnrollmentStatus;
-        source.VerifiedAt = Now;
+        source.Observe(authority.EnrollmentRevision, authority.EnrollmentStatus, Now);
         if (changed)
         {
             await RecordChangeAsync(

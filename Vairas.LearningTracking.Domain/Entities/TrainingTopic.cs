@@ -2,9 +2,9 @@ namespace Vairas.LearningTracking.Domain.Entities;
 
 public sealed class TrainingTopic : ISchoolRow
 {
-    public Guid Id { get; set; }
-    public Guid SchoolId { get; set; }
-    public Guid ProgramVersionId { get; set; }
+    public required Guid Id { get; init; }
+    public required Guid SchoolId { get; init; }
+    public required Guid ProgramVersionId { get; init; }
     public string TopicKey { get; set; } = "";
     public string Name { get; set; } = "";
     public string? Description { get; set; }

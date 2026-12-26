@@ -112,8 +112,7 @@ public sealed class IntegrationEventService(
             }
             else
             {
-                state.Revision = Math.Max(state.Revision, authority.SchoolRevision);
-                state.LastVerifiedAt = Now;
+                state.Observe(authority.SchoolRevision, Now);
             }
             inboxJournal.Accept(message);
             await transaction.CommitAsync(ct);
@@ -218,9 +217,7 @@ public sealed class IntegrationEventService(
             var changed =
                 source.Revision > 0
                 && (source.Revision != authority.EnrollmentRevision || source.Status != authority.EnrollmentStatus);
-            source.Revision = authority.EnrollmentRevision;
-            source.Status = authority.EnrollmentStatus;
-            source.VerifiedAt = Now;
+            source.Observe(authority.EnrollmentRevision, authority.EnrollmentStatus, Now);
             if (await trainingRepository.FindAsync(enrollment, ct) is null)
             {
                 trainingRepository.Add(

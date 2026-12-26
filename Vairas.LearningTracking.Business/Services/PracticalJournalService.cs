@@ -187,8 +187,7 @@ public sealed class PracticalJournalService(
                 }
 
                 var previousRevision = record.Revision;
-                record.CurrentVersionId = fact.Id;
-                record.Revision++;
+                record.Revise(fact.Id);
                 await unitOfWork.SaveChangesAsync(ct);
                 await readinessWithdrawal.RecordChangeAsync(
                     facts.SchoolId,

@@ -120,7 +120,7 @@ public sealed class AssessmentCorrectionService(
                 };
                 assessmentRepository.Add(version);
                 await topicMarks.RecordAsync(definition, version, command.TopicMarks, ct);
-                root.Revision++;
+                root.MarkChanged();
                 await readinessWithdrawal.RecordChangeAsync(
                     school,
                     [root.EnrollmentId],

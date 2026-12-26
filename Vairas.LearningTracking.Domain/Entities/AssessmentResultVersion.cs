@@ -2,17 +2,17 @@ namespace Vairas.LearningTracking.Domain.Entities;
 
 public sealed class AssessmentResultVersion : ISchoolRow
 {
-    public Guid Id { get; set; }
-    public Guid SchoolId { get; set; }
-    public Guid AssessmentId { get; set; }
-    public Guid EnrollmentId { get; set; }
-    public Guid DefinitionVersionId { get; set; }
+    public required Guid Id { get; init; }
+    public required Guid SchoolId { get; init; }
+    public required Guid AssessmentId { get; init; }
+    public required Guid EnrollmentId { get; init; }
+    public required Guid DefinitionVersionId { get; init; }
     public int Version { get; set; }
-    public Guid CommandId { get; set; }
+    public required Guid CommandId { get; init; }
     public ResultStatus Status { get; set; }
-    public Guid AssessorId { get; set; }
+    public required Guid AssessorId { get; init; }
     public DateTimeOffset AssessedAt { get; set; }
-    public Guid RecordedBy { get; set; }
+    public required Guid RecordedBy { get; init; }
     public DateTimeOffset RecordedAt { get; set; }
     public int Mark { get; set; }
     public Outcome Outcome { get; set; }

@@ -117,7 +117,7 @@ public sealed class PracticalConfirmationService(
                         CommandId = operation,
                     }
                 );
-                root.Revision++;
+                root.MarkChanged();
                 await unitOfWork.SaveChangesAsync(ct);
                 await readinessWithdrawal.RecordChangeAsync(
                     school,

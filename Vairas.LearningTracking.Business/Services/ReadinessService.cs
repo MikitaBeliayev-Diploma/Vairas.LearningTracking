@@ -212,9 +212,7 @@ public sealed class ReadinessService(
                     );
                 }
 
-                root.CurrentEvaluationId = evaluation.Id;
-                root.CurrentDecisionId = null;
-                root.Revision++;
+                root.Evaluate(evaluation.Id);
                 await unitOfWork.SaveChangesAsync(ct);
                 return await readinessReader.ReadAsync(root, ct);
             },

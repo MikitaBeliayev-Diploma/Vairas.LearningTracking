@@ -72,9 +72,8 @@ public sealed class TheoryConfirmationService(
                     return await theoryRecordReader.ReadAsync(record, ct);
                 }
 
-                fact.ConfirmedBy = actor.UserId;
-                fact.ConfirmedAt = Now;
-                record.Revision++;
+                fact.Confirm(actor.UserId, Now);
+                record.MarkChanged();
                 await readinessWithdrawal.RecordChangeAsync(
                     school,
                     saved.Facts.AttendanceRows.Select(x => x.EnrollmentId),

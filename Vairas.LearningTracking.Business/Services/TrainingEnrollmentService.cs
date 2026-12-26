@@ -138,9 +138,7 @@ public sealed class TrainingEnrollmentService(
 
                 if (training.ProgramVersionId is null)
                 {
-                    training.ProgramVersionId = version.Id;
-                    training.ProgramAssignedBy = actor.UserId;
-                    training.ProgramAssignedAt = Now;
+                    training.AssignProgramme(version.Id, actor.UserId, Now);
                 }
                 return new TrainingEnrollmentDto(
                     training.Id,
