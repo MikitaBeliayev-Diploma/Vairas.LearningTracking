@@ -120,7 +120,7 @@ public sealed class ReadinessService(
             return await readinessReader.ReadAsync(root, ct);
         }
 
-        var evaluation = AddEvaluation(root, c, results, actor);
+        var evaluation = AddEvaluation(school, root, c, results, actor);
         AddEvidenceBasis(evaluation, c, requirements);
         root.Evaluate(evaluation.Id);
         await unitOfWork.SaveChangesAsync(ct);
@@ -184,6 +184,7 @@ public sealed class ReadinessService(
     }
 
     private ReadinessEvaluation AddEvaluation(
+        Guid school,
         AssessmentReadiness root,
         CreditState c,
         RequirementCheckDto[] results,
@@ -193,7 +194,7 @@ public sealed class ReadinessService(
         var evaluation = new ReadinessEvaluation
         {
             Id = Guid.NewGuid(),
-            SchoolId = root.SchoolId,
+            SchoolId = school,
             ReadinessId = root.Id,
             EnrollmentId = root.EnrollmentId,
             DefinitionVersionId = root.DefinitionVersionId,
