@@ -1,70 +1,78 @@
 {
   "service": "Vairas.LearningTracking",
-  "generated": "2026-11-25",
+  "generated": "2026-12-26",
   "tool": "coverlet (XPlat Code Coverage) via Backend/local/coverage.py",
   "filter": "TestCategory!=Broker (broker tests need the Service Bus emulator and run in local/test_all.py)",
   "threshold": 70,
   "thresholdMet": true,
   "total": {
-    "lines": 2282,
-    "covered": 1917,
-    "branches": 2548,
-    "branchesCovered": 1556,
-    "linePercent": 84.01,
-    "branchPercent": 61.07
+    "lines": 8492,
+    "covered": 7047,
+    "branches": 2728,
+    "branchesCovered": 1657,
+    "linePercent": 82.98,
+    "branchPercent": 60.74
   },
   "assemblies": {
     "Vairas.LearningTracking": {
-      "lines": 798,
-      "covered": 495,
-      "branches": 668,
-      "branchesCovered": 230,
-      "linePercent": 62.03,
-      "branchPercent": 34.43
+      "lines": 2641,
+      "covered": 1645,
+      "branches": 724,
+      "branchesCovered": 242,
+      "linePercent": 62.29,
+      "branchPercent": 33.43
     },
     "Vairas.LearningTracking.Business": {
-      "lines": 1261,
-      "covered": 1208,
-      "branches": 1480,
-      "branchesCovered": 1000,
-      "linePercent": 95.8,
-      "branchPercent": 67.57
+      "lines": 4288,
+      "covered": 3950,
+      "branches": 1632,
+      "branchesCovered": 1133,
+      "linePercent": 92.12,
+      "branchPercent": 69.42
     },
     "Vairas.LearningTracking.Domain": {
-      "lines": 83,
-      "covered": 83,
-      "branches": 322,
-      "branchesCovered": 257,
-      "linePercent": 100.0,
-      "branchPercent": 79.81
+      "lines": 723,
+      "covered": 717,
+      "branches": 328,
+      "branchesCovered": 259,
+      "linePercent": 99.17,
+      "branchPercent": 78.96
     },
-    "Vairas.LearningTracking.Persistance": {
-      "lines": 140,
-      "covered": 131,
-      "branches": 78,
-      "branchesCovered": 69,
-      "linePercent": 93.57,
-      "branchPercent": 88.46
+    "Vairas.LearningTracking.Persistence": {
+      "lines": 840,
+      "covered": 735,
+      "branches": 44,
+      "branchesCovered": 23,
+      "linePercent": 87.5,
+      "branchPercent": 52.27
     }
   },
   "files": {
-    "Vairas.LearningTracking.Business/ILearningService.cs": {
-      "lines": 1,
+    "Configuration/Options/HttpsOrigin.cs": {
+      "lines": 3,
+      "covered": 0,
+      "branches": 2,
+      "branchesCovered": 0,
+      "linePercent": 0.0,
+      "branchPercent": 0.0
+    },
+    "Controllers/Notifications/NotificationSourceController.cs": {
+      "lines": 4,
       "covered": 0,
       "branches": 0,
       "branchesCovered": 0,
       "linePercent": 0.0,
       "branchPercent": 100.0
     },
-    "Vairas.LearningTracking.Business/NotificationSourceService.cs": {
-      "lines": 10,
+    "Mappings/NotificationMappings.cs": {
+      "lines": 15,
       "covered": 0,
-      "branches": 8,
+      "branches": 0,
       "branchesCovered": 0,
       "linePercent": 0.0,
-      "branchPercent": 0.0
+      "branchPercent": 100.0
     },
-    "Security/LessonActions.cs": {
+    "Security/ConfirmedActions/LessonActions.cs": {
       "lines": 61,
       "covered": 0,
       "branches": 88,
@@ -72,511 +80,583 @@
       "linePercent": 0.0,
       "branchPercent": 0.0
     },
-    "Controllers/NotificationSourceController.cs": {
-      "lines": 2,
+    "Vairas.LearningTracking.Business/Interfaces/ILearningOwners.cs": {
+      "lines": 3,
       "covered": 0,
       "branches": 0,
       "branchesCovered": 0,
       "linePercent": 0.0,
       "branchPercent": 100.0
     },
-    "Configuration/Options/HttpsOrigin.cs": {
-      "lines": 1,
+    "Vairas.LearningTracking.Business/Services/NotificationSourceService.cs": {
+      "lines": 24,
       "covered": 0,
       "branches": 2,
       "branchesCovered": 0,
       "linePercent": 0.0,
       "branchPercent": 0.0
     },
-    "Vairas.LearningTracking.Persistance/DesignTimeFactory.cs": {
-      "lines": 2,
+    "Vairas.LearningTracking.Persistence/DataAccess/DesignTimeFactory.cs": {
+      "lines": 10,
       "covered": 0,
       "branches": 2,
       "branchesCovered": 0,
       "linePercent": 0.0,
       "branchPercent": 0.0
     },
-    "Security/ReadPreviewDelegation.cs": {
-      "lines": 80,
-      "covered": 7,
-      "branches": 142,
-      "branchesCovered": 5,
-      "linePercent": 8.75,
-      "branchPercent": 3.52
+    "Vairas.LearningTracking.Persistence/Repositories/ReconciliationQueueRepository.cs": {
+      "lines": 32,
+      "covered": 0,
+      "branches": 16,
+      "branchesCovered": 0,
+      "linePercent": 0.0,
+      "branchPercent": 0.0
     },
-    "Integrations/InboxWorker.cs": {
-      "lines": 47,
-      "covered": 5,
+    "Mappings/PlanningMappings.cs": {
+      "lines": 116,
+      "covered": 6,
+      "branches": 8,
+      "branchesCovered": 0,
+      "linePercent": 5.17,
+      "branchPercent": 0.0
+    },
+    "Workers/InboxWorker.cs": {
+      "lines": 161,
+      "covered": 11,
       "branches": 76,
       "branchesCovered": 1,
-      "linePercent": 10.64,
+      "linePercent": 6.83,
       "branchPercent": 1.32
     },
-    "Integrations/ReconciliationWorker.cs": {
-      "lines": 38,
-      "covered": 5,
-      "branches": 22,
-      "branchesCovered": 1,
-      "linePercent": 13.16,
-      "branchPercent": 4.55
+    "Security/Delegation/ReadPreviewDelegation.cs": {
+      "lines": 83,
+      "covered": 7,
+      "branches": 156,
+      "branchesCovered": 5,
+      "linePercent": 8.43,
+      "branchPercent": 3.21
     },
-    "Integrations/OutboxWorker.cs": {
-      "lines": 22,
+    "Workers/ReconciliationWorker.cs": {
+      "lines": 71,
+      "covered": 11,
+      "branches": 10,
+      "branchesCovered": 1,
+      "linePercent": 15.49,
+      "branchPercent": 10.0
+    },
+    "Workers/OutboxWorker.cs": {
+      "lines": 56,
+      "covered": 11,
+      "branches": 8,
+      "branchesCovered": 1,
+      "linePercent": 19.64,
+      "branchPercent": 12.5
+    },
+    "Configuration/Options/DependencyOptionsValidator.cs": {
+      "lines": 20,
       "covered": 5,
       "branches": 6,
       "branchesCovered": 1,
-      "linePercent": 22.73,
+      "linePercent": 25.0,
       "branchPercent": 16.67
     },
     "Configuration/Options/DatabaseOptionsValidator.cs": {
-      "lines": 12,
-      "covered": 4,
+      "lines": 16,
+      "covered": 5,
       "branches": 14,
       "branchesCovered": 1,
-      "linePercent": 33.33,
+      "linePercent": 31.25,
       "branchPercent": 7.14
     },
-    "Controllers/InternalController.cs": {
-      "lines": 7,
-      "covered": 3,
+    "Configuration/ExceptionHandlingConfiguration.cs": {
+      "lines": 30,
+      "covered": 14,
       "branches": 0,
       "branchesCovered": 0,
-      "linePercent": 42.86,
+      "linePercent": 46.67,
       "branchPercent": 100.0
     },
-    "Configuration/Options/DependencyOptionsValidator.cs": {
-      "lines": 9,
-      "covered": 4,
-      "branches": 6,
-      "branchesCovered": 1,
-      "linePercent": 44.44,
-      "branchPercent": 16.67
-    },
-    "Vairas.LearningTracking.Business/LearningErrors.cs": {
-      "lines": 13,
-      "covered": 6,
-      "branches": 14,
+    "Controllers/Internal/InternalController.cs": {
+      "lines": 23,
+      "covered": 11,
+      "branches": 0,
       "branchesCovered": 0,
-      "linePercent": 46.15,
-      "branchPercent": 0.0
+      "linePercent": 47.83,
+      "branchPercent": 100.0
     },
-    "Integrations/ServiceBusSender.cs": {
-      "lines": 15,
-      "covered": 8,
-      "branches": 6,
-      "branchesCovered": 0,
-      "linePercent": 53.33,
-      "branchPercent": 0.0
-    },
-    "Controllers/TrainingController.cs": {
-      "lines": 15,
-      "covered": 8,
+    "Controllers/Training/TrainingController.cs": {
+      "lines": 202,
+      "covered": 101,
       "branches": 2,
       "branchesCovered": 1,
-      "linePercent": 53.33,
+      "linePercent": 50.0,
       "branchPercent": 50.0
     },
-    "Integrations/LearningOwners.cs": {
-      "lines": 13,
-      "covered": 7,
+    "Vairas.LearningTracking.Persistence/Repositories/SchoolStateRepository.cs": {
+      "lines": 12,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 50.0,
+      "branchPercent": 100.0
+    },
+    "Controllers/Journal/JournalController.cs": {
+      "lines": 164,
+      "covered": 87,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 53.05,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/Repositories/AssessmentRepository.cs": {
+      "lines": 37,
+      "covered": 20,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 54.05,
+      "branchPercent": 100.0
+    },
+    "Mappings/TrainingMappings.cs": {
+      "lines": 143,
+      "covered": 82,
+      "branches": 4,
+      "branchesCovered": 1,
+      "linePercent": 57.34,
+      "branchPercent": 25.0
+    },
+    "Integrations/DependencyClient.cs": {
+      "lines": 85,
+      "covered": 49,
+      "branches": 44,
+      "branchesCovered": 17,
+      "linePercent": 57.65,
+      "branchPercent": 38.64
+    },
+    "Vairas.LearningTracking.Business/Services/InputRules.cs": {
+      "lines": 10,
+      "covered": 6,
+      "branches": 6,
+      "branchesCovered": 3,
+      "linePercent": 60.0,
+      "branchPercent": 50.0
+    },
+    "Vairas.LearningTracking.Domain/Entities/AssessmentDefinitionVersion.cs": {
+      "lines": 5,
+      "covered": 3,
       "branches": 4,
       "branchesCovered": 2,
-      "linePercent": 53.85,
+      "linePercent": 60.0,
       "branchPercent": 50.0
     },
-    "Controllers/JournalController.cs": {
-      "lines": 14,
-      "covered": 8,
+    "Integrations/LearningOwnersClient.cs": {
+      "lines": 93,
+      "covered": 58,
+      "branches": 4,
+      "branchesCovered": 2,
+      "linePercent": 62.37,
+      "branchPercent": 50.0
+    },
+    "Integrations/UserProfileClient.cs": {
+      "lines": 27,
+      "covered": 17,
+      "branches": 4,
+      "branchesCovered": 2,
+      "linePercent": 62.96,
+      "branchPercent": 50.0
+    },
+    "Controllers/Programs/ProgramsController.cs": {
+      "lines": 83,
+      "covered": 55,
       "branches": 0,
       "branchesCovered": 0,
-      "linePercent": 57.14,
+      "linePercent": 66.27,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureExceptionHandling.cs": {
-      "lines": 12,
-      "covered": 7,
-      "branches": 0,
+    "Integrations/LearningEventSender.cs": {
+      "lines": 27,
+      "covered": 18,
+      "branches": 6,
       "branchesCovered": 0,
-      "linePercent": 58.33,
-      "branchPercent": 100.0
+      "linePercent": 66.67,
+      "branchPercent": 0.0
     },
-    "Controllers/ProgramsController.cs": {
-      "lines": 8,
-      "covered": 5,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 62.5,
-      "branchPercent": 100.0
+    "Configuration/RateLimitingConfiguration.cs": {
+      "lines": 35,
+      "covered": 25,
+      "branches": 8,
+      "branchesCovered": 7,
+      "linePercent": 71.43,
+      "branchPercent": 87.5
     },
-    "HealthChecks/DatabaseReadiness.cs": {
-      "lines": 9,
-      "covered": 7,
+    "Vairas.LearningTracking.Business/Services/ProgrammeReader.cs": {
+      "lines": 39,
+      "covered": 30,
+      "branches": 28,
+      "branchesCovered": 16,
+      "linePercent": 76.92,
+      "branchPercent": 57.14
+    },
+    "Security/Actors/LearningActorFactory.cs": {
+      "lines": 44,
+      "covered": 34,
+      "branches": 30,
+      "branchesCovered": 15,
+      "linePercent": 77.27,
+      "branchPercent": 50.0
+    },
+    "Vairas.LearningTracking.Persistence/UnitOfWork.cs": {
+      "lines": 40,
+      "covered": 31,
       "branches": 10,
       "branchesCovered": 8,
-      "linePercent": 77.78,
+      "linePercent": 77.5,
       "branchPercent": 80.0
     },
-    "Integrations/DependencyTransport.cs": {
-      "lines": 21,
-      "covered": 17,
-      "branches": 20,
-      "branchesCovered": 15,
-      "linePercent": 80.95,
-      "branchPercent": 75.0
-    },
-    "Configuration/ConfigureRateLimiting.cs": {
-      "lines": 17,
-      "covered": 14,
-      "branches": 10,
-      "branchesCovered": 9,
-      "linePercent": 82.35,
-      "branchPercent": 90.0
-    },
-    "Vairas.LearningTracking.Persistance/DatabaseExceptionTranslator.cs": {
-      "lines": 34,
-      "covered": 29,
-      "branches": 42,
-      "branchesCovered": 38,
-      "linePercent": 85.29,
-      "branchPercent": 90.48
-    },
-    "Integrations/WorkloadTokens.cs": {
-      "lines": 24,
-      "covered": 21,
-      "branches": 18,
-      "branchesCovered": 13,
-      "linePercent": 87.5,
-      "branchPercent": 72.22
-    },
-    "Configuration/ConfigureAuthentication.cs": {
-      "lines": 56,
-      "covered": 49,
-      "branches": 8,
-      "branchesCovered": 5,
-      "linePercent": 87.5,
-      "branchPercent": 62.5
-    },
-    "Configuration/ConfigureTelemetry.cs": {
+    "Controllers/VairasApiBaseController.cs": {
       "lines": 9,
-      "covered": 8,
-      "branches": 2,
-      "branchesCovered": 1,
-      "linePercent": 88.89,
-      "branchPercent": 50.0
-    },
-    "Vairas.LearningTracking.Persistance/LearningStore.cs": {
-      "lines": 27,
-      "covered": 25,
-      "branches": 8,
-      "branchesCovered": 6,
-      "linePercent": 92.59,
-      "branchPercent": 75.0
-    },
-    "Vairas.LearningTracking.Business/LearningService.Assessments.cs": {
-      "lines": 104,
-      "covered": 97,
-      "branches": 130,
-      "branchesCovered": 73,
-      "linePercent": 93.27,
-      "branchPercent": 56.15
-    },
-    "Vairas.LearningTracking.Business/LearningService.Sources.cs": {
-      "lines": 122,
-      "covered": 115,
-      "branches": 118,
-      "branchesCovered": 79,
-      "linePercent": 94.26,
-      "branchPercent": 66.95
-    },
-    "Vairas.LearningTracking.Business/LearningService.Evidence.cs": {
-      "lines": 127,
-      "covered": 120,
-      "branches": 186,
-      "branchesCovered": 131,
-      "linePercent": 94.49,
-      "branchPercent": 70.43
-    },
-    "Security/EntryHandler.cs": {
-      "lines": 19,
-      "covered": 18,
-      "branches": 22,
-      "branchesCovered": 15,
-      "linePercent": 94.74,
-      "branchPercent": 68.18
-    },
-    "Vairas.LearningTracking.Business/LearningService.Journal.cs": {
-      "lines": 206,
-      "covered": 197,
-      "branches": 202,
-      "branchesCovered": 142,
-      "linePercent": 95.63,
-      "branchPercent": 70.3
-    },
-    "Configuration/ConfigureOptions.cs": {
-      "lines": 26,
-      "covered": 25,
-      "branches": 2,
-      "branchesCovered": 1,
-      "linePercent": 96.15,
-      "branchPercent": 50.0
-    },
-    "Middleware/ApiExceptionHandler.cs": {
-      "lines": 28,
-      "covered": 27,
-      "branches": 28,
-      "branchesCovered": 27,
-      "linePercent": 96.43,
-      "branchPercent": 96.43
-    },
-    "Vairas.LearningTracking.Business/LearningService.Events.cs": {
-      "lines": 70,
-      "covered": 68,
-      "branches": 82,
-      "branchesCovered": 63,
-      "linePercent": 97.14,
-      "branchPercent": 76.83
-    },
-    "Vairas.LearningTracking.Business/LearningService.cs": {
-      "lines": 97,
-      "covered": 96,
-      "branches": 118,
-      "branchesCovered": 84,
-      "linePercent": 98.97,
-      "branchPercent": 71.19
-    },
-    "Vairas.LearningTracking.Business/LearningService.Planning.cs": {
-      "lines": 114,
-      "covered": 113,
-      "branches": 210,
-      "branchesCovered": 126,
-      "linePercent": 99.12,
-      "branchPercent": 60.0
-    },
-    "Vairas.LearningTracking.Business/LearningService.Programs.cs": {
-      "lines": 169,
-      "covered": 168,
-      "branches": 196,
-      "branchesCovered": 124,
-      "linePercent": 99.41,
-      "branchPercent": 63.27
-    },
-    "Vairas.LearningTracking.Business/BadRequestException.cs": {
-      "lines": 1,
-      "covered": 1,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Vairas.LearningTracking.Business/BusinessException.cs": {
-      "lines": 1,
-      "covered": 1,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Vairas.LearningTracking.Business/ConflictException.cs": {
-      "lines": 1,
-      "covered": 1,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Vairas.LearningTracking.Business/ForbiddenException.cs": {
-      "lines": 1,
-      "covered": 1,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Vairas.LearningTracking.Business/ILearningOwners.cs": {
-      "lines": 1,
-      "covered": 1,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Vairas.LearningTracking.Business/LearningService.DocumentEvidence.cs": {
-      "lines": 66,
-      "covered": 66,
-      "branches": 94,
-      "branchesCovered": 76,
-      "linePercent": 100.0,
-      "branchPercent": 80.85
-    },
-    "Vairas.LearningTracking.Business/LearningService.ProgressService.cs": {
-      "lines": 146,
-      "covered": 146,
-      "branches": 120,
-      "branchesCovered": 101,
-      "linePercent": 100.0,
-      "branchPercent": 84.17
-    },
-    "Vairas.LearningTracking.Business/NotFoundException.cs": {
-      "lines": 1,
-      "covered": 1,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Vairas.LearningTracking.Business/ServiceUnavailableException.cs": {
-      "lines": 1,
-      "covered": 1,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Vairas.LearningTracking.Business/UnauthorizedException.cs": {
-      "lines": 1,
-      "covered": 1,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Vairas.LearningTracking.Business/UnprocessableEntityException.cs": {
-      "lines": 1,
-      "covered": 1,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Vairas.LearningTracking.Business/Wire.cs": {
-      "lines": 7,
       "covered": 7,
-      "branches": 2,
-      "branchesCovered": 1,
-      "linePercent": 100.0,
+      "branches": 6,
+      "branchesCovered": 3,
+      "linePercent": 77.78,
       "branchPercent": 50.0
     },
-    "Program.cs": {
-      "lines": 31,
+    "Vairas.LearningTracking.Persistence/Repositories/TrainingEvidenceRepository.cs": {
+      "lines": 39,
       "covered": 31,
       "branches": 0,
       "branchesCovered": 0,
-      "linePercent": 100.0,
+      "linePercent": 79.49,
       "branchPercent": 100.0
     },
-    "Middleware/CorrelationMiddleware.cs": {
-      "lines": 10,
-      "covered": 10,
-      "branches": 10,
-      "branchesCovered": 9,
-      "linePercent": 100.0,
-      "branchPercent": 90.0
+    "Configuration/AuthenticationConfiguration.cs": {
+      "lines": 78,
+      "covered": 63,
+      "branches": 8,
+      "branchesCovered": 5,
+      "linePercent": 80.77,
+      "branchPercent": 62.5
     },
-    "Middleware/Problems.cs": {
-      "lines": 7,
-      "covered": 7,
+    "Integrations/WorkloadTokenProvider.cs": {
+      "lines": 57,
+      "covered": 48,
+      "branches": 14,
+      "branchesCovered": 9,
+      "linePercent": 84.21,
+      "branchPercent": 64.29
+    },
+    "Vairas.LearningTracking.Business/Services/AssessmentService.cs": {
+      "lines": 209,
+      "covered": 176,
+      "branches": 82,
+      "branchesCovered": 41,
+      "linePercent": 84.21,
+      "branchPercent": 50.0
+    },
+    "Vairas.LearningTracking.Persistence/Repositories/ReadinessRepository.cs": {
+      "lines": 55,
+      "covered": 47,
       "branches": 0,
       "branchesCovered": 0,
-      "linePercent": 100.0,
+      "linePercent": 85.45,
       "branchPercent": 100.0
     },
-    "Middleware/RequestLoggingMiddleware.cs": {
-      "lines": 9,
-      "covered": 9,
-      "branches": 4,
-      "branchesCovered": 2,
-      "linePercent": 100.0,
-      "branchPercent": 50.0
+    "Vairas.LearningTracking.Business/Services/ReadinessWithdrawal.cs": {
+      "lines": 97,
+      "covered": 83,
+      "branches": 40,
+      "branchesCovered": 32,
+      "linePercent": 85.57,
+      "branchPercent": 80.0
     },
-    "Integrations/DependencyCorrelationHandler.cs": {
-      "lines": 7,
-      "covered": 7,
+    "Vairas.LearningTracking.Business/Models/LearningAuthority.cs": {
+      "lines": 30,
+      "covered": 26,
+      "branches": 24,
+      "branchesCovered": 20,
+      "linePercent": 86.67,
+      "branchPercent": 83.33
+    },
+    "Vairas.LearningTracking.Business/Services/TrainingEvidenceService.cs": {
+      "lines": 196,
+      "covered": 170,
+      "branches": 50,
+      "branchesCovered": 34,
+      "linePercent": 86.73,
+      "branchPercent": 68.0
+    },
+    "Vairas.LearningTracking.Business/Services/ProgramVersionRules.cs": {
+      "lines": 76,
+      "covered": 66,
+      "branches": 64,
+      "branchesCovered": 37,
+      "linePercent": 86.84,
+      "branchPercent": 57.81
+    },
+    "Configuration/TelemetryConfiguration.cs": {
+      "lines": 23,
+      "covered": 20,
       "branches": 2,
-      "branchesCovered": 2,
-      "linePercent": 100.0,
+      "branchesCovered": 1,
+      "linePercent": 86.96,
+      "branchPercent": 50.0
+    },
+    "Vairas.LearningTracking.Business/Services/IntegrationEventService.cs": {
+      "lines": 202,
+      "covered": 176,
+      "branches": 74,
+      "branchesCovered": 60,
+      "linePercent": 87.13,
+      "branchPercent": 81.08
+    },
+    "Vairas.LearningTracking.Business/Services/TheoryJournalService.cs": {
+      "lines": 219,
+      "covered": 191,
+      "branches": 98,
+      "branchesCovered": 64,
+      "linePercent": 87.21,
+      "branchPercent": 65.31
+    },
+    "Vairas.LearningTracking.Business/Services/AssessmentTopicMarks.cs": {
+      "lines": 32,
+      "covered": 28,
+      "branches": 10,
+      "branchesCovered": 7,
+      "linePercent": 87.5,
+      "branchPercent": 70.0
+    },
+    "Vairas.LearningTracking.Business/Services/TrainingEnrollmentService.cs": {
+      "lines": 113,
+      "covered": 99,
+      "branches": 54,
+      "branchesCovered": 30,
+      "linePercent": 87.61,
+      "branchPercent": 55.56
+    },
+    "Vairas.LearningTracking.Persistence/Repositories/TrainingProgramRepository.cs": {
+      "lines": 120,
+      "covered": 107,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 89.17,
       "branchPercent": 100.0
     },
-    "Integrations/LearningActorFactory.cs": {
-      "lines": 17,
-      "covered": 17,
-      "branches": 30,
+    "Vairas.LearningTracking.Business/Services/AssessmentCorrectionService.cs": {
+      "lines": 123,
+      "covered": 110,
+      "branches": 40,
+      "branchesCovered": 25,
+      "linePercent": 89.43,
+      "branchPercent": 62.5
+    },
+    "Vairas.LearningTracking.Business/Services/PracticalRecordReader.cs": {
+      "lines": 50,
+      "covered": 45,
+      "branches": 16,
+      "branchesCovered": 11,
+      "linePercent": 90.0,
+      "branchPercent": 68.75
+    },
+    "Vairas.LearningTracking.Business/Services/PlanningService.cs": {
+      "lines": 242,
+      "covered": 218,
+      "branches": 148,
+      "branchesCovered": 92,
+      "linePercent": 90.08,
+      "branchPercent": 62.16
+    },
+    "Vairas.LearningTracking.Business/Services/TheoryConfirmationService.cs": {
+      "lines": 65,
+      "covered": 59,
+      "branches": 12,
+      "branchesCovered": 7,
+      "linePercent": 90.77,
+      "branchPercent": 58.33
+    },
+    "Vairas.LearningTracking.Business/Services/PracticalJournalService.cs": {
+      "lines": 205,
+      "covered": 187,
+      "branches": 74,
+      "branchesCovered": 52,
+      "linePercent": 91.22,
+      "branchPercent": 70.27
+    },
+    "Vairas.LearningTracking.Business/Services/ApproverRevalidation.cs": {
+      "lines": 50,
+      "covered": 46,
+      "branches": 22,
+      "branchesCovered": 21,
+      "linePercent": 92.0,
+      "branchPercent": 95.45
+    },
+    "Utils/ExceptionExtensions.cs": {
+      "lines": 26,
+      "covered": 24,
+      "branches": 28,
+      "branchesCovered": 26,
+      "linePercent": 92.31,
+      "branchPercent": 92.86
+    },
+    "Vairas.LearningTracking.Business/Services/OperationJournal.cs": {
+      "lines": 53,
+      "covered": 49,
+      "branches": 12,
+      "branchesCovered": 9,
+      "linePercent": 92.45,
+      "branchPercent": 75.0
+    },
+    "Security/Authorization/LearningEntryAuthorizationHandler.cs": {
+      "lines": 31,
+      "covered": 29,
+      "branches": 20,
       "branchesCovered": 15,
-      "linePercent": 100.0,
+      "linePercent": 93.55,
+      "branchPercent": 75.0
+    },
+    "Configuration/OptionsConfiguration.cs": {
+      "lines": 47,
+      "covered": 44,
+      "branches": 2,
+      "branchesCovered": 1,
+      "linePercent": 93.62,
       "branchPercent": 50.0
     },
-    "Controllers/BaseApiController.cs": {
-      "lines": 7,
-      "covered": 7,
-      "branches": 6,
-      "branchesCovered": 3,
-      "linePercent": 100.0,
-      "branchPercent": 50.0
+    "Vairas.LearningTracking.Business/Services/ReadinessDecisionService.cs": {
+      "lines": 102,
+      "covered": 96,
+      "branches": 26,
+      "branchesCovered": 18,
+      "linePercent": 94.12,
+      "branchPercent": 69.23
     },
-    "Controllers/DocumentIntegrationController.cs": {
-      "lines": 10,
-      "covered": 10,
-      "branches": 6,
-      "branchesCovered": 3,
-      "linePercent": 100.0,
-      "branchPercent": 50.0
+    "Vairas.LearningTracking.Business/Services/ProgramVersionService.cs": {
+      "lines": 288,
+      "covered": 272,
+      "branches": 74,
+      "branchesCovered": 51,
+      "linePercent": 94.44,
+      "branchPercent": 68.92
+    },
+    "Vairas.LearningTracking.Business/Services/LearningAdmission.cs": {
+      "lines": 78,
+      "covered": 74,
+      "branches": 62,
+      "branchesCovered": 42,
+      "linePercent": 94.87,
+      "branchPercent": 67.74
+    },
+    "Vairas.LearningTracking.Business/Services/DocumentReleaseService.cs": {
+      "lines": 79,
+      "covered": 75,
+      "branches": 52,
+      "branchesCovered": 45,
+      "linePercent": 94.94,
+      "branchPercent": 86.54
+    },
+    "Vairas.LearningTracking.Business/Services/PlanningEvidenceService.cs": {
+      "lines": 160,
+      "covered": 152,
+      "branches": 90,
+      "branchesCovered": 50,
+      "linePercent": 95.0,
+      "branchPercent": 55.56
+    },
+    "Vairas.LearningTracking.Business/Services/LessonSourceService.cs": {
+      "lines": 209,
+      "covered": 199,
+      "branches": 78,
+      "branchesCovered": 60,
+      "linePercent": 95.22,
+      "branchPercent": 76.92
+    },
+    "Vairas.LearningTracking.Persistence/Repositories/OutboxDeliveryRepository.cs": {
+      "lines": 44,
+      "covered": 42,
+      "branches": 12,
+      "branchesCovered": 11,
+      "linePercent": 95.45,
+      "branchPercent": 91.67
     },
     "Configuration/ApiDocumentTransformer.cs": {
-      "lines": 29,
-      "covered": 29,
-      "branches": 44,
-      "branchesCovered": 39,
-      "linePercent": 100.0,
-      "branchPercent": 88.64
+      "lines": 89,
+      "covered": 85,
+      "branches": 42,
+      "branchesCovered": 38,
+      "linePercent": 95.51,
+      "branchPercent": 90.48
     },
-    "Configuration/ChecklistRegistry.cs": {
-      "lines": 10,
-      "covered": 10,
+    "Program.cs": {
+      "lines": 24,
+      "covered": 23,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 95.83,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Business/Services/DocumentEvidenceService.cs": {
+      "lines": 156,
+      "covered": 150,
+      "branches": 30,
+      "branchesCovered": 21,
+      "linePercent": 96.15,
+      "branchPercent": 70.0
+    },
+    "Vairas.LearningTracking.Business/Services/PracticalConfirmationService.cs": {
+      "lines": 152,
+      "covered": 148,
+      "branches": 38,
+      "branchesCovered": 35,
+      "linePercent": 97.37,
+      "branchPercent": 92.11
+    },
+    "Vairas.LearningTracking.Business/Services/TrainingEvidenceReader.cs": {
+      "lines": 199,
+      "covered": 194,
+      "branches": 134,
+      "branchesCovered": 95,
+      "linePercent": 97.49,
+      "branchPercent": 70.9
+    },
+    "Vairas.LearningTracking.Domain/Rules/LearningRules.cs": {
+      "lines": 248,
+      "covered": 244,
+      "branches": 322,
+      "branchesCovered": 255,
+      "linePercent": 98.39,
+      "branchPercent": 79.19
+    },
+    "Vairas.LearningTracking.Business/Services/ReadinessService.cs": {
+      "lines": 200,
+      "covered": 198,
       "branches": 50,
-      "branchesCovered": 33,
-      "linePercent": 100.0,
-      "branchPercent": 66.0
+      "branchesCovered": 42,
+      "linePercent": 99.0,
+      "branchPercent": 84.0
     },
-    "Configuration/ConfigureAuthorization.cs": {
-      "lines": 11,
-      "covered": 11,
+    "Configuration/AuthorizationConfiguration.cs": {
+      "lines": 24,
+      "covered": 24,
       "branches": 2,
       "branchesCovered": 2,
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureDatabase.cs": {
-      "lines": 7,
-      "covered": 7,
+    "Configuration/ChecklistRegistry.cs": {
+      "lines": 39,
+      "covered": 39,
+      "branches": 54,
+      "branchesCovered": 35,
+      "linePercent": 100.0,
+      "branchPercent": 64.81
+    },
+    "Configuration/HealthChecksConfiguration.cs": {
+      "lines": 60,
+      "covered": 60,
       "branches": 0,
       "branchesCovered": 0,
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureDependencyInjection.cs": {
-      "lines": 12,
-      "covered": 12,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Configuration/ConfigureHealthChecks.cs": {
-      "lines": 9,
-      "covered": 9,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Configuration/ConfigureHttpClients.cs": {
-      "lines": 9,
-      "covered": 9,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Configuration/ConfigureJsonSerialization.cs": {
+    "Configuration/HttpClientsConfiguration.cs": {
       "lines": 14,
       "covered": 14,
       "branches": 0,
@@ -584,7 +664,15 @@
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureLogging.cs": {
+    "Configuration/JsonSerializationConfiguration.cs": {
+      "lines": 17,
+      "covered": 17,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Configuration/LoggingConfiguration.cs": {
       "lines": 5,
       "covered": 5,
       "branches": 0,
@@ -592,7 +680,47 @@
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureMessageBroker.cs": {
+    "Configuration/OpenApiConfiguration.cs": {
+      "lines": 10,
+      "covered": 10,
+      "branches": 4,
+      "branchesCovered": 3,
+      "linePercent": 100.0,
+      "branchPercent": 75.0
+    },
+    "Configuration/Options/ChecklistOptions.cs": {
+      "lines": 10,
+      "covered": 10,
+      "branches": 4,
+      "branchesCovered": 4,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Configuration/Options/ChecklistOptionsValidator.cs": {
+      "lines": 8,
+      "covered": 8,
+      "branches": 6,
+      "branchesCovered": 3,
+      "linePercent": 100.0,
+      "branchPercent": 50.0
+    },
+    "Configuration/Options/JwtOptionsValidator.cs": {
+      "lines": 7,
+      "covered": 7,
+      "branches": 6,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 33.33
+    },
+    "Configuration/Options/ServiceBusOptionsValidator.cs": {
+      "lines": 8,
+      "covered": 8,
+      "branches": 6,
+      "branchesCovered": 3,
+      "linePercent": 100.0,
+      "branchPercent": 50.0
+    },
+    "Configuration/WorkersConfiguration.cs": {
       "lines": 7,
       "covered": 7,
       "branches": 0,
@@ -600,55 +728,7 @@
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureOpenApi.cs": {
-      "lines": 6,
-      "covered": 6,
-      "branches": 4,
-      "branchesCovered": 3,
-      "linePercent": 100.0,
-      "branchPercent": 75.0
-    },
-    "Configuration/Options/ChecklistOptions.cs": {
-      "lines": 7,
-      "covered": 7,
-      "branches": 4,
-      "branchesCovered": 4,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Configuration/Options/ChecklistOptionsValidator.cs": {
-      "lines": 3,
-      "covered": 3,
-      "branches": 6,
-      "branchesCovered": 3,
-      "linePercent": 100.0,
-      "branchPercent": 50.0
-    },
-    "Configuration/Options/JwtOptionsValidator.cs": {
-      "lines": 3,
-      "covered": 3,
-      "branches": 6,
-      "branchesCovered": 2,
-      "linePercent": 100.0,
-      "branchPercent": 33.33
-    },
-    "Configuration/Options/ServiceBusOptionsValidator.cs": {
-      "lines": 3,
-      "covered": 3,
-      "branches": 6,
-      "branchesCovered": 3,
-      "linePercent": 100.0,
-      "branchPercent": 50.0
-    },
-    "Vairas.LearningTracking.Domain/LearningRules.cs": {
-      "lines": 82,
-      "covered": 82,
-      "branches": 322,
-      "branchesCovered": 257,
-      "linePercent": 100.0,
-      "branchPercent": 79.81
-    },
-    "Vairas.LearningTracking.Domain/RuleViolation.cs": {
+    "Constants/IntegrationConstants.cs": {
       "lines": 1,
       "covered": 1,
       "branches": 0,
@@ -656,7 +736,159 @@
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Vairas.LearningTracking.Persistance/LearningDatabase.cs": {
+    "Controllers/Documents/DocumentIntegrationController.cs": {
+      "lines": 23,
+      "covered": 23,
+      "branches": 2,
+      "branchesCovered": 1,
+      "linePercent": 100.0,
+      "branchPercent": 50.0
+    },
+    "DependencyInjection.cs": {
+      "lines": 17,
+      "covered": 17,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Integrations/AuthSessionClient.cs": {
+      "lines": 9,
+      "covered": 9,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Integrations/DependencyCorrelationHandler.cs": {
+      "lines": 12,
+      "covered": 12,
+      "branches": 2,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Mappings/CommonMappings.cs": {
+      "lines": 75,
+      "covered": 75,
+      "branches": 2,
+      "branchesCovered": 1,
+      "linePercent": 100.0,
+      "branchPercent": 50.0
+    },
+    "Mappings/DocumentMappings.cs": {
+      "lines": 66,
+      "covered": 66,
+      "branches": 2,
+      "branchesCovered": 1,
+      "linePercent": 100.0,
+      "branchPercent": 50.0
+    },
+    "Mappings/JournalMappings.cs": {
+      "lines": 109,
+      "covered": 109,
+      "branches": 2,
+      "branchesCovered": 1,
+      "linePercent": 100.0,
+      "branchPercent": 50.0
+    },
+    "Mappings/ProgramMappings.cs": {
+      "lines": 93,
+      "covered": 93,
+      "branches": 8,
+      "branchesCovered": 4,
+      "linePercent": 100.0,
+      "branchPercent": 50.0
+    },
+    "Middleware/ApiExceptionHandler.cs": {
+      "lines": 29,
+      "covered": 29,
+      "branches": 12,
+      "branchesCovered": 12,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Middleware/CorrelationMiddleware.cs": {
+      "lines": 18,
+      "covered": 18,
+      "branches": 16,
+      "branchesCovered": 13,
+      "linePercent": 100.0,
+      "branchPercent": 81.25
+    },
+    "Middleware/ReadPreviewDelegationMiddleware.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Middleware/RequestLoggingMiddleware.cs": {
+      "lines": 11,
+      "covered": 11,
+      "branches": 4,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 50.0
+    },
+    "Utils/HttpContextExtensions.cs": {
+      "lines": 20,
+      "covered": 20,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Business/DependencyInjection.cs": {
+      "lines": 36,
+      "covered": 36,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Business/Events/LearningEvents.cs": {
+      "lines": 14,
+      "covered": 14,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Business/Mappings/AssessmentMappings.cs": {
+      "lines": 18,
+      "covered": 18,
+      "branches": 2,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Business/Mappings/DocumentReleaseMappings.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Business/Mappings/LessonSourceMappings.cs": {
+      "lines": 22,
+      "covered": 22,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Business/Mappings/ProgressMappings.cs": {
+      "lines": 41,
+      "covered": 41,
+      "branches": 10,
+      "branchesCovered": 10,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Business/Mappings/TrainingEvidenceMappings.cs": {
       "lines": 25,
       "covered": 25,
       "branches": 0,
@@ -664,25 +896,697 @@
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Vairas.LearningTracking.Persistance/LearningDbContext.cs": {
-      "lines": 24,
-      "covered": 24,
-      "branches": 14,
-      "branchesCovered": 14,
+    "Vairas.LearningTracking.Business/Mappings/TrainingProgramMappings.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 0,
+      "branchesCovered": 0,
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Vairas.LearningTracking.Persistance/OutboxStore.cs": {
-      "lines": 27,
-      "covered": 27,
-      "branches": 12,
-      "branchesCovered": 11,
+    "Vairas.LearningTracking.Business/Models/LearningActor.cs": {
+      "lines": 11,
+      "covered": 11,
+      "branches": 0,
+      "branchesCovered": 0,
       "linePercent": 100.0,
-      "branchPercent": 91.67
+      "branchPercent": 100.0
     },
-    "Vairas.LearningTracking.Persistance/PersistenceFailureException.cs": {
+    "Vairas.LearningTracking.Business/Services/AuditTrail.cs": {
+      "lines": 21,
+      "covered": 21,
+      "branches": 2,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Business/Services/InboxJournal.cs": {
+      "lines": 29,
+      "covered": 29,
+      "branches": 4,
+      "branchesCovered": 4,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Business/Services/LearningTime.cs": {
+      "lines": 8,
+      "covered": 8,
+      "branches": 4,
+      "branchesCovered": 4,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Business/Services/ProgramVersionReader.cs": {
+      "lines": 77,
+      "covered": 77,
+      "branches": 2,
+      "branchesCovered": 1,
+      "linePercent": 100.0,
+      "branchPercent": 50.0
+    },
+    "Vairas.LearningTracking.Business/Services/ReadinessReader.cs": {
+      "lines": 39,
+      "covered": 39,
+      "branches": 18,
+      "branchesCovered": 18,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Business/Services/ReadinessRules.cs": {
+      "lines": 55,
+      "covered": 55,
+      "branches": 30,
+      "branchesCovered": 25,
+      "linePercent": 100.0,
+      "branchPercent": 83.33
+    },
+    "Vairas.LearningTracking.Business/Services/RequiredExtensions.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 2,
+      "branchesCovered": 1,
+      "linePercent": 100.0,
+      "branchPercent": 50.0
+    },
+    "Vairas.LearningTracking.Business/Services/RosterRules.cs": {
+      "lines": 20,
+      "covered": 20,
+      "branches": 26,
+      "branchesCovered": 14,
+      "linePercent": 100.0,
+      "branchPercent": 53.85
+    },
+    "Vairas.LearningTracking.Business/Services/TheoryRecordReader.cs": {
+      "lines": 28,
+      "covered": 28,
+      "branches": 10,
+      "branchesCovered": 6,
+      "linePercent": 100.0,
+      "branchPercent": 60.0
+    },
+    "Vairas.LearningTracking.Business/Services/TrainingCreditCalculator.cs": {
+      "lines": 98,
+      "covered": 98,
+      "branches": 30,
+      "branchesCovered": 25,
+      "linePercent": 100.0,
+      "branchPercent": 83.33
+    },
+    "Vairas.LearningTracking.Business/Services/TrainingProgramService.cs": {
+      "lines": 61,
+      "covered": 61,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Business/Services/Wire.cs": {
+      "lines": 15,
+      "covered": 15,
+      "branches": 2,
+      "branchesCovered": 1,
+      "linePercent": 100.0,
+      "branchPercent": 50.0
+    },
+    "Vairas.LearningTracking.Domain/Constants/FailureReasons.cs": {
+      "lines": 363,
+      "covered": 363,
+      "branches": 2,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Entities/Assessment.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Entities/AssessmentReadiness.cs": {
+      "lines": 9,
+      "covered": 9,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Entities/EnrollmentSourceState.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Entities/LessonSourceState.cs": {
+      "lines": 17,
+      "covered": 17,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Entities/PracticalTrainingRecord.cs": {
+      "lines": 7,
+      "covered": 7,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Entities/ReadinessDecision.cs": {
+      "lines": 8,
+      "covered": 8,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Entities/ReadinessEvaluation.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Entities/SchoolSourceState.cs": {
+      "lines": 4,
+      "covered": 4,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Entities/StudentTraining.cs": {
+      "lines": 8,
+      "covered": 8,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Entities/TheoryRecordVersion.cs": {
+      "lines": 4,
+      "covered": 4,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Entities/TheoryTrainingRecord.cs": {
+      "lines": 7,
+      "covered": 7,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Entities/TrainingProgram.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Entities/TrainingProgramVersion.cs": {
+      "lines": 20,
+      "covered": 20,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Exceptions/BadRequestException.cs": {
       "lines": 1,
       "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Exceptions/ConflictException.cs": {
+      "lines": 1,
+      "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Exceptions/ForbiddenException.cs": {
+      "lines": 1,
+      "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Exceptions/NotFoundException.cs": {
+      "lines": 1,
+      "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Exceptions/RuleViolation.cs": {
+      "lines": 1,
+      "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Exceptions/ServiceUnavailableException.cs": {
+      "lines": 1,
+      "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Exceptions/UnauthorizedException.cs": {
+      "lines": 1,
+      "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Exceptions/UnprocessableEntityException.cs": {
+      "lines": 1,
+      "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Domain/Exceptions/VairasBaseException.cs": {
+      "lines": 1,
+      "covered": 1,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/DataAccess/LearningDbContext.cs": {
+      "lines": 56,
+      "covered": 56,
+      "branches": 4,
+      "branchesCovered": 4,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/DependencyInjection.cs": {
+      "lines": 24,
+      "covered": 24,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/AdmissionRequirementEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/AssessmentDefinitionEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/AssessmentDefinitionVersionEntityTypeConfiguration.cs": {
+      "lines": 7,
+      "covered": 7,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/AssessmentEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/AssessmentReadinessEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/AssessmentResultVersionEntityTypeConfiguration.cs": {
+      "lines": 7,
+      "covered": 7,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/AssessmentTopicEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/AssessmentTopicResultEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/DocumentReleaseDecisionEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/EnrollmentSourceStateEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/InboxMessageEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/LearningAuditEventEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/LearningOperationEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/LessonPlanningPolicyEntityTypeConfiguration.cs": {
+      "lines": 14,
+      "covered": 14,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/LessonSourceSnapshotEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/LessonSourceStateEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/OutboxMessageEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/PolicyAttestationEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/PracticalRecordResponseEntityTypeConfiguration.cs": {
+      "lines": 7,
+      "covered": 7,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/PracticalRecordTopicEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/PracticalRecordVersionEntityTypeConfiguration.cs": {
+      "lines": 7,
+      "covered": 7,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/PracticalTrainingRecordEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/ProgramRuleSourceEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/ReadinessDecisionEntityTypeConfiguration.cs": {
+      "lines": 7,
+      "covered": 7,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/ReadinessEvaluationEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/ReadinessEvidenceBasisEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/ReadinessRequirementResultEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/ReportingDeclarationEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/SchoolSourceStateEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/StudentTrainingEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/TheoryAttendanceEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/TheoryRecordVersionEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/TheoryTrainingRecordEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/TrainingEvidenceCheckEntityTypeConfiguration.cs": {
+      "lines": 7,
+      "covered": 7,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/TrainingEvidenceItemEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/TrainingEvidenceSnapshotEntityTypeConfiguration.cs": {
+      "lines": 7,
+      "covered": 7,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/TrainingProgramEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/TrainingProgramVersionEntityTypeConfiguration.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/EntityTypeConfigurations/TrainingTopicEntityTypeConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/Repositories/AuditEventRepository.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/Repositories/InboxRepository.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/Repositories/LearningOperationRepository.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/Repositories/LessonSourceRepository.cs": {
+      "lines": 21,
+      "covered": 21,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/Repositories/OutboxRepository.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/Repositories/PracticalRecordRepository.cs": {
+      "lines": 44,
+      "covered": 44,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/Repositories/StudentTrainingRepository.cs": {
+      "lines": 6,
+      "covered": 6,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/Repositories/TheoryRecordRepository.cs": {
+      "lines": 44,
+      "covered": 44,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Vairas.LearningTracking.Persistence/UnitOfWorkTransaction.cs": {
+      "lines": 9,
+      "covered": 9,
       "branches": 0,
       "branchesCovered": 0,
       "linePercent": 100.0,
