@@ -8,7 +8,7 @@ public sealed class AssessmentTopicMarks(
     public async Task RecordAsync(
         AssessmentDefinitionVersion definition,
         AssessmentResultVersion version,
-        TopicMarkInput[]? marks,
+        TopicMarkDto[]? marks,
         CancellationToken ct
     )
     {

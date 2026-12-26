@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Vairas.LearningTracking.HealthChecks;
-
 namespace Vairas.LearningTracking.Configuration;
 
 public static class ConfigureHealthChecks

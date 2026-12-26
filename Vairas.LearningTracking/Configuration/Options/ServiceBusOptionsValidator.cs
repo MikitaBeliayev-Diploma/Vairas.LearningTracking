@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Options;
-
 namespace Vairas.LearningTracking.Configuration.Options;
 
 /// <summary>A disabled broker integration needs no credentials.</summary>

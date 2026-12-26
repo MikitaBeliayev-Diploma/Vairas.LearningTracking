@@ -16,7 +16,7 @@ public sealed class PracticalConfirmationService(
 {
     private DateTimeOffset Now => clock.GetUtcNow();
 
-    public async Task<CommandResult<PracticalRecordResult>> RespondAsync(
+    public async Task<CommandOutcome<PracticalRecordDto>> RespondAsync(
         Guid school,
         Guid id,
         long revision,

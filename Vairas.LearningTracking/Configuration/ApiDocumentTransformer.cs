@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.OpenApi;
-using Microsoft.OpenApi;
-
 namespace Vairas.LearningTracking.Configuration;
 
 public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer

@@ -1,6 +1,3 @@
-using System.Threading.RateLimiting;
-using Vairas.LearningTracking.Middleware;
-
 namespace Vairas.LearningTracking.Configuration;
 
 public static class ConfigureRateLimiting

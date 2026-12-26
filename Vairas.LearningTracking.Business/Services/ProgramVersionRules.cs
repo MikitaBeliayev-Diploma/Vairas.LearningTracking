@@ -2,7 +2,7 @@ namespace Vairas.LearningTracking.Business.Services;
 
 public static class ProgramVersionRules
 {
-    public static void Validate(ProgramVersionRequest r)
+    public static void Validate(SaveProgramVersionCommand r)
     {
         InputRules.RequireText(r.PathwayCode, 80);
         InputRules.RequireId(r.ChecklistVersionId);

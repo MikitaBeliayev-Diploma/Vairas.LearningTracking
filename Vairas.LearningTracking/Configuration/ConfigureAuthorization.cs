@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
-using Vairas.LearningTracking.Security;
-
 namespace Vairas.LearningTracking.Configuration;
 
 public static class ConfigureAuthorization

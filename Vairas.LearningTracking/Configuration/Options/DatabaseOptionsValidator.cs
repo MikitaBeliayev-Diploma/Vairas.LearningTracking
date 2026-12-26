@@ -1,6 +1,3 @@
-using Microsoft.Extensions.Options;
-using Npgsql;
-
 namespace Vairas.LearningTracking.Configuration.Options;
 
 /// <summary>Skipped in the Testing environment, where tests supply disposable database roles.</summary>

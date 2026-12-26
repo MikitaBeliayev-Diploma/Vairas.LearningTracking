@@ -16,7 +16,7 @@ public sealed class TrainingEnrollmentService(
     private DateOnly Today => LearningTime.Today(clock);
 
     /// <summary>The topics of the programme an enrollment follows, for whoever may act on that enrollment (the instructor records them).</summary>
-    public async Task<TopicInput[]> EnrollmentTopicsAsync(
+    public async Task<TopicDto[]> EnrollmentTopicsAsync(
         Guid school,
         Guid enrollment,
         LearningActor actor,
@@ -37,7 +37,7 @@ public sealed class TrainingEnrollmentService(
         return (await programVersionReader.ReadAsync(program, version, ct)).Curriculum.Topics;
     }
 
-    public async Task<DefinitionInput[]> EnrollmentDefinitionsAsync(
+    public async Task<AssessmentDefinitionDto[]> EnrollmentDefinitionsAsync(
         Guid school,
         Guid enrollment,
         LearningActor actor,
@@ -58,29 +58,29 @@ public sealed class TrainingEnrollmentService(
         return (await programVersionReader.ReadAsync(program, version, ct)).Curriculum.Assessments;
     }
 
-    public async Task<CommandResult<TrainingEnrollmentResponse>> StartAsync(
-        StartTrainingRequest request,
+    public async Task<CommandOutcome<TrainingEnrollmentDto>> StartAsync(
+        StartTrainingCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
     )
     {
-        InputRules.RequireId(request.EnrollmentId);
-        InputRules.RequireId(request.ProgramVersionId);
-        var authority = await admission.AuthorizeAsync(request.SchoolId, actor, request.EnrollmentId, ct);
+        InputRules.RequireId(command.EnrollmentId);
+        InputRules.RequireId(command.ProgramVersionId);
+        var authority = await admission.AuthorizeAsync(command.SchoolId, actor, command.EnrollmentId, ct);
         authority.RequireAdministrator();
         authority.RequireActiveEnrollment();
         return await operationJournal.ExecuteAsync(
-            request.SchoolId,
+            command.SchoolId,
             operation,
             "StartTraining",
-            request.EnrollmentId,
-            request,
+            command.EnrollmentId,
+            command,
             actor,
             authority,
             async () =>
             {
-                var version = await programRepository.FindVersionAsync(request.ProgramVersionId, ct).RequiredAsync();
+                var version = await programRepository.FindVersionAsync(command.ProgramVersionId, ct).RequiredAsync();
                 var program = await programRepository.FindAsync(version.ProgramId, ct).RequiredAsync();
                 var policy = programmeReader.FindPolicy(program, version);
                 var attestation = policy is null
@@ -104,7 +104,7 @@ public sealed class TrainingEnrollmentService(
                 }
 
                 if (
-                    authority.ProgramVersionId != request.ProgramVersionId
+                    authority.ProgramVersionId != command.ProgramVersionId
                     || authority.GroupId is null
                     || authority.StudentId is null
                 )
@@ -112,13 +112,13 @@ public sealed class TrainingEnrollmentService(
                     throw new UnprocessableEntityException(FailureReasons.VerifiedSchoolAssociationRequired);
                 }
 
-                var training = await trainingRepository.FindAsync(request.EnrollmentId, ct);
+                var training = await trainingRepository.FindAsync(command.EnrollmentId, ct);
                 if (training is null)
                 {
                     training = new StudentTraining
                     {
-                        Id = request.EnrollmentId,
-                        SchoolId = request.SchoolId,
+                        Id = command.EnrollmentId,
+                        SchoolId = command.SchoolId,
                         StudentId = authority.StudentId.Value,
                         CategoryCode = authority.Category,
                         CreatedAt = Now,
@@ -142,7 +142,7 @@ public sealed class TrainingEnrollmentService(
                     training.ProgramAssignedBy = actor.UserId;
                     training.ProgramAssignedAt = Now;
                 }
-                return new TrainingEnrollmentResponse(
+                return new TrainingEnrollmentDto(
                     training.Id,
                     training.SchoolId,
                     training.StudentId,

@@ -3,7 +3,7 @@ namespace Vairas.LearningTracking.Business.Interfaces;
 /// <summary>The answers of the teacher and the learner to a practical record: confirmation and dispute.</summary>
 public interface IPracticalConfirmationService
 {
-    Task<CommandResult<PracticalRecordResult>> RespondAsync(
+    Task<CommandOutcome<PracticalRecordDto>> RespondAsync(
         Guid school,
         Guid id,
         long revision,

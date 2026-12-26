@@ -1,6 +1,3 @@
-using Vairas.LearningTracking.Business;
-using Vairas.LearningTracking.Integrations;
-
 namespace Vairas.LearningTracking.Configuration;
 
 /// <summary>Application services; infrastructure registrations live in the dedicated Configure* classes.</summary>

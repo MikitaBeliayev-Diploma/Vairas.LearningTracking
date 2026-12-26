@@ -17,7 +17,7 @@ public sealed class PracticalJournalService(
 {
     private DateTimeOffset Now => clock.GetUtcNow();
 
-    public async Task<PracticalRecordResult[]> PracticalRecordsAsync(
+    public async Task<PracticalRecordDto[]> PracticalRecordsAsync(
         Guid school,
         Guid enrollment,
         LearningActor actor,
@@ -28,7 +28,7 @@ public sealed class PracticalJournalService(
         authority.RequireJournalReader();
         await using var transaction = await unitOfWork.BeginTransactionAsync(school, false, ct);
         var rows = await practicalRepository.ListByEnrollmentAsync(enrollment, ct);
-        var result = new List<PracticalRecordResult>();
+        var result = new List<PracticalRecordDto>();
         foreach (var row in rows.OrderBy(x => x.Id))
         {
             if (authority.ReadsWholeJournal() || await practicalRecordReader.IsOwnLessonAsync(row, actor, ct))
@@ -40,27 +40,27 @@ public sealed class PracticalJournalService(
         return result.ToArray();
     }
 
-    public async Task<CommandResult<PracticalRecordResult>> PracticalAsync(
+    public async Task<CommandOutcome<PracticalRecordDto>> PracticalAsync(
         Guid? id,
-        PracticalFactsRequest request,
+        PracticalFactsDto facts,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
     )
     {
-        InputRules.RequireId(request.EnrollmentId);
-        InputRules.RequireId(request.LessonId);
-        InputRules.RequireId(request.ProgramVersionId);
-        InputRules.RequireId(request.SourceSnapshotId);
+        InputRules.RequireId(facts.EnrollmentId);
+        InputRules.RequireId(facts.LessonId);
+        InputRules.RequireId(facts.ProgramVersionId);
+        InputRules.RequireId(facts.SourceSnapshotId);
         if (
-            request.TopicIds is null
-            || request.TopicIds.Length == 0
-            || request.TopicIds.Length > 500
-            || request.TopicIds.Any(x => x == Guid.Empty)
-            || request.TopicIds.Distinct().Count() != request.TopicIds.Length
-            || request.DistanceKm < 0
-            || request.DistanceKm > 9999999.999m
-            || decimal.Round(request.DistanceKm, 3) != request.DistanceKm
+            facts.TopicIds is null
+            || facts.TopicIds.Length == 0
+            || facts.TopicIds.Length > 500
+            || facts.TopicIds.Any(x => x == Guid.Empty)
+            || facts.TopicIds.Distinct().Count() != facts.TopicIds.Length
+            || facts.DistanceKm < 0
+            || facts.DistanceKm > 9999999.999m
+            || decimal.Round(facts.DistanceKm, 3) != facts.DistanceKm
         )
         {
             throw new BadRequestException(FailureReasons.ValidationFailed);
@@ -68,52 +68,48 @@ public sealed class PracticalJournalService(
 
         if (id is not null)
         {
-            InputRules.RequireText(request.CorrectionReason);
-            if (request.ExpectedRevision is null)
+            InputRules.RequireText(facts.CorrectionReason);
+            if (facts.ExpectedRevision is null)
             {
                 throw new BadRequestException(FailureReasons.ValidationFailed);
             }
         }
-        else if (request.ExpectedRevision is not null || request.CorrectionReason is not null)
+        else if (facts.ExpectedRevision is not null || facts.CorrectionReason is not null)
         {
             throw new BadRequestException(FailureReasons.CreateHasNoExpectedRevision);
         }
 
-        request = request with { TopicIds = request.TopicIds.Order().ToArray() };
-        var authority = await admission.AuthorizeAsync(request.SchoolId, actor, request.EnrollmentId, ct);
+        facts = facts with { TopicIds = facts.TopicIds.Order().ToArray() };
+        var authority = await admission.AuthorizeAsync(facts.SchoolId, actor, facts.EnrollmentId, ct);
         authority.RequireActiveEnrollment();
-        var source = await lessonSources.FetchAsync(request.SchoolId, request.LessonId, actor, ct);
+        var source = await lessonSources.FetchAsync(facts.SchoolId, facts.LessonId, actor, ct);
         authority.RequireInstructorOf(actor, source);
         return await operationJournal.ExecuteAsync(
-            request.SchoolId,
+            facts.SchoolId,
             operation,
             id is null ? "CreatePracticalRecord" : "RevisePracticalRecord",
             id,
-            request,
+            facts,
             actor,
             authority,
             async () =>
             {
-                var currentSource = await lessonSources.RequireCurrentAsync(
-                    request.SourceSnapshotId,
-                    request.LessonId,
-                    ct
-                );
+                var currentSource = await lessonSources.RequireCurrentAsync(facts.SourceSnapshotId, facts.LessonId, ct);
                 authority.RequireInstructorOf(actor, currentSource);
-                if (currentSource.Kind != TrainingKind.Practical || currentSource.EnrollmentId != request.EnrollmentId)
+                if (currentSource.Kind != TrainingKind.Practical || currentSource.EnrollmentId != facts.EnrollmentId)
                 {
                     throw new UnprocessableEntityException(FailureReasons.SourceEnrollmentMismatch);
                 }
 
-                var (training, _, version, policy) = await programmeReader.ResolveAsync(request.EnrollmentId, ct);
-                if (training.StudentId != currentSource.StudentId || version.Id != request.ProgramVersionId)
+                var (training, _, version, policy) = await programmeReader.ResolveAsync(facts.EnrollmentId, ct);
+                if (training.StudentId != currentSource.StudentId || version.Id != facts.ProgramVersionId)
                 {
                     throw new UnprocessableEntityException(FailureReasons.ProgrammeBindingMismatch);
                 }
 
-                LearningRules.TeachingMinutes(currentSource, request.TrainingMinutes, request.DurationExplanation);
+                LearningRules.TeachingMinutes(currentSource, facts.TrainingMinutes, facts.DurationExplanation);
                 var topics = await programRepository.ListTopicsAsync(version.Id, ct);
-                if (request.TopicIds.Any(x => !topics.Any(t => t.Id == x)))
+                if (facts.TopicIds.Any(x => !topics.Any(t => t.Id == x)))
                 {
                     throw new UnprocessableEntityException(FailureReasons.TopicProgrammeMismatch);
                 }
@@ -128,22 +124,19 @@ public sealed class PracticalJournalService(
                 if (id is Guid existing)
                 {
                     record = await practicalRepository.FindAsync(existing, ct).RequiredAsync();
-                    if (record.EnrollmentId != request.EnrollmentId || record.LessonId != request.LessonId)
+                    if (record.EnrollmentId != facts.EnrollmentId || record.LessonId != facts.LessonId)
                     {
                         throw new UnprocessableEntityException(FailureReasons.RecordIdentityImmutable);
                     }
 
-                    if (record.Revision != request.ExpectedRevision)
+                    if (record.Revision != facts.ExpectedRevision)
                     {
                         throw new ConflictException(FailureReasons.RevisionConflict);
                     }
                 }
                 else
                 {
-                    if (
-                        await practicalRepository.FindByLessonAsync(request.LessonId, request.EnrollmentId, ct)
-                        is not null
-                    )
+                    if (await practicalRepository.FindByLessonAsync(facts.LessonId, facts.EnrollmentId, ct) is not null)
                     {
                         throw new ConflictException(FailureReasons.PracticalRecordExists);
                     }
@@ -151,9 +144,9 @@ public sealed class PracticalJournalService(
                     record = new PracticalTrainingRecord
                     {
                         Id = Guid.NewGuid(),
-                        SchoolId = request.SchoolId,
-                        LessonId = request.LessonId,
-                        EnrollmentId = request.EnrollmentId,
+                        SchoolId = facts.SchoolId,
+                        LessonId = facts.LessonId,
+                        EnrollmentId = facts.EnrollmentId,
                     };
                     practicalRepository.Add(record);
                 }
@@ -163,29 +156,29 @@ public sealed class PracticalJournalService(
                 var fact = new PracticalRecordVersion
                 {
                     Id = Guid.NewGuid(),
-                    SchoolId = request.SchoolId,
+                    SchoolId = facts.SchoolId,
                     RecordId = record.Id,
                     EnrollmentId = training.Id,
-                    LessonId = request.LessonId,
+                    LessonId = facts.LessonId,
                     ProgramVersionId = version.Id,
                     Version = (old?.Version ?? 0) + 1,
                     SourceSnapshotId = currentSource.Id,
-                    TrainingMinutes = request.TrainingMinutes,
-                    DurationExplanation = request.DurationExplanation,
-                    DistanceKm = request.DistanceKm,
+                    TrainingMinutes = facts.TrainingMinutes,
+                    DurationExplanation = facts.DurationExplanation,
+                    DistanceKm = facts.DistanceKm,
                     Validation = Validation.Valid,
                     CreatedBy = actor.UserId,
                     CreatedAt = Now,
-                    CorrectionReason = request.CorrectionReason,
+                    CorrectionReason = facts.CorrectionReason,
                 };
                 practicalRepository.Add(fact);
-                foreach (var topic in request.TopicIds)
+                foreach (var topic in facts.TopicIds)
                 {
                     practicalRepository.Add(
                         new PracticalRecordTopic
                         {
                             Id = Guid.NewGuid(),
-                            SchoolId = request.SchoolId,
+                            SchoolId = facts.SchoolId,
                             RecordVersionId = fact.Id,
                             ProgramVersionId = version.Id,
                             TopicId = topic,
@@ -198,7 +191,7 @@ public sealed class PracticalJournalService(
                 record.Revision++;
                 await unitOfWork.SaveChangesAsync(ct);
                 await readinessWithdrawal.RecordChangeAsync(
-                    request.SchoolId,
+                    facts.SchoolId,
                     [training.Id],
                     actor,
                     "PRACTICAL_FACT_VERSION_CHANGED",
@@ -210,12 +203,12 @@ public sealed class PracticalJournalService(
                 {
                     outboxRepository.Add(
                         LearningEvents.Create(
-                            request.SchoolId,
+                            facts.SchoolId,
                             record.Id,
                             record.Revision,
                             LearningEventTypes.PracticalRecordRevised,
                             new PracticalRecordRevisedEvent(
-                                request.SchoolId,
+                                facts.SchoolId,
                                 training.Id,
                                 record.LessonId,
                                 record.Id,
@@ -236,7 +229,7 @@ public sealed class PracticalJournalService(
         );
     }
 
-    public async Task<PracticalRecordResult> PracticalReadAsync(
+    public async Task<PracticalRecordDto> PracticalReadAsync(
         Guid school,
         Guid id,
         LearningActor actor,

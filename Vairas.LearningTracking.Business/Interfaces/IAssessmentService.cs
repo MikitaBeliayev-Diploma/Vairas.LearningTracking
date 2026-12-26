@@ -3,21 +3,16 @@ namespace Vairas.LearningTracking.Business.Interfaces;
 /// <summary>The results of assessments and their corrections.</summary>
 public interface IAssessmentService
 {
-    Task<CommandResult<AssessmentResponse>> AssessAsync(
-        AssessmentResultRequest request,
+    Task<CommandOutcome<AssessmentDto>> AssessAsync(
+        RecordAssessmentResultCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
     );
 
-    Task<AssessmentResponse[]> AssessmentsAsync(
-        Guid school,
-        Guid enrollment,
-        LearningActor actor,
-        CancellationToken ct
-    );
+    Task<AssessmentDto[]> AssessmentsAsync(Guid school, Guid enrollment, LearningActor actor, CancellationToken ct);
 
-    Task<AssessmentVersionHistory[]> AssessmentHistoryAsync(
+    Task<AssessmentVersionDto[]> AssessmentHistoryAsync(
         Guid school,
         Guid assessment,
         LearningActor actor,

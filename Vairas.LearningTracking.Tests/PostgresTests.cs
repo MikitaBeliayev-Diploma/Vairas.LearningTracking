@@ -117,7 +117,7 @@ public sealed class PostgresTests
             )
         ).Value;
         var operation = Guid.NewGuid();
-        var request = new DocumentReleaseRequest(
+        var request = new DecideDocumentReleaseCommand(
             w.School,
             w.Enrollment,
             snapshot.SnapshotId,
@@ -222,7 +222,7 @@ public sealed class PostgresTests
     {
         var w = World();
         var key = Guid.NewGuid();
-        var request = new CreateProgramRequest(w.School, "B", "Concurrent");
+        var request = new CreateProgramCommand(w.School, "B", "Concurrent");
         var results = await Task.WhenAll(
             Enumerable.Range(0, 6).Select(_ => w.Programs.CreateProgramAsync(request, key, w.Admin, default))
         );

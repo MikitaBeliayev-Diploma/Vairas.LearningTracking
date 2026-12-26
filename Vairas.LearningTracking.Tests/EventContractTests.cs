@@ -1,7 +1,7 @@
 using System.Text.Json;
 using NUnit.Framework;
 using Vairas.LearningTracking.Business;
-using LearningSender = Vairas.LearningTracking.Integrations.ServiceBusSender;
+using LearningSender = Vairas.LearningTracking.Integrations.LearningEventSender;
 
 namespace Vairas.LearningTracking.Tests;
 

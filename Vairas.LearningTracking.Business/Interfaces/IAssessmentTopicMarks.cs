@@ -6,7 +6,7 @@ public interface IAssessmentTopicMarks
     Task RecordAsync(
         AssessmentDefinitionVersion definition,
         AssessmentResultVersion version,
-        TopicMarkInput[]? marks,
+        TopicMarkDto[]? marks,
         CancellationToken ct
     );
 }

@@ -3,10 +3,10 @@ namespace Vairas.LearningTracking.Business.Interfaces;
 /// <summary>The decision of the assessor on an evaluated readiness, and the history of such decisions.</summary>
 public interface IReadinessDecisionService
 {
-    Task<CommandResult<ReadinessResponse>> DecideAsync(
+    Task<CommandOutcome<ReadinessDto>> DecideAsync(
         Guid school,
         Guid enrollment,
-        ReadinessDecisionRequest request,
+        DecideReadinessCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
@@ -14,7 +14,7 @@ public interface IReadinessDecisionService
 
     /// <summary>R.25 / AC-064: the whole decision history of the enrollment's readiness, newest first, for whoever may read
     /// its readiness.</summary>
-    Task<ReadinessDecisionHistoryItem[]> ReadinessDecisionsAsync(
+    Task<ReadinessDecisionDto[]> ReadinessDecisionsAsync(
         Guid school,
         Guid enrollment,
         LearningActor actor,

@@ -17,27 +17,27 @@ public sealed class PlanningEvidenceService(
 
     private DateOnly Today => LearningTime.Today(clock);
 
-    public async Task<ProgrammeApplicabilityResponse> ApplicabilityAsync(
-        ProgrammeApplicabilityRequest request,
+    public async Task<ProgrammeApplicabilityDto> ApplicabilityAsync(
+        CheckProgrammeApplicabilityCommand command,
         CancellationToken ct
     )
     {
-        InputRules.RequireId(request.SchoolId);
-        InputRules.RequireId(request.EnrollmentId);
-        InputRules.RequireId(request.GroupId);
-        InputRules.RequireId(request.ProgramVersionId);
+        InputRules.RequireId(command.SchoolId);
+        InputRules.RequireId(command.EnrollmentId);
+        InputRules.RequireId(command.GroupId);
+        InputRules.RequireId(command.ProgramVersionId);
         var a = await owners.AuthorityAsync(
-            request.SchoolId,
+            command.SchoolId,
             Guid.Empty,
-            request.EnrollmentId,
+            command.EnrollmentId,
             null,
-            request.GroupId,
+            command.GroupId,
             ct
         );
         if (
-            a.SchoolId != request.SchoolId
-            || a.EnrollmentId != request.EnrollmentId
-            || a.GroupId != request.GroupId
+            a.SchoolId != command.SchoolId
+            || a.EnrollmentId != command.EnrollmentId
+            || a.GroupId != command.GroupId
             || a.ValidUntil <= Now
             || !a.Allowed
             || a.EnrollmentStatus != "Active"
@@ -46,11 +46,11 @@ public sealed class PlanningEvidenceService(
             throw new ServiceUnavailableException(FailureReasons.InvalidProspectiveAssociation);
         }
 
-        await using var transaction = await unitOfWork.BeginTransactionAsync(request.SchoolId, false, ct);
-        var v = await programRepository.FindVersionAsync(request.ProgramVersionId, ct).RequiredAsync();
+        await using var transaction = await unitOfWork.BeginTransactionAsync(command.SchoolId, false, ct);
+        var v = await programRepository.FindVersionAsync(command.ProgramVersionId, ct).RequiredAsync();
         var p = await programRepository.FindAsync(v.ProgramId, ct).RequiredAsync();
         var policy = programmeReader.FindPolicy(p, v);
-        var training = await trainingRepository.FindAsync(request.EnrollmentId, ct);
+        var training = await trainingRepository.FindAsync(command.EnrollmentId, ct);
         var attestation = policy is null ? null : await programRepository.FindAttestationAsync(policy.VersionId, ct);
         var allowed =
             v.Status == ProgramStatus.Published
@@ -63,15 +63,18 @@ public sealed class PlanningEvidenceService(
             && (training?.ProgramVersionId is null || training.ProgramVersionId == v.Id);
         return new(
             allowed,
-            request.SchoolId,
-            request.EnrollmentId,
-            request.GroupId,
-            request.ProgramVersionId,
+            command.SchoolId,
+            command.EnrollmentId,
+            command.GroupId,
+            command.ProgramVersionId,
             a.ValidUntil < Now.AddSeconds(30) ? a.ValidUntil : Now.AddSeconds(30)
         );
     }
 
-    public async Task<TrainingRequirementEvidence> RequirementAsync(TrainingRequirementRequest r, CancellationToken ct)
+    public async Task<TrainingRequirementEvidenceDto> RequirementAsync(
+        CheckTrainingRequirementCommand r,
+        CancellationToken ct
+    )
     {
         InputRules.RequireId(r.SchoolId);
         InputRules.RequireId(r.EnrollmentId);
@@ -125,7 +128,10 @@ public sealed class PlanningEvidenceService(
         return new(r.SchoolId, r.EnrollmentId, r.Kind, outstanding, Now.AddSeconds(20));
     }
 
-    public async Task<AssessmentEvidence> AssessmentEvidenceAsync(AssessmentEvidenceRequest value, CancellationToken ct)
+    public async Task<AssessmentEvidenceDto> AssessmentEvidenceAsync(
+        CheckAssessmentEvidenceCommand value,
+        CancellationToken ct
+    )
     {
         var r = value.Request;
         InputRules.RequireId(value.ActorUserId);

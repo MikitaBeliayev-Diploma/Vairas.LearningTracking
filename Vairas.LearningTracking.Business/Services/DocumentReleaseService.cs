@@ -12,42 +12,42 @@ public sealed class DocumentReleaseService(
 {
     private DateTimeOffset Now => clock.GetUtcNow();
 
-    public async Task<DocumentReleaseResponse> DecideDocumentAsync(
+    public async Task<DocumentReleaseDto> DecideDocumentAsync(
         Guid operation,
-        DocumentReleaseRequest request,
+        DecideDocumentReleaseCommand command,
         CancellationToken ct
     )
     {
         InputRules.RequireId(operation);
-        InputRules.RequireId(request.DocumentVersionId);
-        InputRules.RequireId(request.SnapshotId);
+        InputRules.RequireId(command.DocumentVersionId);
+        InputRules.RequireId(command.SnapshotId);
         if (
-            request.Purpose is not ("Publication" or "CurrentUse")
-            || request.Kind is not ("PracticalJournal" or "CompletionReport")
-            || request.ArtifactDigest.Length != 64
-            || request.ArtifactDigest.Any(c => !Uri.IsHexDigit(c))
+            command.Purpose is not ("Publication" or "CurrentUse")
+            || command.Kind is not ("PracticalJournal" or "CompletionReport")
+            || command.ArtifactDigest.Length != 64
+            || command.ArtifactDigest.Any(c => !Uri.IsHexDigit(c))
         )
         {
             throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         var authority = await admission.AuthorizeDocumentAsync(
-            request.SchoolId,
-            request.EnrollmentId,
-            request.ActorUserId,
+            command.SchoolId,
+            command.EnrollmentId,
+            command.ActorUserId,
             ct,
-            request.Purpose == "Publication",
-            request.TeacherId
+            command.Purpose == "Publication",
+            command.TeacherId
         );
         await lessonSources.RefreshAsync(
-            request.SchoolId,
-            request.EnrollmentId,
+            command.SchoolId,
+            command.EnrollmentId,
             LearningActor.System(operation.ToString("D")),
             ct
         );
-        var fingerprint = Wire.Hash(Wire.Save(request));
+        var fingerprint = Wire.Hash(Wire.Save(command));
         // OpenAsync(write:true) uses the same school advisory lock as corrections and dependency changes.
-        await using var transaction = await unitOfWork.BeginTransactionAsync(request.SchoolId, true, ct);
+        await using var transaction = await unitOfWork.BeginTransactionAsync(command.SchoolId, true, ct);
         if (authority.ValidUntil <= Now)
         {
             throw new ServiceUnavailableException(FailureReasons.AuthorityExpired);
@@ -56,34 +56,34 @@ public sealed class DocumentReleaseService(
         var prior = await evidenceRepository.FindReleaseDecisionAsync(operation, ct);
         if (prior is not null)
         {
-            if (prior.Fingerprint != fingerprint || prior.ActorId != request.ActorUserId)
+            if (prior.Fingerprint != fingerprint || prior.ActorId != command.ActorUserId)
             {
                 throw new ConflictException(FailureReasons.IdempotencyKeyReused);
             }
 
-            return ReleaseDto(prior);
+            return prior.ToDto();
         }
-        var snapshot = await evidenceRepository.FindSnapshotAsync(request.SnapshotId, ct).RequiredAsync();
-        if (snapshot.EnrollmentId != request.EnrollmentId)
+        var snapshot = await evidenceRepository.FindSnapshotAsync(command.SnapshotId, ct).RequiredAsync();
+        if (snapshot.EnrollmentId != command.EnrollmentId)
         {
             throw new NotFoundException(FailureReasons.NotFound);
         }
 
         var current = await evidenceReader.CurrentAsync(snapshot, ct);
-        var training = await trainingRepository.FindAsync(request.EnrollmentId, ct).RequiredAsync();
+        var training = await trainingRepository.FindAsync(command.EnrollmentId, ct).RequiredAsync();
         var accepted =
             snapshot.Status == EvidenceStatus.Ready
             && current.Current
-            && training.DependencyRevision == request.ExpectedDependencyRevision
-            && snapshot.DependencyRevision == request.ExpectedDependencyRevision
-            && (snapshot.Kind == EvidenceKind.Journal ? "PracticalJournal" : "CompletionReport") == request.Kind
-            && (request.Kind != "CompletionReport" || authority.EnrollmentStatus is "Active" or "Completed");
+            && training.DependencyRevision == command.ExpectedDependencyRevision
+            && snapshot.DependencyRevision == command.ExpectedDependencyRevision
+            && (snapshot.Kind == EvidenceKind.Journal ? "PracticalJournal" : "CompletionReport") == command.Kind
+            && (command.Kind != "CompletionReport" || authority.EnrollmentStatus is "Active" or "Completed");
         var d = new DocumentReleaseDecision
         {
             Id = operation,
-            SchoolId = request.SchoolId,
-            EnrollmentId = request.EnrollmentId,
-            ActorId = request.ActorUserId,
+            SchoolId = command.SchoolId,
+            EnrollmentId = command.EnrollmentId,
+            ActorId = command.ActorUserId,
             Fingerprint = fingerprint,
             Status = accepted ? "Accepted" : "Rejected",
             EvaluatedRevision = training.DependencyRevision,
@@ -92,10 +92,10 @@ public sealed class DocumentReleaseService(
         };
         evidenceRepository.Add(d);
         await transaction.CommitAsync(ct);
-        return ReleaseDto(d);
+        return d.ToDto();
     }
 
-    public async Task<DocumentReleaseResponse?> DocumentDecisionAsync(
+    public async Task<DocumentReleaseDto?> DocumentDecisionAsync(
         Guid school,
         Guid operation,
         Guid actor,
@@ -115,9 +115,6 @@ public sealed class DocumentReleaseService(
         }
 
         await admission.AuthorizeDocumentAsync(school, d.EnrollmentId, actor, ct);
-        return ReleaseDto(d);
+        return d.ToDto();
     }
-
-    private static DocumentReleaseResponse ReleaseDto(DocumentReleaseDecision d) =>
-        new(d.Id, d.Status, d.EvaluatedRevision, d.DecidedAt, d.Reason);
 }

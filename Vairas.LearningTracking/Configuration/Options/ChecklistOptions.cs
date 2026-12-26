@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Business;
-
 namespace Vairas.LearningTracking.Configuration.Options;
 
 public sealed class ChecklistOptions

@@ -1,7 +1,3 @@
-using Vairas.LearningTracking.Business;
-using Vairas.LearningTracking.Configuration;
-using Vairas.LearningTracking.Middleware;
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.AddChecklistPolicyFile();

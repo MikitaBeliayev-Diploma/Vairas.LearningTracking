@@ -15,7 +15,7 @@ public interface ILessonSourceService
 
     Task<LessonSourceSnapshot> FetchAsync(Guid school, Guid lesson, LearningActor actor, CancellationToken ct);
 
-    Task<LessonSourceSnapshotResult> VerifySourceAsync(
+    Task<LessonSourceSnapshotDto> VerifySourceAsync(
         Guid school,
         Guid lesson,
         LearningActor actor,

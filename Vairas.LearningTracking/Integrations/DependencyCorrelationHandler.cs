@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Middleware;
-
 namespace Vairas.LearningTracking.Integrations;
 
 /// <summary>Propagates the normalized current request ID, including OAuth token requests.</summary>

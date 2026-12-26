@@ -2,7 +2,7 @@ namespace Vairas.LearningTracking.Business.Mappings;
 
 public static class AssessmentMappings
 {
-    public static AssessmentResponse ToResponse(
+    public static AssessmentDto ToDto(
         Assessment attempt,
         AssessmentResultVersion result,
         ReadinessDecision? decision

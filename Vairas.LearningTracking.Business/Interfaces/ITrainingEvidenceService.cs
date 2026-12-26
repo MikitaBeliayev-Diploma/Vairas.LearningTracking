@@ -3,35 +3,35 @@ namespace Vairas.LearningTracking.Business.Interfaces;
 /// <summary>Prepared snapshots of the training evidence and the declarations made on them.</summary>
 public interface ITrainingEvidenceService
 {
-    Task<CommandResult<EvidenceResponse>> PrepareEvidenceAsync(
+    Task<CommandOutcome<TrainingEvidenceDto>> PrepareEvidenceAsync(
         Guid school,
         Guid enrollment,
-        PrepareEvidenceRequest request,
+        PrepareEvidenceCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
     );
 
-    Task<EvidenceResponse> EvidenceAsync(Guid school, Guid snapshotId, LearningActor actor, CancellationToken ct);
+    Task<TrainingEvidenceDto> EvidenceAsync(Guid school, Guid snapshotId, LearningActor actor, CancellationToken ct);
 
-    Task<CommandResult<ReportingDeclarationResponse>> DeclareAsync(
+    Task<CommandOutcome<ReportingDeclarationDto>> DeclareAsync(
         Guid school,
         Guid enrollment,
-        ReportingDeclarationRequest request,
+        DeclareReportingCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
     );
 
     /// <summary>Administrator-only history of manual reporting declarations for one enrollment, newest first.</summary>
-    Task<ReportingDeclarationDetail[]> DeclarationsAsync(
+    Task<ReportingDeclarationDetailDto[]> DeclarationsAsync(
         Guid school,
         Guid enrollment,
         LearningActor actor,
         CancellationToken ct
     );
 
-    Task<ConfirmedPracticalRecordsResponse> ConfirmedAsync(Guid school, Guid enrollment, CancellationToken ct);
+    Task<ConfirmedPracticalRecordsDto> ConfirmedAsync(Guid school, Guid enrollment, CancellationToken ct);
 
-    Task<EvidenceResponse> CompletionAsync(Guid school, Guid enrollment, CancellationToken ct);
+    Task<TrainingEvidenceDto> CompletionAsync(Guid school, Guid enrollment, CancellationToken ct);
 }

@@ -15,7 +15,7 @@ public sealed class DocumentEvidenceService(
     ITrainingEvidenceReader evidenceReader
 ) : IDocumentEvidenceService
 {
-    public async Task<DocumentEvidencePayload> DocumentEvidenceAsync(
+    public async Task<DocumentEvidenceDto> DocumentEvidenceAsync(
         Guid school,
         Guid enrollment,
         Guid snapshotId,
@@ -33,7 +33,7 @@ public sealed class DocumentEvidenceService(
         }
 
         var credit = await creditCalculator.CalculateAsync(enrollment, ct);
-        var rows = new List<DocumentEvidenceRow>();
+        var rows = new List<DocumentEvidenceRowDto>();
         foreach (var item in (await evidenceRepository.ListItemsAsync(snapshotId, enrollment, ct)).OrderBy(x => x.Id))
         {
             if (item.PracticalRecordVersionId is Guid practical)
@@ -129,12 +129,12 @@ public sealed class DocumentEvidenceService(
         var checks = (await evidenceRepository.ListChecksAsync(snapshotId, ct))
             .OrderBy(x => x.CheckCode)
             .ThenBy(x => x.FieldCode)
-            .Select(x => new DocumentEvidenceCheck(x.CheckCode, x.FieldCode, x.Outcome.ToString(), x.Explanation))
+            .Select(x => new DocumentEvidenceCheckDto(x.CheckCode, x.FieldCode, x.Outcome.ToString(), x.Explanation))
             .ToArray();
         var current = await evidenceReader.CurrentAsync(snapshot, ct);
         var rules = (await programRepository.ListRuleSourcesAsync(snapshot.ProgramVersionId, ct))
             .OrderBy(x => x.RuleCode)
-            .Select(x => new DocumentEvidenceRuleSource(
+            .Select(x => new DocumentEvidenceRuleSourceDto(
                 x.RuleCode,
                 x.SourceUri,
                 x.SourceEdition,

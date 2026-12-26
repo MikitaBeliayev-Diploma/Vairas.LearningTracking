@@ -14,31 +14,31 @@ public sealed class ProgramVersionService(
 
     private DateOnly Today => LearningTime.Today(clock);
 
-    public async Task<CommandResult<ProgramVersionResponse>> SaveVersionAsync(
+    public async Task<CommandOutcome<ProgramVersionDto>> SaveVersionAsync(
         Guid program,
         Guid? versionId,
-        ProgramVersionRequest request,
+        SaveProgramVersionCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
     )
     {
         InputRules.RequireId(program);
-        ProgramVersionRules.Validate(request);
-        var authority = await admission.AuthorizeAsync(request.SchoolId, actor, null, ct);
+        ProgramVersionRules.Validate(command);
+        var authority = await admission.AuthorizeAsync(command.SchoolId, actor, null, ct);
         authority.RequireAdministrator();
         return await operationJournal.ExecuteAsync(
-            request.SchoolId,
+            command.SchoolId,
             operation,
             versionId is null ? "CreateProgramVersion" : "EditProgramDraft",
             versionId ?? program,
-            request,
+            command,
             actor,
             authority,
             async () =>
             {
                 var root = await programRepository.FindAsync(program, ct).RequiredAsync();
-                if (root.Revision != request.ExpectedRevision)
+                if (root.Revision != command.ExpectedRevision)
                 {
                     throw new ConflictException(FailureReasons.RevisionConflict);
                 }
@@ -61,7 +61,7 @@ public sealed class ProgramVersionService(
                     v = new TrainingProgramVersion
                     {
                         Id = Guid.NewGuid(),
-                        SchoolId = request.SchoolId,
+                        SchoolId = command.SchoolId,
                         ProgramId = program,
                         Version = prior.Count == 0 ? 1 : prior.Max(x => x.Version) + 1,
                         CreatedBy = actor.UserId,
@@ -69,18 +69,18 @@ public sealed class ProgramVersionService(
                     };
                     programRepository.Add(v);
                 }
-                v.PathwayCode = request.PathwayCode;
-                v.RequiredTheoryMinutes = request.RequiredTheoryMinutes;
-                v.RequiredPracticalMinutes = request.RequiredPracticalMinutes;
-                v.TheoryMinutesPerUnit = request.TheoryMinutesPerUnit;
-                v.PracticalMinutesPerUnit = request.PracticalMinutesPerUnit;
-                v.EffectiveFrom = request.EffectiveFrom;
-                v.EffectiveTo = request.EffectiveTo;
-                v.JournalChecklistVersionId = request.ChecklistVersionId;
-                v.LegalBasisVerified = request.Sources.Length > 0 && request.Sources.All(x => x.Verified);
+                v.PathwayCode = command.PathwayCode;
+                v.RequiredTheoryMinutes = command.RequiredTheoryMinutes;
+                v.RequiredPracticalMinutes = command.RequiredPracticalMinutes;
+                v.TheoryMinutesPerUnit = command.TheoryMinutesPerUnit;
+                v.PracticalMinutesPerUnit = command.PracticalMinutesPerUnit;
+                v.EffectiveFrom = command.EffectiveFrom;
+                v.EffectiveTo = command.EffectiveTo;
+                v.JournalChecklistVersionId = command.ChecklistVersionId;
+                v.LegalBasisVerified = command.Sources.Length > 0 && command.Sources.All(x => x.Verified);
                 // The SQL-owned deferred FK graph is not an EF navigation graph. Persist the Draft parent before its immediate immutability guards inspect children.
                 await unitOfWork.SaveChangesAsync(ct);
-                foreach (var t in request.Topics)
+                foreach (var t in command.Topics)
                 {
                     programRepository.Add(
                         new TrainingTopic
@@ -95,7 +95,7 @@ public sealed class ProgramVersionService(
                     );
                 }
 
-                foreach (var x in request.Sources)
+                foreach (var x in command.Sources)
                 {
                     programRepository.Add(
                         new ProgramRuleSource
@@ -116,7 +116,7 @@ public sealed class ProgramVersionService(
                     );
                 }
 
-                foreach (var d in request.Assessments)
+                foreach (var d in command.Assessments)
                 {
                     var stable = await programRepository.FindDefinitionAsync(d.DefinitionId, ct);
                     if (stable is null)
@@ -191,7 +191,7 @@ public sealed class ProgramVersionService(
                         );
                     }
                 }
-                foreach (var p in request.PlanningPolicies)
+                foreach (var p in command.PlanningPolicies)
                 {
                     programRepository.Add(
                         new LessonPlanningPolicy
@@ -215,11 +215,11 @@ public sealed class ProgramVersionService(
         );
     }
 
-    public async Task<CommandResult<ProgramVersionResponse>> LifecycleAsync(
+    public async Task<CommandOutcome<ProgramVersionDto>> LifecycleAsync(
         Guid school,
         Guid version,
         string action,
-        RevisionRequest request,
+        ChangeProgramVersionStatusCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
@@ -237,14 +237,14 @@ public sealed class ProgramVersionService(
             operation,
             action,
             version,
-            request,
+            command,
             actor,
             authority,
             async () =>
             {
                 var v = await programRepository.FindVersionAsync(version, ct).RequiredAsync();
                 var p = await programRepository.FindAsync(v.ProgramId, ct).RequiredAsync();
-                if (p.Revision != request.ExpectedRevision)
+                if (p.Revision != command.ExpectedRevision)
                 {
                     throw new ConflictException(FailureReasons.RevisionConflict);
                 }
@@ -305,7 +305,7 @@ public sealed class ProgramVersionService(
                 }
                 else
                 {
-                    InputRules.RequireText(request.Reason);
+                    InputRules.RequireText(command.Reason);
                     if (v.Status != ProgramStatus.Published)
                     {
                         throw new ConflictException(FailureReasons.NotPublished);

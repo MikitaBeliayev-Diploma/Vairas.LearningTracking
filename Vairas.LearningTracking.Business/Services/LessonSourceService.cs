@@ -199,7 +199,7 @@ public sealed class LessonSourceService(
         return await ReconcileAsync(school, lesson, incoming, actor, ct);
     }
 
-    public async Task<LessonSourceSnapshotResult> VerifySourceAsync(
+    public async Task<LessonSourceSnapshotDto> VerifySourceAsync(
         Guid school,
         Guid lesson,
         LearningActor actor,

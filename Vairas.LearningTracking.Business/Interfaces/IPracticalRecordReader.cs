@@ -6,5 +6,5 @@ public interface IPracticalRecordReader
     /// <summary>A teacher who is not assigned to the learner's group still reads the records of the lessons that teacher gave.</summary>
     Task<bool> IsOwnLessonAsync(PracticalTrainingRecord record, LearningActor actor, CancellationToken ct);
 
-    Task<PracticalRecordResult> ReadAsync(PracticalTrainingRecord record, CancellationToken ct);
+    Task<PracticalRecordDto> ReadAsync(PracticalTrainingRecord record, CancellationToken ct);
 }

@@ -1,11 +1,3 @@
-using System.Net.Http.Json;
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.Extensions.Options;
-using Vairas.LearningTracking.Business;
-using Vairas.LearningTracking.Configuration.Options;
-using Vairas.LearningTracking.Middleware;
-
 namespace Vairas.LearningTracking.Integrations;
 
 public sealed class LearningOwners(IDependencyTransport transport, IOptions<DependencyOptions> optionsSettings)
@@ -67,7 +59,7 @@ public sealed class LearningOwners(IDependencyTransport transport, IOptions<Depe
             ct
         );
 
-    public Task<Roster> RosterAsync(
+    public Task<GroupRoster> RosterAsync(
         Guid school,
         Guid group,
         long revision,
@@ -75,7 +67,7 @@ public sealed class LearningOwners(IDependencyTransport transport, IOptions<Depe
         DateTimeOffset to,
         CancellationToken ct
     ) =>
-        transport.SendAsync<Roster>(
+        transport.SendAsync<GroupRoster>(
             options.SchoolBaseUrl,
             $"internal/v1/groups/{group:D}/participants?schoolId={school:D}&membershipRevision={revision}&from={Uri.EscapeDataString(from.ToString("O"))}&to={Uri.EscapeDataString(to.ToString("O"))}",
             null,

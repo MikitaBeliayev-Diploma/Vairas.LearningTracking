@@ -1,8 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
-using Npgsql;
-using Vairas.LearningTracking.Persistence;
-
 namespace Vairas.LearningTracking.HealthChecks;
 
 public sealed class DatabaseReadiness(LearningDbContext db) : IHealthCheck

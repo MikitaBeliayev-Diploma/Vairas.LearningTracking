@@ -5,7 +5,7 @@ public sealed class ReadinessReader(
     IReadinessRepository readinessRepository
 ) : IReadinessReader
 {
-    public async Task<ReadinessResponse> ReadAsync(AssessmentReadiness root, CancellationToken ct)
+    public async Task<ReadinessDto> ReadAsync(AssessmentReadiness root, CancellationToken ct)
     {
         var evaluation = await readinessRepository
             .FindEvaluationAsync(root.CurrentEvaluationId!.Value, ct)
@@ -31,7 +31,7 @@ public sealed class ReadinessReader(
             status,
             requirements
                 .OrderBy(x => x.RequirementId)
-                .Select(x => new RequirementResult(
+                .Select(x => new RequirementCheckDto(
                     x.RequirementId,
                     x.Status,
                     x.ObservedMinutes,

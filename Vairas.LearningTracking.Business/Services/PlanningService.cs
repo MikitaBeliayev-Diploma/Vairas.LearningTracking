@@ -15,11 +15,11 @@ public sealed class PlanningService(
 
     private DateOnly Today => LearningTime.Today(clock);
 
-    public async Task<LearningPlan> PlanAsync(PlanningInputsRequest request, CancellationToken ct)
+    public async Task<LearningPlanDto> PlanAsync(BuildLearningPlanCommand command, CancellationToken ct)
     {
-        var x = request.Inputs;
+        var x = command.Inputs;
         InputRules.RequireId(x.SchoolId);
-        InputRules.RequireId(request.ActorUserId);
+        InputRules.RequireId(command.ActorUserId);
         if (
             x.ProgramVersionId is not Guid programVersion
             || x.TeacherIds is null
@@ -41,7 +41,7 @@ public sealed class PlanningService(
 
         var actor = new LearningActor(
             Guid.Empty,
-            request.ActorUserId,
+            command.ActorUserId,
             null,
             null,
             Now.AddSeconds(30),
@@ -120,7 +120,7 @@ public sealed class PlanningService(
 
             credits.Add(enrollment, c);
         }
-        var demands = new List<PlanningDemand>();
+        var demands = new List<PlanningDemandDto>();
         var basis = new List<string>();
         foreach (var resource in resources)
         {
@@ -194,7 +194,7 @@ public sealed class PlanningService(
                             )
                         )[..16]
                     );
-                    var options = new List<LessonOption>();
+                    var options = new List<LessonOptionDto>();
                     foreach (var teacher in x.TeacherIds.Intersect(r.TeacherIds).Order())
                     {
                         foreach (var window in x.Windows.OrderBy(w => w.StartsAt))

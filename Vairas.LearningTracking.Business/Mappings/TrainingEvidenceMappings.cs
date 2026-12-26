@@ -2,7 +2,7 @@ namespace Vairas.LearningTracking.Business.Mappings;
 
 public static class TrainingEvidenceMappings
 {
-    public static EvidenceResponse ToResponse(
+    public static TrainingEvidenceDto ToDto(
         TrainingEvidenceSnapshot snapshot,
         IEnumerable<TrainingEvidenceCheck> checks,
         bool current
@@ -20,7 +20,7 @@ public static class TrainingEvidenceMappings
             checks
                 .OrderBy(x => x.CheckCode)
                 .ThenBy(x => x.FieldCode)
-                .Select(x => new EvidenceCheckResult(
+                .Select(x => new EvidenceCheckDto(
                     x.CheckCode,
                     x.FieldCode,
                     x.CheckScope,

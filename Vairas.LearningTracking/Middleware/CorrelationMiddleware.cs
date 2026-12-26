@@ -1,9 +1,3 @@
-using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Npgsql;
-using Vairas.LearningTracking.Business;
-
 namespace Vairas.LearningTracking.Middleware;
 
 public sealed class CorrelationMiddleware(RequestDelegate next)

@@ -21,8 +21,8 @@ public sealed class StoredFormatTests
     /// </summary>
     private static readonly Dictionary<Type, string> Records = new()
     {
-        [typeof(CreateProgramRequest)] = "{schoolId:Guid,categoryCode:String,name:String}",
-        [typeof(ProgramVersionRequest)] =
+        [typeof(CreateProgramCommand)] = "{schoolId:Guid,categoryCode:String,name:String}",
+        [typeof(SaveProgramVersionCommand)] =
             "{schoolId:Guid,expectedRevision:Int64,pathwayCode:String,requiredTheoryMinutes:Int32,requiredPractic"
             + "alMinutes:Int32,theoryMinutesPerUnit:Int32,practicalMinutesPerUnit:Int32,effectiveFrom:DateOnly,effe"
             + "ctiveTo:DateOnly?,checklistVersionId:Guid,topics:{topicId:Guid,key:String,name:String,description:St"
@@ -34,37 +34,37 @@ public sealed class StoredFormatTests
             + "ing,sourceUri:String,edition:String,applicability:String,effectiveFrom:DateOnly,effectiveTo:DateOnly"
             + "?,unitDescription:String,verified:Boolean}[],planningPolicies:{kind:enum(Theory|Practical),lessonMin"
             + "utes:Int32,allowShortFinalLesson:Boolean,minimumFinalLessonMinutes:Int32}[]}",
-        [typeof(RevisionRequest)] = "{expectedRevision:Int64,reason:String}",
-        [typeof(StartTrainingRequest)] = "{schoolId:Guid,enrollmentId:Guid,programVersionId:Guid}",
-        [typeof(PracticalFactsRequest)] =
+        [typeof(ChangeProgramVersionStatusCommand)] = "{expectedRevision:Int64,reason:String}",
+        [typeof(StartTrainingCommand)] = "{schoolId:Guid,enrollmentId:Guid,programVersionId:Guid}",
+        [typeof(PracticalFactsDto)] =
             "{schoolId:Guid,enrollmentId:Guid,lessonId:Guid,programVersionId:Guid,sourceSnapshotId:Guid,trainingM"
             + "inutes:Int32,distanceKm:Decimal,topicIds:Guid[],durationExplanation:String,expectedRevision:Int64?,c"
             + "orrectionReason:String}",
-        [typeof(TheoryFactsRequest)] =
+        [typeof(TheoryFactsDto)] =
             "{schoolId:Guid,lessonId:Guid,sourceSnapshotId:Guid,trainingMinutes:Int32,attendanceRows:{enrollmentI"
             + "d:Guid,studentId:Guid,attendance:enum(Present|Absent)}[],durationExplanation:String,expectedRevision"
             + ":Int64?,correctionReason:String}",
-        [typeof(EvaluateReadinessRequest)] = "{assessmentDefinitionVersionId:Guid}",
-        [typeof(ReadinessDecisionRequest)] =
+        [typeof(EvaluateReadinessCommand)] = "{assessmentDefinitionVersionId:Guid}",
+        [typeof(DecideReadinessCommand)] =
             "{evaluationId:Guid,decision:enum(Approved|NotApproved),reason:String,expectedRevision:Int64}",
-        [typeof(AssessmentResultRequest)] =
+        [typeof(RecordAssessmentResultCommand)] =
             "{schoolId:Guid,enrollmentId:Guid,assessmentDefinitionVersionId:Guid,mark:Int32,assessedAt:DateTimeOf"
             + "fset,readinessDecisionId:Guid?,appointmentId:Guid?,comment:String,topicMarks:{assessmentTopicId:Guid"
             + ",mark:Int32,comment:String}[]}",
-        [typeof(CorrectAssessmentRequest)] =
+        [typeof(CorrectAssessmentCommand)] =
             "{expectedRevision:Int64,mark:Int32,status:enum(Recorded|ReviewRequired|Annulled),correctionReason:St"
             + "ring,reviewedInvalidationAt:DateTimeOffset?,comment:String,topicMarks:{assessmentTopicId:Guid,mark:I"
             + "nt32,comment:String}[]}",
-        [typeof(PrepareEvidenceRequest)] = "{kind:enum(Journal|CompletionReport)}",
-        [typeof(ReportingDeclarationRequest)] = "{snapshotId:Guid,statement:String}",
-        [typeof(DocumentReleaseRequest)] =
+        [typeof(PrepareEvidenceCommand)] = "{kind:enum(Journal|CompletionReport)}",
+        [typeof(DeclareReportingCommand)] = "{snapshotId:Guid,statement:String}",
+        [typeof(DecideDocumentReleaseCommand)] =
             "{schoolId:Guid,enrollmentId:Guid,snapshotId:Guid,expectedDependencyRevision:Int64,documentVersionId:"
             + "Guid,actorUserId:Guid,kind:String,artifactDigest:String,purpose:String,teacherId:Guid?}",
         [typeof(IntegrationMessage)] =
             "{eventId:Guid,eventType:String,eventVersion:Int32,producer:String,schoolId:Guid,aggregateId:Guid,agg"
             + "regateVersion:Int64,occurredAt:DateTimeOffset,correlationId:String,payload:String}",
-        [typeof(ProgramResponse)] = "{programId:Guid,schoolId:Guid,categoryCode:String,name:String,revision:Int64}",
-        [typeof(ProgramVersionResponse)] =
+        [typeof(ProgramDto)] = "{programId:Guid,schoolId:Guid,categoryCode:String,name:String,revision:Int64}",
+        [typeof(ProgramVersionDto)] =
             "{programVersionId:Guid,programId:Guid,schoolId:Guid,version:Int32,status:enum(Draft|Published|Retire"
             + "d),revision:Int64,curriculum:{schoolId:Guid,expectedRevision:Int64,pathwayCode:String,requiredTheory"
             + "Minutes:Int32,requiredPracticalMinutes:Int32,theoryMinutesPerUnit:Int32,practicalMinutesPerUnit:Int3"
@@ -78,43 +78,43 @@ public sealed class StoredFormatTests
             + "DateOnly,effectiveTo:DateOnly?,unitDescription:String,verified:Boolean}[],planningPolicies:{kind:enu"
             + "m(Theory|Practical),lessonMinutes:Int32,allowShortFinalLesson:Boolean,minimumFinalLessonMinutes:Int3"
             + "2}[]}}",
-        [typeof(TrainingEnrollmentResponse)] =
+        [typeof(TrainingEnrollmentDto)] =
             "{enrollmentId:Guid,schoolId:Guid,studentId:Guid,programVersionId:Guid?,dependencyRevision:Int64}",
-        [typeof(PracticalRecordResult)] =
+        [typeof(PracticalRecordDto)] =
             "{recordId:Guid,enrollmentId:Guid,revision:Int64,factVersion:Int32,status:String,facts:{schoolId:Guid"
             + ",enrollmentId:Guid,lessonId:Guid,programVersionId:Guid,sourceSnapshotId:Guid,trainingMinutes:Int32,d"
             + "istanceKm:Decimal,topicIds:Guid[],durationExplanation:String,expectedRevision:Int64?,correctionReaso"
             + "n:String},responses:{role:enum(Instructor|Student),response:enum(Confirm|Dispute),factVersion:Int32}"
             + "[],creditEligible:Boolean}",
-        [typeof(TheoryRecordResult)] =
+        [typeof(TheoryRecordDto)] =
             "{recordId:Guid,revision:Int64,factVersion:Int32,status:String,facts:{schoolId:Guid,lessonId:Guid,sou"
             + "rceSnapshotId:Guid,trainingMinutes:Int32,attendanceRows:{enrollmentId:Guid,studentId:Guid,attendance"
             + ":enum(Present|Absent)}[],durationExplanation:String,expectedRevision:Int64?,correctionReason:String}"
             + ",confirmedBy:Guid?,confirmedAt:DateTimeOffset?,sourceCurrent:Boolean}",
-        [typeof(ReadinessResponse)] =
+        [typeof(ReadinessDto)] =
             "{evaluationId:Guid,readinessId:Guid,enrollmentId:Guid,assessmentDefinitionVersionId:Guid,revision:In"
             + "t64,formalStatus:enum(Incomplete|Satisfied|Unverified),status:String,requirements:{requirementId:Gui"
             + "d,status:enum(Incomplete|Satisfied|Unverified),observedMinutes:Int32?,observedMark:Int32?,explanatio"
             + "n:String}[],decisionId:Guid?,decision:enum(Approved|NotApproved)?,invalidated:Boolean,decisionInvali"
             + "datedAt:DateTimeOffset?}",
-        [typeof(AssessmentResponse)] =
+        [typeof(AssessmentDto)] =
             "{assessmentId:Guid,resultVersionId:Guid,enrollmentId:Guid,assessmentDefinitionVersionId:Guid,attempt"
             + "Number:Int32,revision:Int64,version:Int32,mark:Int32,outcome:enum(Passed|Failed),status:enum(Recorde"
             + "d|ReviewRequired|Annulled),assessedAt:DateTimeOffset,readinessDecisionId:Guid?,readinessInvalidatedA"
             + "t:DateTimeOffset?,reviewedInvalidationAt:DateTimeOffset?}",
-        [typeof(EvidenceResponse)] =
+        [typeof(TrainingEvidenceDto)] =
             "{snapshotId:Guid,enrollmentId:Guid,programVersionId:Guid,kind:enum(Journal|CompletionReport),status:"
             + "enum(Ready|Incomplete),dependencyRevision:Int64,checklistVersionId:Guid?,current:Boolean,checks:{cod"
             + "e:String,field:String,scope:enum(Snapshot|EvidenceItem),evidenceItemId:Guid?,outcome:enum(Satisfied|"
             + "Unsatisfied|Unverified),explanation:String}[],schoolId:Guid}",
-        [typeof(ReportingDeclarationResponse)] = "{declarationId:Guid,snapshotId:Guid,declaredAt:DateTimeOffset}",
-        [typeof(DocumentReleaseResponse)] =
+        [typeof(ReportingDeclarationDto)] = "{declarationId:Guid,snapshotId:Guid,declaredAt:DateTimeOffset}",
+        [typeof(DocumentReleaseDto)] =
             "{operationId:Guid,status:String,evaluatedRevision:Int64,decidedAt:DateTimeOffset,reason:String}",
         [typeof(ChecklistPolicy)] =
             "{versionId:Guid,schoolId:Guid,category:String,pathway:String,sourceUri:String,edition:String,verifie"
             + "dBy:Guid,verifiedAt:DateTimeOffset,effectiveFrom:DateOnly,effectiveTo:DateOnly?,synthetic:Boolean,pr"
             + "acticalFields:String[],journalChecks:String[]}",
-        [typeof(Participant)] = "{enrollmentId:Guid,studentId:Guid}",
+        [typeof(RosterParticipant)] = "{enrollmentId:Guid,studentId:Guid}",
         [typeof(Allocation)] =
             "{lessonId:Guid,kind:enum(Theory|Practical),enrollmentId:Guid?,groupId:Guid?,minutes:Int32,status:Str"
             + "ing}",

@@ -1,11 +1,3 @@
-using System.Diagnostics.Metrics;
-using System.Globalization;
-using System.Text.Json;
-using Azure.Messaging.ServiceBus;
-using Microsoft.Extensions.Options;
-using Vairas.LearningTracking.Business;
-using Vairas.LearningTracking.Configuration.Options;
-
 namespace Vairas.LearningTracking.Integrations;
 
 public sealed class InboxWorker(

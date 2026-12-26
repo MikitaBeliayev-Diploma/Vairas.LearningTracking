@@ -11,26 +11,23 @@ public sealed class TrainingProgramService(
 {
     private DateTimeOffset Now => clock.GetUtcNow();
 
-    private static ProgramResponse ProgramDto(TrainingProgram p) =>
-        new(p.Id, p.SchoolId, p.CategoryCode, p.Name, p.Revision);
-
-    public async Task<CommandResult<ProgramResponse>> CreateProgramAsync(
-        CreateProgramRequest request,
+    public async Task<CommandOutcome<ProgramDto>> CreateProgramAsync(
+        CreateProgramCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
     )
     {
-        InputRules.RequireText(request.Name, 200);
-        InputRules.RequireText(request.CategoryCode, 16);
-        var authority = await admission.AuthorizeAsync(request.SchoolId, actor, null, ct);
+        InputRules.RequireText(command.Name, 200);
+        InputRules.RequireText(command.CategoryCode, 16);
+        var authority = await admission.AuthorizeAsync(command.SchoolId, actor, null, ct);
         authority.RequireAdministrator();
         return await operationJournal.ExecuteAsync(
-            request.SchoolId,
+            command.SchoolId,
             operation,
             "CreateProgram",
             null,
-            request,
+            command,
             actor,
             authority,
             () =>
@@ -38,28 +35,28 @@ public sealed class TrainingProgramService(
                 var program = new TrainingProgram
                 {
                     Id = Guid.NewGuid(),
-                    SchoolId = request.SchoolId,
-                    CategoryCode = request.CategoryCode.Trim(),
-                    Name = request.Name.Trim(),
+                    SchoolId = command.SchoolId,
+                    CategoryCode = command.CategoryCode.Trim(),
+                    Name = command.Name.Trim(),
                     Revision = 1,
                     CreatedAt = Now,
                 };
                 programRepository.Add(program);
-                return Task.FromResult(ProgramDto(program));
+                return Task.FromResult(program.ToDto());
             },
             ct
         );
     }
 
-    public async Task<ProgramResponse[]> ProgramsAsync(Guid school, LearningActor actor, CancellationToken ct)
+    public async Task<ProgramDto[]> ProgramsAsync(Guid school, LearningActor actor, CancellationToken ct)
     {
         var authority = await admission.AuthorizeAsync(school, actor, null, ct);
         authority.RequireAdministrator();
         await using var transaction = await unitOfWork.BeginTransactionAsync(school, false, ct);
-        return (await programRepository.ListAsync(ct)).OrderBy(x => x.Name).Select(ProgramDto).ToArray();
+        return (await programRepository.ListAsync(ct)).OrderBy(x => x.Name).Select(x => x.ToDto()).ToArray();
     }
 
-    public async Task<ProgramVersionResponse[]> ProgramVersionsAsync(
+    public async Task<ProgramVersionDto[]> ProgramVersionsAsync(
         Guid school,
         Guid program,
         LearningActor actor,
@@ -71,7 +68,7 @@ public sealed class TrainingProgramService(
         await using var transaction = await unitOfWork.BeginTransactionAsync(school, false, ct);
         var root = await programRepository.FindAsync(program, ct).RequiredAsync();
         var versions = await programRepository.ListVersionsAsync(program, ct);
-        var result = new List<ProgramVersionResponse>();
+        var result = new List<ProgramVersionDto>();
         foreach (var version in versions.OrderByDescending(x => x.Version))
         {
             result.Add(await programVersionReader.ReadAsync(root, version, ct));
@@ -80,7 +77,7 @@ public sealed class TrainingProgramService(
         return result.ToArray();
     }
 
-    public async Task<ProgramVersionResponse> VersionAsync(
+    public async Task<ProgramVersionDto> VersionAsync(
         Guid school,
         Guid version,
         LearningActor actor,

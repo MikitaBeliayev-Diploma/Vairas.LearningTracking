@@ -5,7 +5,7 @@ public sealed class TheoryRecordReader(
     ITheoryRecordRepository theoryRepository
 ) : ITheoryRecordReader
 {
-    public async Task<TheoryRecordResult> ReadAsync(TheoryTrainingRecord record, CancellationToken ct)
+    public async Task<TheoryRecordDto> ReadAsync(TheoryTrainingRecord record, CancellationToken ct)
     {
         var fact = await theoryRepository.FindVersionAsync(record.CurrentVersionId!.Value, ct).RequiredAsync();
         var rows = await theoryRepository.ListAttendanceAsync(fact.Id, ct);
@@ -25,7 +25,7 @@ public sealed class TheoryRecordReader(
                 fact.SourceSnapshotId,
                 fact.TrainingMinutes,
                 rows.OrderBy(x => x.EnrollmentId)
-                    .Select(x => new AttendanceInput(x.EnrollmentId, x.StudentId, x.Attendance))
+                    .Select(x => new AttendanceDto(x.EnrollmentId, x.StudentId, x.Attendance))
                     .ToArray(),
                 fact.DurationExplanation
             ),

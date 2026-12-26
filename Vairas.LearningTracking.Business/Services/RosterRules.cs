@@ -2,7 +2,7 @@ namespace Vairas.LearningTracking.Business.Services;
 
 public static class RosterRules
 {
-    public static void RequireSame(AttendanceInput[] attendance, Roster roster, LessonSourceSnapshot source)
+    public static void RequireSame(AttendanceDto[] attendance, GroupRoster roster, LessonSourceSnapshot source)
     {
         if (
             roster.SchoolId != source.SchoolId

@@ -6,7 +6,7 @@ public sealed class NotificationSourceService(
     IAssessmentRepository assessmentRepository
 ) : INotificationSourceService
 {
-    public async Task<NotificationSourceResponse> ReadAsync(Guid school, Guid assessment, CancellationToken ct)
+    public async Task<NotificationSourceDto> ReadAsync(Guid school, Guid assessment, CancellationToken ct)
     {
         InputRules.RequireId(school);
         InputRules.RequireId(assessment);

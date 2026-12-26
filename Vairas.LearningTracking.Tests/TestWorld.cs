@@ -56,7 +56,7 @@ internal sealed class TestWorld
     private readonly Mock<IChecklistRegistry> checklists = new(MockBehavior.Strict);
     private ServiceProvider? provider;
     public Dictionary<Guid, TrainingSource> Sources { get; } = [];
-    public Roster? RosterOverride;
+    public GroupRoster? RosterOverride;
     public Allocation[] Allocated = [];
 
     public TestWorld(Guid? student = null, Guid? studentUser = null)
@@ -364,7 +364,7 @@ internal sealed class TestWorld
         : school == School && Sources.TryGetValue(lesson, out var source) ? Task.FromResult(source)
         : throw new NotFoundException(FailureReasons.NotFound);
 
-    public Task<Roster> RosterAsync(
+    public Task<GroupRoster> RosterAsync(
         Guid school,
         Guid group,
         long revision,
@@ -376,8 +376,8 @@ internal sealed class TestWorld
             RosterOverride
                 ?? (
                     group == PeerGroup
-                        ? new Roster(PeerGroup, School, 1, [new(PeerEnrollment, PeerStudent)])
-                        : new Roster(Group, School, 1, [new(Enrollment, Student)])
+                        ? new GroupRoster(PeerGroup, School, 1, [new(PeerEnrollment, PeerStudent)])
+                        : new GroupRoster(Group, School, 1, [new(Enrollment, Student)])
                 )
         );
 
@@ -409,7 +409,7 @@ internal sealed class TestWorld
             )
         );
 
-    public ProgramVersionRequest Curriculum(long revision = 1, int theory = 60, int practical = 60) =>
+    public SaveProgramVersionCommand Curriculum(long revision = 1, int theory = 60, int practical = 60) =>
         new(
             School,
             revision,
@@ -501,7 +501,7 @@ internal sealed class TestWorld
         await Enrollments.StartAsync(new(School, Enrollment, ProgramVersion), Guid.NewGuid(), Admin, default);
     }
 
-    public async Task<PracticalRecordResult> Practical(bool confirmed = false)
+    public async Task<PracticalRecordDto> Practical(bool confirmed = false)
     {
         var source = await LessonSources.VerifySourceAsync(School, PracticalLesson, Instructor, default);
         var record = (
@@ -544,7 +544,7 @@ internal sealed class TestWorld
         ).Value;
     }
 
-    public async Task<TheoryRecordResult> Theory(bool confirmed = false, Attendance attendance = Attendance.Present)
+    public async Task<TheoryRecordDto> Theory(bool confirmed = false, Attendance attendance = Attendance.Present)
     {
         var source = await LessonSources.VerifySourceAsync(School, TheoryLesson, Instructor, default);
         var record = (
@@ -667,7 +667,7 @@ internal sealed class TestWorld
         );
     }
 
-    public async Task<ReadinessResponse> Approved()
+    public async Task<ReadinessDto> Approved()
     {
         var evaluation = (
             await Readiness.EvaluateAsync(School, Enrollment, new(FinalDefinition), Guid.NewGuid(), Learner, default)

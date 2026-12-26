@@ -1,8 +1,3 @@
-using Microsoft.Extensions.Options;
-using Npgsql;
-using Vairas.LearningTracking.Business;
-using Vairas.LearningTracking.Configuration.Options;
-
 namespace Vairas.LearningTracking.Integrations;
 
 public sealed class ReconciliationWorker(

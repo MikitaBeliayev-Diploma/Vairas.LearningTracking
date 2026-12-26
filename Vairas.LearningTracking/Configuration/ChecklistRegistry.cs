@@ -1,6 +1,3 @@
-using Vairas.LearningTracking.Business;
-using Vairas.LearningTracking.Configuration.Options;
-
 namespace Vairas.LearningTracking.Configuration;
 
 public sealed class ChecklistRegistry : IChecklistRegistry

@@ -1,7 +1,3 @@
-using Microsoft.Extensions.Options;
-using Vairas.LearningTracking.Business;
-using Vairas.LearningTracking.Configuration.Options;
-
 namespace Vairas.LearningTracking.Configuration;
 
 /// <summary>Binds and validates every strongly typed options section; invalid required settings fail at startup.</summary>

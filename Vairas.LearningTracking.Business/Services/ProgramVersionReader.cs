@@ -2,11 +2,7 @@ namespace Vairas.LearningTracking.Business.Services;
 
 public sealed class ProgramVersionReader(ITrainingProgramRepository programRepository) : IProgramVersionReader
 {
-    public async Task<ProgramVersionResponse> ReadAsync(
-        TrainingProgram p,
-        TrainingProgramVersion v,
-        CancellationToken ct
-    )
+    public async Task<ProgramVersionDto> ReadAsync(TrainingProgram p, TrainingProgramVersion v, CancellationToken ct)
     {
         var topics = await programRepository.ListTopicsAsync(v.Id, ct);
         var definitions = await programRepository.ListDefinitionVersionsAsync(v.Id, ct);
@@ -15,7 +11,7 @@ public sealed class ProgramVersionReader(ITrainingProgramRepository programRepos
         var requirements = await programRepository.ListRequirementsAsync(v.Id, ct);
         var sources = await programRepository.ListRuleSourcesAsync(v.Id, ct);
         var planning = await programRepository.ListPlanningPoliciesAsync(v.Id, ct);
-        var curriculum = new ProgramVersionRequest(
+        var curriculum = new SaveProgramVersionCommand(
             p.SchoolId,
             p.Revision,
             v.PathwayCode,
@@ -28,11 +24,11 @@ public sealed class ProgramVersionReader(ITrainingProgramRepository programRepos
             v.JournalChecklistVersionId ?? Guid.Empty,
             topics
                 .OrderBy(x => x.TopicKey)
-                .Select(x => new TopicInput(x.Id, x.TopicKey, x.Name, x.Description))
+                .Select(x => new TopicDto(x.Id, x.TopicKey, x.Name, x.Description))
                 .ToArray(),
             definitions
                 .OrderBy(x => x.Name)
-                .Select(d => new DefinitionInput(
+                .Select(d => new AssessmentDefinitionDto(
                     d.DefinitionId,
                     d.Id,
                     stable.Single(x => x.Id == d.DefinitionId).Code,
@@ -47,7 +43,7 @@ public sealed class ProgramVersionReader(ITrainingProgramRepository programRepos
                     requirements
                         .Where(x => x.DefinitionVersionId == d.Id)
                         .OrderBy(x => x.Code)
-                        .Select(x => new RequirementInput(
+                        .Select(x => new AdmissionRequirementDto(
                             x.Id,
                             x.Code,
                             x.Kind,
@@ -60,7 +56,7 @@ public sealed class ProgramVersionReader(ITrainingProgramRepository programRepos
                 .ToArray(),
             sources
                 .OrderBy(x => x.RuleCode)
-                .Select(x => new RuleSourceInput(
+                .Select(x => new RuleSourceDto(
                     x.Id,
                     x.RuleCode,
                     x.SourceUri,
@@ -74,7 +70,7 @@ public sealed class ProgramVersionReader(ITrainingProgramRepository programRepos
                 .ToArray(),
             planning
                 .OrderBy(x => x.Kind)
-                .Select(x => new PlanningPolicyInput(
+                .Select(x => new PlanningPolicyDto(
                     x.Kind,
                     x.LessonMinutes,
                     x.AllowShortFinalLesson,

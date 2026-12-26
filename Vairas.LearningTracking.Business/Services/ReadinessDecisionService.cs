@@ -14,18 +14,18 @@ public sealed class ReadinessDecisionService(
 {
     private DateTimeOffset Now => clock.GetUtcNow();
 
-    public async Task<CommandResult<ReadinessResponse>> DecideAsync(
+    public async Task<CommandOutcome<ReadinessDto>> DecideAsync(
         Guid school,
         Guid enrollment,
-        ReadinessDecisionRequest request,
+        DecideReadinessCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
     )
     {
-        InputRules.RequireId(request.EvaluationId);
-        InputRules.RequireText(request.Reason);
-        if (!Enum.IsDefined(request.Decision))
+        InputRules.RequireId(command.EvaluationId);
+        InputRules.RequireText(command.Reason);
+        if (!Enum.IsDefined(command.Decision))
         {
             throw new BadRequestException(FailureReasons.ValidationFailed);
         }
@@ -38,13 +38,13 @@ public sealed class ReadinessDecisionService(
             operation,
             "DecideReadiness",
             enrollment,
-            request,
+            command,
             actor,
             authority,
             async () =>
             {
                 var evaluation = await readinessRepository
-                    .FindEvaluationAsync(request.EvaluationId, ct)
+                    .FindEvaluationAsync(command.EvaluationId, ct)
                     .RequiredAsync();
                 if (evaluation.EnrollmentId != enrollment)
                 {
@@ -53,7 +53,7 @@ public sealed class ReadinessDecisionService(
 
                 var root = await readinessRepository.FindAsync(evaluation.ReadinessId, ct).RequiredAsync();
                 if (
-                    root.Revision != request.ExpectedRevision
+                    root.Revision != command.ExpectedRevision
                     || root.CurrentEvaluationId != evaluation.Id
                     || root.CurrentDecisionId is not null
                 )
@@ -62,7 +62,7 @@ public sealed class ReadinessDecisionService(
                 }
 
                 var c = await creditCalculator.CalculateAsync(enrollment, ct);
-                if (request.Decision == Decision.Approved)
+                if (command.Decision == Decision.Approved)
                 {
                     var current = ReadinessRules.Evaluate(
                         c,
@@ -87,8 +87,8 @@ public sealed class ReadinessDecisionService(
                     EnrollmentId = enrollment,
                     ActorId = actor.UserId,
                     DecidedAt = Now,
-                    Decision = request.Decision,
-                    Reason = request.Reason,
+                    Decision = command.Decision,
+                    Reason = command.Reason,
                     AuthorityBasis = authority.AuthorityBasis,
                     CommandId = operation,
                 };
@@ -104,7 +104,7 @@ public sealed class ReadinessDecisionService(
 
     /// <summary>R.25 / AC-064: the whole decision history of the enrollment's readiness, newest first, for whoever may read
     /// its readiness.</summary>
-    public async Task<ReadinessDecisionHistoryItem[]> ReadinessDecisionsAsync(
+    public async Task<ReadinessDecisionDto[]> ReadinessDecisionsAsync(
         Guid school,
         Guid enrollment,
         LearningActor actor,
@@ -118,7 +118,7 @@ public sealed class ReadinessDecisionService(
         return (await readinessRepository.ListDecisionsOfReadinessAsync(ids, ct))
             .OrderByDescending(x => x.DecidedAt)
             .ThenBy(x => x.Id)
-            .Select(x => new ReadinessDecisionHistoryItem(
+            .Select(x => new ReadinessDecisionDto(
                 x.Id,
                 x.ReadinessId,
                 roots[x.ReadinessId].DefinitionVersionId,

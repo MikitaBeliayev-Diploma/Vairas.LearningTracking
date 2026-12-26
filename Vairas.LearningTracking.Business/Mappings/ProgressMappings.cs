@@ -2,7 +2,7 @@ namespace Vairas.LearningTracking.Business.Mappings;
 
 public static class ProgressMappings
 {
-    public static ProgressResponse ToResponse(CreditState c)
+    public static ProgressDto ToDto(CreditState c)
     {
         var theoryDeficit = Math.Max(0, c.Version.RequiredTheoryMinutes - c.TheoryMinutes);
         var practicalDeficit = Math.Max(0, c.Version.RequiredPracticalMinutes - c.PracticalMinutes);

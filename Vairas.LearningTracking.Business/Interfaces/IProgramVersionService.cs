@@ -3,20 +3,20 @@ namespace Vairas.LearningTracking.Business.Interfaces;
 /// <summary>The versions of a training programme: the draft with its curriculum and the way to publication and withdrawal.</summary>
 public interface IProgramVersionService
 {
-    Task<CommandResult<ProgramVersionResponse>> SaveVersionAsync(
+    Task<CommandOutcome<ProgramVersionDto>> SaveVersionAsync(
         Guid program,
         Guid? versionId,
-        ProgramVersionRequest request,
+        SaveProgramVersionCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
     );
 
-    Task<CommandResult<ProgramVersionResponse>> LifecycleAsync(
+    Task<CommandOutcome<ProgramVersionDto>> LifecycleAsync(
         Guid school,
         Guid version,
         string action,
-        RevisionRequest request,
+        ChangeProgramVersionStatusCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct

@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Integrations;
-
 namespace Vairas.LearningTracking.Configuration;
 
 public static class ConfigureHttpClients

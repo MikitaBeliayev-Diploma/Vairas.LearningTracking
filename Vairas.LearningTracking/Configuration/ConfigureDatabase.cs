@@ -1,7 +1,3 @@
-using Microsoft.Extensions.Options;
-using Vairas.LearningTracking.Configuration.Options;
-using Vairas.LearningTracking.Persistence;
-
 namespace Vairas.LearningTracking.Configuration;
 
 public static class ConfigureDatabase

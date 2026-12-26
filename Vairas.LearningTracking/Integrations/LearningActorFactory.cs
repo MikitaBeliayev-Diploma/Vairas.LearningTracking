@@ -1,11 +1,3 @@
-using System.Net.Http.Json;
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.Extensions.Options;
-using Vairas.LearningTracking.Business;
-using Vairas.LearningTracking.Configuration.Options;
-using Vairas.LearningTracking.Middleware;
-
 namespace Vairas.LearningTracking.Integrations;
 
 public sealed class LearningActorFactory(

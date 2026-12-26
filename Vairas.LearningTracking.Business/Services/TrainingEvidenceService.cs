@@ -13,16 +13,16 @@ public sealed class TrainingEvidenceService(
 {
     private DateTimeOffset Now => clock.GetUtcNow();
 
-    public async Task<CommandResult<EvidenceResponse>> PrepareEvidenceAsync(
+    public async Task<CommandOutcome<TrainingEvidenceDto>> PrepareEvidenceAsync(
         Guid school,
         Guid enrollment,
-        PrepareEvidenceRequest request,
+        PrepareEvidenceCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
     )
     {
-        if (!Enum.IsDefined(request.Kind))
+        if (!Enum.IsDefined(command.Kind))
         {
             throw new BadRequestException(FailureReasons.ValidationFailed);
         }
@@ -35,7 +35,7 @@ public sealed class TrainingEvidenceService(
             operation,
             "PrepareEvidence",
             enrollment,
-            request,
+            command,
             actor,
             authority,
             async () =>
@@ -47,16 +47,16 @@ public sealed class TrainingEvidenceService(
                     SchoolId = school,
                     EnrollmentId = enrollment,
                     ProgramVersionId = c.Version.Id,
-                    Kind = request.Kind,
+                    Kind = command.Kind,
                     ChecklistVersionId = c.Policy?.VersionId,
                     DependencyRevision = c.Training.DependencyRevision,
                     PreparedBy = actor.UserId,
                     PreparedAt = Now,
                     SourceVerifiedAt = c.SourcesVerified ? Now : null,
                 };
-                var basis = await evidenceReader.BuildBasisAsync(c, snapshot.Id, request.Kind, ct);
+                var basis = await evidenceReader.BuildBasisAsync(c, snapshot.Id, command.Kind, ct);
                 if (
-                    request.Kind == EvidenceKind.CompletionReport
+                    command.Kind == EvidenceKind.CompletionReport
                     && authority.EnrollmentStatus is not ("Active" or "Completed")
                 )
                 {
@@ -92,13 +92,13 @@ public sealed class TrainingEvidenceService(
                     evidenceRepository.Add(check);
                 }
 
-                return TrainingEvidenceMappings.ToResponse(snapshot, basis.Checks, true);
+                return TrainingEvidenceMappings.ToDto(snapshot, basis.Checks, true);
             },
             ct
         );
     }
 
-    public async Task<EvidenceResponse> EvidenceAsync(
+    public async Task<TrainingEvidenceDto> EvidenceAsync(
         Guid school,
         Guid snapshotId,
         LearningActor actor,
@@ -129,17 +129,17 @@ public sealed class TrainingEvidenceService(
             : result;
     }
 
-    public async Task<CommandResult<ReportingDeclarationResponse>> DeclareAsync(
+    public async Task<CommandOutcome<ReportingDeclarationDto>> DeclareAsync(
         Guid school,
         Guid enrollment,
-        ReportingDeclarationRequest request,
+        DeclareReportingCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
     )
     {
-        InputRules.RequireId(request.SnapshotId);
-        InputRules.RequireText(request.Statement, 2000);
+        InputRules.RequireId(command.SnapshotId);
+        InputRules.RequireText(command.Statement, 2000);
         var authority = await admission.AuthorizeAsync(school, actor, enrollment, ct);
         authority.RequireAdministrator();
         if (authority.EnrollmentStatus is not ("Active" or "Completed"))
@@ -153,12 +153,12 @@ public sealed class TrainingEvidenceService(
             operation,
             "DeclareManualReporting",
             enrollment,
-            request,
+            command,
             actor,
             authority,
             async () =>
             {
-                var snapshot = await evidenceRepository.FindSnapshotAsync(request.SnapshotId, ct).RequiredAsync();
+                var snapshot = await evidenceRepository.FindSnapshotAsync(command.SnapshotId, ct).RequiredAsync();
                 if (
                     snapshot.EnrollmentId != enrollment
                     || snapshot.Kind != EvidenceKind.CompletionReport
@@ -176,18 +176,18 @@ public sealed class TrainingEvidenceService(
                     SnapshotId = snapshot.Id,
                     ActorId = actor.UserId,
                     DeclaredAt = Now,
-                    Statement = request.Statement,
+                    Statement = command.Statement,
                     CommandId = operation,
                 };
                 evidenceRepository.Add(declaration);
-                return new ReportingDeclarationResponse(declaration.Id, snapshot.Id, declaration.DeclaredAt);
+                return new ReportingDeclarationDto(declaration.Id, snapshot.Id, declaration.DeclaredAt);
             },
             ct
         );
     }
 
     /// <summary>Administrator-only history of manual reporting declarations for one enrollment, newest first.</summary>
-    public async Task<ReportingDeclarationDetail[]> DeclarationsAsync(
+    public async Task<ReportingDeclarationDetailDto[]> DeclarationsAsync(
         Guid school,
         Guid enrollment,
         LearningActor actor,
@@ -205,15 +205,11 @@ public sealed class TrainingEvidenceService(
         return declarations
             .OrderByDescending(x => x.DeclaredAt)
             .ThenBy(x => x.Id)
-            .Select(x => new ReportingDeclarationDetail(x.Id, x.SnapshotId, x.ActorId, x.DeclaredAt, x.Statement))
+            .Select(x => new ReportingDeclarationDetailDto(x.Id, x.SnapshotId, x.ActorId, x.DeclaredAt, x.Statement))
             .ToArray();
     }
 
-    public async Task<ConfirmedPracticalRecordsResponse> ConfirmedAsync(
-        Guid school,
-        Guid enrollment,
-        CancellationToken ct
-    )
+    public async Task<ConfirmedPracticalRecordsDto> ConfirmedAsync(Guid school, Guid enrollment, CancellationToken ct)
     {
         await admission.AuthorizeInternalAsync(school, enrollment, ct);
         if (
@@ -239,7 +235,7 @@ public sealed class TrainingEvidenceService(
             enrollment,
             $"training-{c.Training.DependencyRevision}",
             c.Practical.Where(x => x.Eligible)
-                .Select(x => new ConfirmedPracticalRecord(
+                .Select(x => new ConfirmedPracticalRecordDto(
                     x.Record.Id,
                     x.Record.Revision,
                     x.Version.TrainingMinutes!.Value
@@ -248,7 +244,7 @@ public sealed class TrainingEvidenceService(
         );
     }
 
-    public async Task<EvidenceResponse> CompletionAsync(Guid school, Guid enrollment, CancellationToken ct)
+    public async Task<TrainingEvidenceDto> CompletionAsync(Guid school, Guid enrollment, CancellationToken ct)
     {
         var authority = await admission.AuthorizeInternalAsync(school, enrollment, ct);
         await lessonSources.RefreshAsync(school, enrollment, LearningActor.System(Guid.NewGuid().ToString("D")), ct);

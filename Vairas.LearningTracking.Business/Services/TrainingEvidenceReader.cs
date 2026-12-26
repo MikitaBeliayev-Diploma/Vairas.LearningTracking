@@ -202,7 +202,7 @@ public sealed class TrainingEvidenceReader(
         return (items.ToArray(), checks.ToArray());
     }
 
-    public async Task<EvidenceResponse> CurrentAsync(TrainingEvidenceSnapshot snapshot, CancellationToken ct)
+    public async Task<TrainingEvidenceDto> CurrentAsync(TrainingEvidenceSnapshot snapshot, CancellationToken ct)
     {
         var c = await creditCalculator.CalculateAsync(snapshot.EnrollmentId, ct);
         var checks = await evidenceRepository.ListChecksAsync(snapshot.Id, ct);
@@ -213,6 +213,6 @@ public sealed class TrainingEvidenceReader(
             && c.SourcesVerified
             && checks.All(x => x.Outcome == CheckOutcome.Satisfied)
             && currentBasis.Checks.All(x => x.Outcome == CheckOutcome.Satisfied);
-        return TrainingEvidenceMappings.ToResponse(snapshot, checks, current);
+        return TrainingEvidenceMappings.ToDto(snapshot, checks, current);
     }
 }

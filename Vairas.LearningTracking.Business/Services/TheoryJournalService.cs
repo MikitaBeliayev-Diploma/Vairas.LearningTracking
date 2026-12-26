@@ -16,20 +16,20 @@ public sealed class TheoryJournalService(
 {
     private DateTimeOffset Now => clock.GetUtcNow();
 
-    public async Task<CommandResult<TheoryRecordResult>> TheoryAsync(
+    public async Task<CommandOutcome<TheoryRecordDto>> TheoryAsync(
         Guid? id,
-        TheoryFactsRequest request,
+        TheoryFactsDto facts,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
     )
     {
-        InputRules.RequireId(request.LessonId);
-        InputRules.RequireId(request.SourceSnapshotId);
+        InputRules.RequireId(facts.LessonId);
+        InputRules.RequireId(facts.SourceSnapshotId);
         if (
-            request.AttendanceRows is null
-            || request.AttendanceRows.Length is 0 or > 1000
-            || request.AttendanceRows.Any(x => x is null)
+            facts.AttendanceRows is null
+            || facts.AttendanceRows.Length is 0 or > 1000
+            || facts.AttendanceRows.Any(x => x is null)
         )
         {
             throw new BadRequestException(FailureReasons.ValidationFailed);
@@ -37,21 +37,21 @@ public sealed class TheoryJournalService(
 
         if (id is not null)
         {
-            InputRules.RequireText(request.CorrectionReason);
-            if (request.ExpectedRevision is null)
+            InputRules.RequireText(facts.CorrectionReason);
+            if (facts.ExpectedRevision is null)
             {
                 throw new BadRequestException(FailureReasons.ValidationFailed);
             }
         }
-        else if (request.ExpectedRevision is not null || request.CorrectionReason is not null)
+        else if (facts.ExpectedRevision is not null || facts.CorrectionReason is not null)
         {
             throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
-        request = request with { AttendanceRows = request.AttendanceRows.OrderBy(x => x.EnrollmentId).ToArray() };
-        var incoming = await owners.SourceAsync(request.SchoolId, request.LessonId, ct);
+        facts = facts with { AttendanceRows = facts.AttendanceRows.OrderBy(x => x.EnrollmentId).ToArray() };
+        var incoming = await owners.SourceAsync(facts.SchoolId, facts.LessonId, ct);
         var authority = await admission.AuthorizeAsync(
-            request.SchoolId,
+            facts.SchoolId,
             actor,
             null,
             ct,
@@ -59,39 +59,39 @@ public sealed class TheoryJournalService(
             incoming.GroupId
         );
         authority.RequireInstructorOf(actor, incoming.ToSnapshot(Now));
-        var source = await lessonSources.ReconcileAsync(request.SchoolId, request.LessonId, incoming, actor, ct);
+        var source = await lessonSources.ReconcileAsync(facts.SchoolId, facts.LessonId, incoming, actor, ct);
         if (source.Kind != TrainingKind.Theory)
         {
             throw new UnprocessableEntityException(FailureReasons.TheorySourceRequired);
         }
 
-        LearningRules.TeachingMinutes(source, request.TrainingMinutes, request.DurationExplanation);
+        LearningRules.TeachingMinutes(source, facts.TrainingMinutes, facts.DurationExplanation);
         var roster = await owners.RosterAsync(
-            request.SchoolId,
+            facts.SchoolId,
             source.GroupId!.Value,
             source.MembershipRevision!.Value,
             source.ActualStart!.Value,
             source.ActualEnd!.Value,
             ct
         );
-        RosterRules.RequireSame(request.AttendanceRows, roster, source);
+        RosterRules.RequireSame(facts.AttendanceRows, roster, source);
         return await operationJournal.ExecuteAsync(
-            request.SchoolId,
+            facts.SchoolId,
             operation,
             id is null ? "CreateTheoryRecord" : "ReviseTheoryRecord",
             id,
-            request,
+            facts,
             actor,
             authority,
             async () =>
             {
-                var verified = await lessonSources.RequireCurrentAsync(request.SourceSnapshotId, request.LessonId, ct);
+                var verified = await lessonSources.RequireCurrentAsync(facts.SourceSnapshotId, facts.LessonId, ct);
                 if (!LearningRules.SameSource(verified, source))
                 {
                     throw new ConflictException(FailureReasons.SourceStale);
                 }
 
-                foreach (var member in request.AttendanceRows)
+                foreach (var member in facts.AttendanceRows)
                 {
                     var (training, _, _, _) = await programmeReader.ResolveAsync(member.EnrollmentId, ct);
                     if (training.StudentId != member.StudentId)
@@ -103,19 +103,19 @@ public sealed class TheoryJournalService(
                 if (id is Guid existing)
                 {
                     record = await theoryRepository.FindAsync(existing, ct).RequiredAsync();
-                    if (record.LessonId != request.LessonId)
+                    if (record.LessonId != facts.LessonId)
                     {
                         throw new UnprocessableEntityException(FailureReasons.RecordIdentityImmutable);
                     }
 
-                    if (record.Revision != request.ExpectedRevision)
+                    if (record.Revision != facts.ExpectedRevision)
                     {
                         throw new ConflictException(FailureReasons.RevisionConflict);
                     }
                 }
                 else
                 {
-                    if (await theoryRepository.FindByLessonAsync(request.LessonId, ct) is not null)
+                    if (await theoryRepository.FindByLessonAsync(facts.LessonId, ct) is not null)
                     {
                         throw new ConflictException(FailureReasons.TheoryRecordExists);
                     }
@@ -123,8 +123,8 @@ public sealed class TheoryJournalService(
                     record = new TheoryTrainingRecord
                     {
                         Id = Guid.NewGuid(),
-                        SchoolId = request.SchoolId,
-                        LessonId = request.LessonId,
+                        SchoolId = facts.SchoolId,
+                        LessonId = facts.LessonId,
                     };
                     theoryRepository.Add(record);
                 }
@@ -134,26 +134,26 @@ public sealed class TheoryJournalService(
                 var fact = new TheoryRecordVersion
                 {
                     Id = Guid.NewGuid(),
-                    SchoolId = request.SchoolId,
+                    SchoolId = facts.SchoolId,
                     RecordId = record.Id,
                     LessonId = record.LessonId,
                     Version = (old?.Version ?? 0) + 1,
                     SourceSnapshotId = verified.Id,
-                    TrainingMinutes = request.TrainingMinutes,
-                    DurationExplanation = request.DurationExplanation,
+                    TrainingMinutes = facts.TrainingMinutes,
+                    DurationExplanation = facts.DurationExplanation,
                     Validation = Validation.Valid,
                     CreatedBy = actor.UserId,
                     CreatedAt = Now,
-                    CorrectionReason = request.CorrectionReason,
+                    CorrectionReason = facts.CorrectionReason,
                 };
                 theoryRepository.Add(fact);
-                foreach (var member in request.AttendanceRows)
+                foreach (var member in facts.AttendanceRows)
                 {
                     theoryRepository.Add(
                         new TheoryAttendance
                         {
                             Id = Guid.NewGuid(),
-                            SchoolId = request.SchoolId,
+                            SchoolId = facts.SchoolId,
                             RecordVersionId = fact.Id,
                             EnrollmentId = member.EnrollmentId,
                             StudentId = member.StudentId,
@@ -165,8 +165,8 @@ public sealed class TheoryJournalService(
                 record.CurrentVersionId = fact.Id;
                 record.Revision++;
                 await readinessWithdrawal.RecordChangeAsync(
-                    request.SchoolId,
-                    request.AttendanceRows.Select(x => x.EnrollmentId),
+                    facts.SchoolId,
+                    facts.AttendanceRows.Select(x => x.EnrollmentId),
                     actor,
                     "THEORY_VERSION_CHANGED",
                     ct,
@@ -179,7 +179,12 @@ public sealed class TheoryJournalService(
         );
     }
 
-    public async Task<Roster> TheoryRosterAsync(Guid school, Guid lesson, LearningActor actor, CancellationToken ct)
+    public async Task<GroupRoster> TheoryRosterAsync(
+        Guid school,
+        Guid lesson,
+        LearningActor actor,
+        CancellationToken ct
+    )
     {
         InputRules.RequireId(lesson);
         admission.Admit(actor);
@@ -226,7 +231,7 @@ public sealed class TheoryJournalService(
         return roster;
     }
 
-    public async Task<TheoryRecordResult[]> TheoryRecordsAsync(
+    public async Task<TheoryRecordDto[]> TheoryRecordsAsync(
         Guid school,
         Guid lesson,
         LearningActor actor,
@@ -249,7 +254,7 @@ public sealed class TheoryJournalService(
 
         await using var transaction = await unitOfWork.BeginTransactionAsync(school, false, ct);
         var records = await theoryRepository.ListByLessonAsync(lesson, ct);
-        var result = new List<TheoryRecordResult>();
+        var result = new List<TheoryRecordDto>();
         foreach (var record in records)
         {
             result.Add(await theoryRecordReader.ReadAsync(record, ct));
@@ -258,12 +263,7 @@ public sealed class TheoryJournalService(
         return result.ToArray();
     }
 
-    public async Task<TheoryRecordResult> TheoryReadAsync(
-        Guid school,
-        Guid id,
-        LearningActor actor,
-        CancellationToken ct
-    )
+    public async Task<TheoryRecordDto> TheoryReadAsync(Guid school, Guid id, LearningActor actor, CancellationToken ct)
     {
         LessonSourceSnapshot source;
         await using (await unitOfWork.BeginTransactionAsync(school, false, ct))

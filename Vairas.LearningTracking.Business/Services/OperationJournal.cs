@@ -25,7 +25,7 @@ public sealed class OperationJournal(
             )
         );
 
-    public async Task<CommandResult<TResult>> ExecuteAsync<TRequest, TResult>(
+    public async Task<CommandOutcome<TResult>> ExecuteAsync<TRequest, TResult>(
         Guid school,
         Guid operation,
         string command,

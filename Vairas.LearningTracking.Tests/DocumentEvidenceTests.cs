@@ -75,7 +75,7 @@ public sealed class DocumentEvidenceTests
                 default
             )
         ).Value;
-        var request = new DocumentReleaseRequest(
+        var request = new DecideDocumentReleaseCommand(
             w.School,
             w.Enrollment,
             snapshot.SnapshotId,
@@ -137,7 +137,7 @@ public sealed class DocumentEvidenceTests
                 default
             )
         ).Value;
-        var own = new DocumentReleaseRequest(
+        var own = new DecideDocumentReleaseCommand(
             w.School,
             w.Enrollment,
             snapshot.SnapshotId,
@@ -184,7 +184,7 @@ public sealed class DocumentEvidenceTests
                 default
             )
         ).Value;
-        var r = new DocumentReleaseRequest(
+        var r = new DecideDocumentReleaseCommand(
             w.School,
             w.Enrollment,
             snapshot.SnapshotId,

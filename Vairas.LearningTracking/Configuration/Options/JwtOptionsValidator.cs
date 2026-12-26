@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Options;
-
 namespace Vairas.LearningTracking.Configuration.Options;
 
 public sealed class JwtOptionsValidator(IHostEnvironment environment) : IValidateOptions<JwtOptions>

@@ -3,7 +3,7 @@ namespace Vairas.LearningTracking.Business.Services;
 /// <summary>What each admission requirement of an assessment says about the training credited so far.</summary>
 public static class ReadinessRules
 {
-    public static RequirementResult[] Evaluate(CreditState c, IReadOnlyList<AdmissionRequirement> requirements)
+    public static RequirementCheckDto[] Evaluate(CreditState c, IReadOnlyList<AdmissionRequirement> requirements)
     {
         return requirements
             .OrderBy(x => x.Code)
@@ -47,7 +47,7 @@ public static class ReadinessRules
                     _ =>
                         $"{r.Code}: a mark of at least {r.MinimumMark} is required in the prerequisite assessment; {(mark is null ? "no result is recorded" : $"the best recorded mark is {mark}")}.",
                 };
-                return new RequirementResult(
+                return new RequirementCheckDto(
                     r.Id,
                     status,
                     minutes,

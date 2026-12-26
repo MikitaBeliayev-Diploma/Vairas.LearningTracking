@@ -16,17 +16,17 @@ public sealed class AssessmentCorrectionService(
 {
     private DateTimeOffset Now => clock.GetUtcNow();
 
-    public async Task<CommandResult<AssessmentResponse>> CorrectAssessmentAsync(
+    public async Task<CommandOutcome<AssessmentDto>> CorrectAssessmentAsync(
         Guid school,
         Guid assessment,
-        CorrectAssessmentRequest request,
+        CorrectAssessmentCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
     )
     {
-        InputRules.RequireText(request.CorrectionReason);
-        if (!Enum.IsDefined(request.Status))
+        InputRules.RequireText(command.CorrectionReason);
+        if (!Enum.IsDefined(command.Status))
         {
             throw new BadRequestException(FailureReasons.ValidationFailed);
         }
@@ -45,13 +45,13 @@ public sealed class AssessmentCorrectionService(
             operation,
             "CorrectAssessment",
             assessment,
-            request,
+            command,
             actor,
             authority,
             async () =>
             {
                 var root = await assessmentRepository.FindAsync(assessment, ct).RequiredAsync();
-                if (root.Revision != request.ExpectedRevision)
+                if (root.Revision != command.ExpectedRevision)
                 {
                     throw new ConflictException(FailureReasons.RevisionConflict);
                 }
@@ -60,34 +60,34 @@ public sealed class AssessmentCorrectionService(
                 var definition = await programRepository
                     .FindDefinitionVersionAsync(root.DefinitionVersionId, ct)
                     .RequiredAsync();
-                definition.RequireMark(request.Mark);
+                definition.RequireMark(command.Mark);
                 var decision = prior.ReadinessDecisionId is Guid decisionId
                     ? await readinessRepository.FindDecisionAsync(decisionId, ct).RequiredAsync()
                     : null;
-                if (prior.Status == ResultStatus.Annulled && request.Status != ResultStatus.Annulled)
+                if (prior.Status == ResultStatus.Annulled && command.Status != ResultStatus.Annulled)
                 {
                     throw new UnprocessableEntityException(FailureReasons.AnnulledAttemptClosed);
                 }
 
-                if (request.Status == ResultStatus.Annulled && request.Mark != prior.Mark)
+                if (command.Status == ResultStatus.Annulled && command.Mark != prior.Mark)
                 {
                     throw new UnprocessableEntityException(FailureReasons.AnnulmentRetainsHistoricalMark);
                 }
 
                 if (
                     LearningRules.HistoricalStatus(prior, decision) == ResultStatus.ReviewRequired
-                    || request.ReviewedInvalidationAt is not null
-                    || request.Status == ResultStatus.ReviewRequired
+                    || command.ReviewedInvalidationAt is not null
+                    || command.Status == ResultStatus.ReviewRequired
                 )
                 {
-                    if (decision?.InvalidatedAt is null || request.ReviewedInvalidationAt != decision.InvalidatedAt)
+                    if (decision?.InvalidatedAt is null || command.ReviewedInvalidationAt != decision.InvalidatedAt)
                     {
                         throw new UnprocessableEntityException(FailureReasons.ExactHistoricalReviewRequired);
                     }
 
                     if (decision.InvalidatedAt <= prior.AssessedAt || decision.DecidedAt > prior.AssessedAt)
                     {
-                        if (request.Status == ResultStatus.Recorded)
+                        if (command.Status == ResultStatus.Recorded)
                         {
                             throw new UnprocessableEntityException(FailureReasons.AssessmentWithoutValidApproval);
                         }
@@ -102,24 +102,24 @@ public sealed class AssessmentCorrectionService(
                     DefinitionVersionId = definition.Id,
                     Version = prior.Version + 1,
                     CommandId = operation,
-                    Status = request.Status,
+                    Status = command.Status,
                     AssessorId = prior.AssessorId,
                     AssessedAt = prior.AssessedAt,
                     RecordedBy = actor.UserId,
                     RecordedAt = LearningTime.NotBefore(
                         LearningTime.NotBefore(Now, prior.AssessedAt),
-                        request.ReviewedInvalidationAt
+                        command.ReviewedInvalidationAt
                     ),
-                    Mark = request.Mark,
-                    Outcome = request.Mark >= definition.PassingMark ? Outcome.Passed : Outcome.Failed,
+                    Mark = command.Mark,
+                    Outcome = command.Mark >= definition.PassingMark ? Outcome.Passed : Outcome.Failed,
                     ReadinessId = prior.ReadinessId,
                     ReadinessDecisionId = prior.ReadinessDecisionId,
-                    Comment = request.Comment,
-                    CorrectionReason = request.CorrectionReason,
-                    ReviewedInvalidationAt = request.ReviewedInvalidationAt,
+                    Comment = command.Comment,
+                    CorrectionReason = command.CorrectionReason,
+                    ReviewedInvalidationAt = command.ReviewedInvalidationAt,
                 };
                 assessmentRepository.Add(version);
-                await topicMarks.RecordAsync(definition, version, request.TopicMarks, ct);
+                await topicMarks.RecordAsync(definition, version, command.TopicMarks, ct);
                 root.Revision++;
                 await readinessWithdrawal.RecordChangeAsync(
                     school,
@@ -145,7 +145,7 @@ public sealed class AssessmentCorrectionService(
                         Now
                     )
                 );
-                return AssessmentMappings.ToResponse(root, version, decision);
+                return AssessmentMappings.ToDto(root, version, decision);
             },
             ct
         );

@@ -15,7 +15,7 @@ public sealed class ReadinessService(
 {
     private DateTimeOffset Now => clock.GetUtcNow();
 
-    public async Task<ProgressResponse> ProgressAsync(
+    public async Task<ProgressDto> ProgressAsync(
         Guid school,
         Guid enrollment,
         LearningActor actor,
@@ -47,19 +47,19 @@ public sealed class ReadinessService(
         await lessonSources.RefreshAsync(school, enrollment, actor, ct);
         admission.Admit(actor);
         await using var transaction = await unitOfWork.BeginTransactionAsync(school, false, ct);
-        return ProgressMappings.ToResponse(await creditCalculator.CalculateAsync(enrollment, ct));
+        return ProgressMappings.ToDto(await creditCalculator.CalculateAsync(enrollment, ct));
     }
 
-    public async Task<CommandResult<ReadinessResponse>> EvaluateAsync(
+    public async Task<CommandOutcome<ReadinessDto>> EvaluateAsync(
         Guid school,
         Guid enrollment,
-        EvaluateReadinessRequest request,
+        EvaluateReadinessCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct
     )
     {
-        InputRules.RequireId(request.AssessmentDefinitionVersionId);
+        InputRules.RequireId(command.AssessmentDefinitionVersionId);
         var authority = await admission.AuthorizeAsync(school, actor, enrollment, ct);
         authority.RequireActiveEnrollment();
         await lessonSources.RefreshAsync(school, enrollment, actor, ct);
@@ -68,14 +68,14 @@ public sealed class ReadinessService(
             operation,
             "EvaluateReadiness",
             enrollment,
-            request,
+            command,
             actor,
             authority,
             async () =>
             {
                 var c = await creditCalculator.CalculateAsync(enrollment, ct);
                 var definition = await programRepository
-                    .FindDefinitionVersionAsync(request.AssessmentDefinitionVersionId, ct)
+                    .FindDefinitionVersionAsync(command.AssessmentDefinitionVersionId, ct)
                     .RequiredAsync();
                 if (
                     definition.ProgramVersionId != c.Training.ProgramVersionId
@@ -222,7 +222,7 @@ public sealed class ReadinessService(
         );
     }
 
-    public async Task<ReadinessResponse[]> ReadinessAsync(
+    public async Task<ReadinessDto[]> ReadinessAsync(
         Guid school,
         Guid enrollment,
         LearningActor actor,
@@ -232,7 +232,7 @@ public sealed class ReadinessService(
         await admission.AuthorizeAsync(school, actor, enrollment, ct);
         await lessonSources.RefreshAsync(school, enrollment, actor, ct);
         await using var transaction = await unitOfWork.BeginTransactionAsync(school, false, ct);
-        var result = new List<ReadinessResponse>();
+        var result = new List<ReadinessDto>();
         foreach (var root in await readinessRepository.ListByEnrollmentAsync(enrollment, ct))
         {
             result.Add(await readinessReader.ReadAsync(root, ct));

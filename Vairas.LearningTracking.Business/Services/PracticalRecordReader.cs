@@ -19,7 +19,7 @@ public sealed class PracticalRecordReader(
             == teacher;
     }
 
-    public async Task<PracticalRecordResult> ReadAsync(PracticalTrainingRecord record, CancellationToken ct)
+    public async Task<PracticalRecordDto> ReadAsync(PracticalTrainingRecord record, CancellationToken ct)
     {
         var fact = await practicalRepository
             .FindVersionAsync(record.CurrentVersionId ?? throw new NotFoundException(FailureReasons.NotFound), ct)
@@ -58,7 +58,7 @@ public sealed class PracticalRecordReader(
             ),
             responses
                 .OrderBy(x => x.Sequence)
-                .Select(x => new ParticipantResponse(x.ActorRole, x.Response, fact.Version))
+                .Select(x => new ParticipantResponseDto(x.ActorRole, x.Response, fact.Version))
                 .ToArray(),
             credit
         );

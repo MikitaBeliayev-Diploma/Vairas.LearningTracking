@@ -16,7 +16,7 @@ public sealed class TheoryConfirmationService(
 {
     private DateTimeOffset Now => clock.GetUtcNow();
 
-    public async Task<CommandResult<TheoryRecordResult>> ConfirmTheoryAsync(
+    public async Task<CommandOutcome<TheoryRecordDto>> ConfirmTheoryAsync(
         Guid school,
         Guid id,
         long revision,
@@ -25,7 +25,7 @@ public sealed class TheoryConfirmationService(
         CancellationToken ct
     )
     {
-        TheoryRecordResult saved = await theoryJournal.TheoryReadAsync(school, id, actor, ct);
+        TheoryRecordDto saved = await theoryJournal.TheoryReadAsync(school, id, actor, ct);
         var source = await lessonSources.FetchAsync(school, saved.Facts.LessonId, actor, ct);
         var authority = await admission.AuthorizeAsync(school, actor, null, ct, source.InstructorId, source.GroupId);
         authority.RequireInstructorOf(actor, source);

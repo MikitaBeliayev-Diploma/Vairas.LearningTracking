@@ -3,10 +3,10 @@ namespace Vairas.LearningTracking.Business.Interfaces;
 /// <summary>The correction of a recorded assessment result.</summary>
 public interface IAssessmentCorrectionService
 {
-    Task<CommandResult<AssessmentResponse>> CorrectAssessmentAsync(
+    Task<CommandOutcome<AssessmentDto>> CorrectAssessmentAsync(
         Guid school,
         Guid assessment,
-        CorrectAssessmentRequest request,
+        CorrectAssessmentCommand command,
         Guid operation,
         LearningActor actor,
         CancellationToken ct

@@ -1,9 +1,3 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
-using Vairas.LearningTracking.Configuration.Options;
-using Vairas.LearningTracking.Middleware;
-
 namespace Vairas.LearningTracking.Configuration;
 
 /// <summary>Route-specific bearer authentication: user tokens for public routes, workload tokens for /internal.</summary>

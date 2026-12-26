@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
-using Vairas.LearningTracking.Middleware;
-
 namespace Vairas.LearningTracking.Configuration;
 
 public static class ConfigureExceptionHandling

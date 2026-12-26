@@ -220,7 +220,7 @@ public sealed class PolicyAndFailureTests
         // US-010 / AC-024..025: a failed attempt keeps the requirement outstanding; a passed one makes a repeat inapplicable.
         var w = new TestWorld();
         await w.Published();
-        AssessmentEvidenceRequest Request() =>
+        CheckAssessmentEvidenceCommand Request() =>
             new(
                 new(
                     w.School,
@@ -268,7 +268,7 @@ public sealed class PolicyAndFailureTests
         // US-010 / AC-024..025: Scheduling asks Learning before linking an additional lesson to an enrollment.
         var w = new TestWorld();
         await w.Published();
-        Task<TrainingRequirementEvidence> Ask(TrainingKind kind) =>
+        Task<TrainingRequirementEvidenceDto> Ask(TrainingKind kind) =>
             w.PlanningEvidence.RequirementAsync(new(w.School, w.Enrollment, kind, w.AdminUser), default);
         Assert.That((await Ask(TrainingKind.Practical)).Outstanding, Is.True, "no practical minutes credited yet");
         await w.Practical(true);

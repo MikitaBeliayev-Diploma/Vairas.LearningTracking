@@ -92,7 +92,7 @@ public sealed class BusinessTests
     {
         var w = new TestWorld();
         var key = Guid.NewGuid();
-        var request = new CreateProgramRequest(w.School, "B", "Programme");
+        var request = new CreateProgramCommand(w.School, "B", "Programme");
         var first = await w.Programs.CreateProgramAsync(request, key, w.Admin, default);
         var retry = await w.Programs.CreateProgramAsync(request, key, w.Admin, default);
         Assert.That(retry.Replayed, Is.True);
@@ -403,7 +403,7 @@ public sealed class BusinessTests
         var w = new TestWorld();
         await w.Published();
         var source = await w.LessonSources.VerifySourceAsync(w.School, w.PracticalLesson, w.Instructor, default);
-        var input = new PracticalFactsRequest(
+        var input = new PracticalFactsDto(
             w.School,
             w.Enrollment,
             w.PracticalLesson,
@@ -840,7 +840,7 @@ public sealed class BusinessTests
             )
         ).Value;
         var operation = Guid.NewGuid();
-        var request = new ReportingDeclarationRequest(prepared.SnapshotId, "Administrator reports manual handoff");
+        var request = new DeclareReportingCommand(prepared.SnapshotId, "Administrator reports manual handoff");
         var first = await w.Evidence.DeclareAsync(w.School, w.Enrollment, request, operation, w.Admin, default);
         var replay = await w.Evidence.DeclareAsync(w.School, w.Enrollment, request, operation, w.Admin, default);
         var listed = await w.Evidence.DeclarationsAsync(w.School, w.Enrollment, w.Admin, default);
@@ -1006,7 +1006,7 @@ public sealed class BusinessTests
     {
         var w = new TestWorld();
         await w.Published();
-        var input = new DraftInputs(
+        var input = new DraftInputsDto(
             w.School,
             w.ProgramVersion,
             [w.Enrollment],
@@ -1042,7 +1042,7 @@ public sealed class BusinessTests
         // AC-054: the draft lacks a verified applicable requirement version; that is a validation issue (422).
         var w = new TestWorld();
         await w.Published();
-        var input = new DraftInputs(
+        var input = new DraftInputsDto(
             w.School,
             w.ProgramVersion,
             [w.Enrollment],

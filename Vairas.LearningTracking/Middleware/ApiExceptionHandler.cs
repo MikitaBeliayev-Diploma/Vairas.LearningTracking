@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.Diagnostics;
-using Vairas.LearningTracking.Business;
-
 namespace Vairas.LearningTracking.Middleware;
 
 /// <summary>Maps application exception categories to HTTP problem responses. Anything else is a 500.</summary>

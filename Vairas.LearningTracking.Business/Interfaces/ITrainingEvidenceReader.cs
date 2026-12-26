@@ -10,5 +10,5 @@ public interface ITrainingEvidenceReader
         CancellationToken ct
     );
 
-    Task<EvidenceResponse> CurrentAsync(TrainingEvidenceSnapshot snapshot, CancellationToken ct);
+    Task<TrainingEvidenceDto> CurrentAsync(TrainingEvidenceSnapshot snapshot, CancellationToken ct);
 }
