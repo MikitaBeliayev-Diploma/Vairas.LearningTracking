@@ -74,6 +74,31 @@ public sealed partial class FailureReasonsTests
         Assert.That(reason.Message, Is.EqualTo("The slot is taken by another lesson."));
     }
 
+    /// <summary>
+    /// On the public routes a refusal carries the sentence and not the code, and the web client recognises these three
+    /// by their sentence: it offers the existing record, reads the lesson again, names the roster. A new wording has
+    /// to be made in the web client (core/problem-messages.ts, learningReasons) at the same time.
+    /// </summary>
+    [Test]
+    public void The_sentences_the_web_client_acts_on_keep_their_wording()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(
+                FailureReasons.TheoryRecordExists.Message,
+                Is.EqualTo("This lesson already has a theory record. Correct that record instead.")
+            );
+            Assert.That(
+                FailureReasons.SourceStale.Message,
+                Is.EqualTo("The lesson changed after it was verified. Verify the lesson again.")
+            );
+            Assert.That(
+                FailureReasons.RosterMismatch.Message,
+                Is.EqualTo("The submitted learners differ from the group roster of this lesson.")
+            );
+        });
+    }
+
     [GeneratedRegex("^[A-Z][A-Z0-9_]*$")]
     private static partial Regex CodeForm();
 }
