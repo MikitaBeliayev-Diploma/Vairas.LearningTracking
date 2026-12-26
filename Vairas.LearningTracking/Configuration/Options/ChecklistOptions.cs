@@ -17,7 +17,12 @@ public sealed class ChecklistOptions
         var options = configuration.GetSection("Checklist").Get<ChecklistOptions>() ?? new();
         var configured = configuration.GetSection("Checklist:Policies").GetChildren().Count();
         if (configured != options.Policies.Length)
-            throw new InvalidOperationException($"Only {options.Policies.Length} of {configured} Checklist:Policies entries could be bound. Every field is required; give EffectiveTo an explicit date.");
+        {
+            throw new InvalidOperationException(
+                $"Only {options.Policies.Length} of {configured} Checklist:Policies entries could be bound. Every field is required; give EffectiveTo an explicit date."
+            );
+        }
+
         return options;
     }
 }

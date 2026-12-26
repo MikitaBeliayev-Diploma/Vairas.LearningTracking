@@ -1,3 +1,7 @@
 namespace Vairas.LearningTracking.Domain;
 
-public enum EvidenceStatus { Ready, Incomplete }
+public enum EvidenceStatus
+{
+    Ready,
+    Incomplete,
+}

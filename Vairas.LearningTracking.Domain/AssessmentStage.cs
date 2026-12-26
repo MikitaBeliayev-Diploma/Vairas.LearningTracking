@@ -1,3 +1,7 @@
 namespace Vairas.LearningTracking.Domain;
 
-public enum AssessmentStage { Midterm, Final }
+public enum AssessmentStage
+{
+    Midterm,
+    Final,
+}

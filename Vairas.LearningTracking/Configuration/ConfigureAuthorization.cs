@@ -5,7 +5,16 @@ namespace Vairas.LearningTracking.Configuration;
 
 public static class ConfigureAuthorization
 {
-    private static readonly string[] WorkloadScopes = ["learning.planning.read", "learning.readiness.read", "learning.programmes.read", "learning.evidence.read", "learning.notifications.read", "learning.documents.read", "learning.documents.decide"];
+    private static readonly string[] WorkloadScopes =
+    [
+        "learning.planning.read",
+        "learning.readiness.read",
+        "learning.programmes.read",
+        "learning.evidence.read",
+        "learning.notifications.read",
+        "learning.documents.read",
+        "learning.documents.decide",
+    ];
 
     public static IServiceCollection AddEntryAuthorization(this IServiceCollection services)
     {
@@ -13,7 +22,9 @@ public static class ConfigureAuthorization
         {
             options.AddPolicy("LearningEntry", policy => policy.AddRequirements(new EntryRequirement()));
             foreach (var scope in WorkloadScopes)
+            {
                 options.AddPolicy(scope, policy => policy.AddRequirements(new EntryRequirement(scope)));
+            }
         });
         services.AddScoped<IAuthorizationHandler, EntryHandler>();
         return services;

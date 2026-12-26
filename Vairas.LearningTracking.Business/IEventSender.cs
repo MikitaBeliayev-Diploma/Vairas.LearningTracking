@@ -5,4 +5,7 @@ using Vairas.LearningTracking.Domain;
 
 namespace Vairas.LearningTracking.Business;
 
-public interface IEventSender { Task SendAsync(OutboxMessage message, CancellationToken ct); }
+public interface IEventSender
+{
+    Task SendAsync(OutboxMessage message, CancellationToken ct);
+}

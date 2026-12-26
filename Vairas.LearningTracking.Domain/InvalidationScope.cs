@@ -1,3 +1,7 @@
 namespace Vairas.LearningTracking.Domain;
 
-public enum InvalidationScope { ProspectiveOnly, HistoricalReviewRequired }
+public enum InvalidationScope
+{
+    ProspectiveOnly,
+    HistoricalReviewRequired,
+}

@@ -1,3 +1,8 @@
 namespace Vairas.LearningTracking.Domain;
 
-public enum ResultStatus { Recorded, ReviewRequired, Annulled }
+public enum ResultStatus
+{
+    Recorded,
+    ReviewRequired,
+    Annulled,
+}

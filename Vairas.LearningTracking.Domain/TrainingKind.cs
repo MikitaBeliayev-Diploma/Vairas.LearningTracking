@@ -1,3 +1,7 @@
 namespace Vairas.LearningTracking.Domain;
 
-public enum TrainingKind { Theory, Practical }
+public enum TrainingKind
+{
+    Theory,
+    Practical,
+}

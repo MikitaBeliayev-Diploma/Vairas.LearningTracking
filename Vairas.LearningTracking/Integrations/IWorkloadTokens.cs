@@ -7,8 +7,8 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
 using Vairas.LearningTracking.Business;
 using Vairas.LearningTracking.Middleware;
+
 namespace Vairas.LearningTracking.Integrations;
-
 
 public interface IWorkloadTokens
 {

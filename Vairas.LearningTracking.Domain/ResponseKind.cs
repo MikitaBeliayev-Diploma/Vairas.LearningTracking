@@ -1,3 +1,7 @@
 namespace Vairas.LearningTracking.Domain;
 
-public enum ResponseKind { Confirm, Dispute }
+public enum ResponseKind
+{
+    Confirm,
+    Dispute,
+}

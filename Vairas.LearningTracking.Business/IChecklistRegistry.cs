@@ -5,4 +5,7 @@ using Vairas.LearningTracking.Domain;
 
 namespace Vairas.LearningTracking.Business;
 
-public interface IChecklistRegistry { ChecklistPolicy? Find(Guid version, Guid school, string category, string pathway, DateOnly date); }
+public interface IChecklistRegistry
+{
+    ChecklistPolicy? Find(Guid version, Guid school, string category, string pathway, DateOnly date);
+}

@@ -1,3 +1,8 @@
 namespace Vairas.LearningTracking.Domain;
 
-public enum Freshness { Current, ReconciliationPending, Unavailable }
+public enum Freshness
+{
+    Current,
+    ReconciliationPending,
+    Unavailable,
+}

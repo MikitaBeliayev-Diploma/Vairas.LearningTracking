@@ -1,3 +1,8 @@
 namespace Vairas.LearningTracking.Domain;
 
-public enum ProgramStatus { Draft, Published, Retired }
+public enum ProgramStatus
+{
+    Draft,
+    Published,
+    Retired,
+}

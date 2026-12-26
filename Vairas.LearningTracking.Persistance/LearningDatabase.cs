@@ -9,8 +9,16 @@ namespace Vairas.LearningTracking.Persistance;
 public static class LearningDatabase
 {
     private static readonly NpgsqlNullNameTranslator Names = new();
-    public static DbContextOptionsBuilder<LearningDbContext> UseLearning(this DbContextOptionsBuilder<LearningDbContext> options, string connection)
-    { UseLearning((DbContextOptionsBuilder)options, connection); return options; }
+
+    public static DbContextOptionsBuilder<LearningDbContext> UseLearning(
+        this DbContextOptionsBuilder<LearningDbContext> options,
+        string connection
+    )
+    {
+        UseLearning((DbContextOptionsBuilder)options, connection);
+        return options;
+    }
+
     public static DbContextOptionsBuilder UseLearning(this DbContextOptionsBuilder options, string connection) =>
         options.UseNpgsql(connection, pg =>
         {

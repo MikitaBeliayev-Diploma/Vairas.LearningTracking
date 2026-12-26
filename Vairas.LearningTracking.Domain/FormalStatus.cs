@@ -1,3 +1,8 @@
 namespace Vairas.LearningTracking.Domain;
 
-public enum FormalStatus { Incomplete, Satisfied, Unverified }
+public enum FormalStatus
+{
+    Incomplete,
+    Satisfied,
+    Unverified,
+}

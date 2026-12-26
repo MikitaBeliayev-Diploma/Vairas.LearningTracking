@@ -1,3 +1,7 @@
 namespace Vairas.LearningTracking.Domain;
 
-public enum ResponseRole { Instructor, Student }
+public enum ResponseRole
+{
+    Instructor,
+    Student,
+}

@@ -12,24 +12,35 @@ public static class ConfigureOptions
     {
         var policyPath = configuration["ChecklistFile"];
         if (!string.IsNullOrWhiteSpace(policyPath))
+        {
             configuration.AddJsonFile(policyPath, optional: false, reloadOnChange: false);
+        }
+
         return configuration;
     }
 
     public static IServiceCollection AddLearningOptions(this IServiceCollection services, IConfiguration configuration)
     {
-        AddValidated<DatabaseOptions, DatabaseOptionsValidator>(services, configuration.GetSection("ConnectionStrings"));
+        AddValidated<DatabaseOptions, DatabaseOptionsValidator>(
+            services,
+            configuration.GetSection("ConnectionStrings")
+        );
         AddValidated<JwtOptions, JwtOptionsValidator>(services, configuration.GetSection("Authentication"));
         AddValidated<DependencyOptions, DependencyOptionsValidator>(services, configuration.GetSection("Dependencies"));
         AddValidated<ServiceBusOptions, ServiceBusOptionsValidator>(services, configuration.GetSection("ServiceBus"));
         services.AddOptions<ReconciliationOptions>().Bind(configuration.GetSection("Reconciliation"));
         // Checklist policies are bound with an explicit completeness check (see ChecklistOptions.Bind).
-        services.AddOptions<ChecklistOptions>().Configure<IConfiguration>((options, root) =>
-        {
-            var bound = ChecklistOptions.Bind(root);
-            options.SyntheticMode = bound.SyntheticMode;
-            options.Policies = bound.Policies;
-        }).ValidateOnStart();
+        services
+            .AddOptions<ChecklistOptions>()
+            .Configure<IConfiguration>(
+                (options, root) =>
+                {
+                    var bound = ChecklistOptions.Bind(root);
+                    options.SyntheticMode = bound.SyntheticMode;
+                    options.Policies = bound.Policies;
+                }
+            )
+            .ValidateOnStart();
         services.AddSingleton<IValidateOptions<ChecklistOptions>, ChecklistOptionsValidator>();
         // The registry takes the plain settings object.
         services.AddSingleton(provider => provider.GetRequiredService<IOptions<ChecklistOptions>>().Value);

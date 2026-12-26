@@ -1,3 +1,7 @@
 namespace Vairas.LearningTracking.Domain;
 
-public enum Attendance { Present, Absent }
+public enum Attendance
+{
+    Present,
+    Absent,
+}

@@ -6,8 +6,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.AddChecklistPolicyFile();
 builder.Logging.AddJsonLogging();
-builder.Services
-    .AddLearningOptions(builder.Configuration)
+builder
+    .Services.AddLearningOptions(builder.Configuration)
     .AddStrictJsonSerialization()
     .AddExceptionHandling()
     .AddOpenApiDocument()
@@ -28,7 +28,13 @@ _ = app.Services.GetRequiredService<IChecklistRegistry>();
 
 app.UseMiddleware<CorrelationMiddleware>();
 app.UseExceptionHandler();
-app.UseStatusCodePages(context => context.HttpContext.WriteProblemAsync(context.HttpContext.Response.StatusCode, "HTTP_ERROR", "The request could not be completed."));
+app.UseStatusCodePages(context =>
+    context.HttpContext.WriteProblemAsync(
+        context.HttpContext.Response.StatusCode,
+        "HTTP_ERROR",
+        "The request could not be completed."
+    )
+);
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseAuthentication();
 app.Use((http, next) => Vairas.Delegation.ReadPreviewDelegation.EnforceAsync(http, next, "learning-tracking"));
