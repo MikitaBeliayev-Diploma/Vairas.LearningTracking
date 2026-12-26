@@ -1,9 +1,6 @@
 namespace Vairas.LearningTracking.Controllers.Training.Responses;
 
-/// <summary>
-/// Derived current progress. Percent is null when the configured total is not applicable.
-/// ProgramVersionId and ProgramVersion name the requirement version the figures were calculated against (AC-034, AC-056, AC-059).
-/// </summary>
+/// <summary>Derived current progress. Percent is null when the configured total is not applicable. ProgramVersionId and ProgramVersion name the requirement version the figures were calculated against (AC-034, AC-056, AC-059).</summary>
 public sealed record ProgressResponse(
     Guid EnrollmentId,
     int TheoryMinutes,

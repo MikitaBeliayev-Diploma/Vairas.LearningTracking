@@ -1,7 +1,6 @@
 namespace Vairas.LearningTracking.Controllers.Training.Responses;
 
-/// <summary>One recorded readiness decision (AC-064/065), current or superseded: who decided what, when, why, on which
-/// evaluation of which assessment definition, and whether and why it was later invalidated.</summary>
+/// <summary>One recorded readiness decision (AC-064/065), current or superseded: who decided what, when, why, on which evaluation of which assessment definition, and whether and why it was later invalidated.</summary>
 public sealed record ReadinessDecisionHistoryItem(
     Guid DecisionId,
     Guid ReadinessId,
