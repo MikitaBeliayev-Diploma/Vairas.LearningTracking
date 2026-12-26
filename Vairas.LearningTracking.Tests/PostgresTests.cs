@@ -185,7 +185,7 @@ public sealed class PostgresTests
     {
         await using var db = pg.OwnerDb();
         await db.Database.MigrateAsync();
-        Assert.That((await db.Database.GetAppliedMigrationsAsync()).Count(), Is.EqualTo(5));
+        Assert.That((await db.Database.GetAppliedMigrationsAsync()).Count(), Is.EqualTo(6));
         Assert.That(await PostgresFixture.Scalar(pg.Runtime, "SELECT count(*) FROM training_program"), Is.EqualTo(0L));
         Assert.ThrowsAsync<PostgresException>(async () =>
             await PostgresFixture.Sql(pg.Runtime, "CREATE TABLE forbidden(id integer)")
@@ -200,6 +200,35 @@ public sealed class PostgresTests
             ),
             Is.EqualTo(39L)
         );
+    }
+
+    [Test]
+    public async Task Enum_columns_are_text_and_each_refuses_a_value_outside_its_list()
+    {
+        Assert.That(
+            await PostgresFixture.Scalar(
+                pg.Owner,
+                "SELECT count(*) FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace WHERE n.nspname='public' AND t.typtype='e'"
+            ),
+            Is.EqualTo(0L)
+        );
+        Assert.That(
+            await PostgresFixture.Scalar(
+                pg.Owner,
+                "SELECT count(*) FROM pg_constraint WHERE connamespace='public'::regnamespace AND contype='c' AND conname LIKE '%\\_known'"
+            ),
+            Is.EqualTo(23L)
+        );
+        var w = World();
+        await w.Published();
+        await w.Practical(true);
+
+        var refused = Assert.ThrowsAsync<PostgresException>(async () =>
+            await PostgresFixture.Sql(pg.Owner, "UPDATE practical_record_response SET response='Confirmed'")
+        );
+
+        Assert.That(refused!.SqlState, Is.EqualTo(PostgresErrorCodes.CheckViolation));
+        Assert.That(refused.ConstraintName, Is.EqualTo("practical_record_response_response_known"));
     }
 
     [Test]

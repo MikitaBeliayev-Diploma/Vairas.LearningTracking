@@ -63,8 +63,6 @@ internal sealed class PostgresFixture : IAsyncDisposable
         await using (var db = OwnerDb())
         {
             await db.Database.MigrateAsync();
-            await db.Database.OpenConnectionAsync();
-            await ((NpgsqlConnection)db.Database.GetDbConnection()).ReloadTypesAsync();
         }
         foreach (var file in new[] { "canonical-roles.sql", "reliability-grants.sql" })
         {
@@ -91,7 +89,7 @@ internal sealed class PostgresFixture : IAsyncDisposable
         };
 
     public LearningDbContext OwnerDb() =>
-        new(new DbContextOptionsBuilder<LearningDbContext>().UseLearning(Owner).Options);
+        new(new DbContextOptionsBuilder<LearningDbContext>().UseNpgsql(Owner).Options);
 
     /// <summary>The data layer of the service on the restricted runtime role, as the service registers it.</summary>
     public Action<IServiceCollection> Persistence => services => services.AddPersistence(_ => Runtime, _ => Delivery);

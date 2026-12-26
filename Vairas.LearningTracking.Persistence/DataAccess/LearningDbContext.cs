@@ -53,11 +53,6 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
             foreach (var property in entity.GetProperties())
             {
                 property.SetColumnName(Snake(property.Name));
-                var type = Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType;
-                if (type.IsEnum)
-                {
-                    property.SetColumnType(EnumName(type));
-                }
             }
         }
     }
@@ -75,10 +70,5 @@ public sealed class LearningDbContext(DbContextOptions<LearningDbContext> option
     public static string Snake(string value)
     {
         return Regex.Replace(value, "([a-z0-9])([A-Z])", "$1_$2").ToLowerInvariant();
-    }
-
-    public static string EnumName(Type type)
-    {
-        return "lt_" + Snake(type.Name);
     }
 }

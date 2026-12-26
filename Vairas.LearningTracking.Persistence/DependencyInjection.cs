@@ -13,9 +13,7 @@ public static class DependencyInjection
         Func<IServiceProvider, string> deliveryConnectionString
     )
     {
-        services.AddDbContext<LearningDbContext>(
-            (provider, options) => options.UseLearning(connectionString(provider))
-        );
+        services.AddDbContext<LearningDbContext>((provider, options) => options.UseNpgsql(connectionString(provider)));
         services.AddScoped<ITrainingProgramRepository, TrainingProgramRepository>();
         services.AddScoped<IStudentTrainingRepository, StudentTrainingRepository>();
         services.AddScoped<ISchoolStateRepository, SchoolStateRepository>();

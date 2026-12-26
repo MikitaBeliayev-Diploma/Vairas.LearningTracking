@@ -8,5 +8,8 @@ public sealed class TrainingEvidenceCheckEntityTypeConfiguration : IEntityTypeCo
         builder.HasKey(x => x.Id);
         // The service chooses the identifier before the row is saved.
         builder.Property(x => x.Id).ValueGeneratedNever();
+        // Stored as the name of the value.
+        builder.Property(x => x.CheckScope).HasConversion<string>();
+        builder.Property(x => x.Outcome).HasConversion<string>();
     }
 }

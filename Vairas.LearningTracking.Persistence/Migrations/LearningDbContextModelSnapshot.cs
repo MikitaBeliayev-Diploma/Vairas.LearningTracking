@@ -4,8 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using Vairas.LearningTracking.Domain;
-using Vairas.LearningTracking.Persistence;
+using Vairas.LearningTracking.Persistence.DataAccess;
 
 #nullable disable
 
@@ -21,28 +20,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                 .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_assessment_stage", new[] { "Final", "Midterm" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_attendance", new[] { "Absent", "Present" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_channel", new[] { "Integration", "MCP", "System", "Web" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_check_outcome", new[] { "Satisfied", "Unsatisfied", "Unverified" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_check_scope", new[] { "EvidenceItem", "Snapshot" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_decision", new[] { "Approved", "NotApproved" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_evidence_kind", new[] { "CompletionReport", "Journal" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_evidence_status", new[] { "Incomplete", "Ready" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_formal_status", new[] { "Incomplete", "Satisfied", "Unverified" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_freshness", new[] { "Current", "ReconciliationPending", "Unavailable" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_invalidation_scope", new[] { "HistoricalReviewRequired", "ProspectiveOnly" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_outcome", new[] { "Failed", "Passed" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_program_status", new[] { "Draft", "Published", "Retired" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_requirement_kind", new[] { "AssessmentPassed", "MinimumMark", "MinimumPracticalMinutes", "MinimumTheoryMinutes" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_response_kind", new[] { "Confirm", "Dispute" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_response_role", new[] { "Instructor", "Student" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_result_status", new[] { "Annulled", "Recorded", "ReviewRequired" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_training_kind", new[] { "Practical", "Theory" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "lt_validation", new[] { "Incomplete", "Invalid", "Valid" });
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.AdmissionRequirement", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.AdmissionRequirement", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -57,8 +37,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("definition_version_id");
 
-                    b.Property<RequirementKind>("Kind")
-                        .HasColumnType("lt_requirement_kind")
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("kind");
 
                     b.Property<int?>("MinimumMark")
@@ -86,7 +67,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("admission_requirement", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.Assessment", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.Assessment", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -125,7 +106,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("assessment", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.AssessmentDefinition", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.AssessmentDefinition", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -149,7 +130,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("assessment_definition", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.AssessmentDefinitionVersion", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.AssessmentDefinitionVersion", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -192,12 +173,14 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("school_id");
 
-                    b.Property<AssessmentStage>("Stage")
-                        .HasColumnType("lt_assessment_stage")
+                    b.Property<string>("Stage")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("stage");
 
-                    b.Property<TrainingKind>("TrainingKind")
-                        .HasColumnType("lt_training_kind")
+                    b.Property<string>("TrainingKind")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("training_kind");
 
                     b.HasKey("Id");
@@ -205,7 +188,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("assessment_definition_version", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.AssessmentReadiness", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.AssessmentReadiness", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -244,7 +227,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("assessment_readiness", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.AssessmentResultVersion", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.AssessmentResultVersion", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -286,8 +269,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("mark");
 
-                    b.Property<Outcome>("Outcome")
-                        .HasColumnType("lt_outcome")
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("outcome");
 
                     b.Property<Guid?>("ReadinessDecisionId")
@@ -314,8 +298,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("school_id");
 
-                    b.Property<ResultStatus>("Status")
-                        .HasColumnType("lt_result_status")
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("status");
 
                     b.Property<int>("Version")
@@ -327,7 +312,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("assessment_result_version", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.AssessmentTopic", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.AssessmentTopic", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -354,7 +339,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("assessment_topic", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.AssessmentTopicResult", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.AssessmentTopicResult", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -389,7 +374,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("assessment_topic_result", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.DocumentReleaseDecision", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.DocumentReleaseDecision", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -435,7 +420,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("document_release_decision", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.EnrollmentSourceState", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.EnrollmentSourceState", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -463,7 +448,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("enrollment_source_state", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.InboxMessage", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.InboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -505,7 +490,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("inbox_message", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.LearningAuditEvent", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.LearningAuditEvent", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -520,8 +505,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("actor_id");
 
-                    b.Property<Channel>("Channel")
-                        .HasColumnType("lt_channel")
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("channel");
 
                     b.Property<Guid?>("CommandId")
@@ -575,7 +561,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("learning_audit_event", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.LearningOperation", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.LearningOperation", b =>
                 {
                     b.Property<Guid>("SchoolId")
                         .HasColumnType("uuid")
@@ -617,7 +603,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("learning_operation", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.LessonPlanningPolicy", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.LessonPlanningPolicy", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -627,8 +613,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("allow_short_final_lesson");
 
-                    b.Property<TrainingKind>("Kind")
-                        .HasColumnType("lt_training_kind")
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("kind");
 
                     b.Property<int>("LessonMinutes")
@@ -655,7 +642,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("lesson_planning_policy", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.LessonSourceSnapshot", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.LessonSourceSnapshot", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -685,8 +672,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("instructor_id");
 
-                    b.Property<TrainingKind>("Kind")
-                        .HasColumnType("lt_training_kind")
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("kind");
 
                     b.Property<Guid>("LessonId")
@@ -730,7 +718,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("lesson_source_snapshot", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.LessonSourceState", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.LessonSourceState", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -740,8 +728,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("current_snapshot_id");
 
-                    b.Property<Freshness>("Freshness")
-                        .HasColumnType("lt_freshness")
+                    b.Property<string>("Freshness")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("freshness");
 
                     b.Property<DateTimeOffset>("LastVerifiedAt")
@@ -765,7 +754,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("lesson_source_state", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.OutboxMessage", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -829,7 +818,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("outbox_message", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.PolicyAttestation", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.PolicyAttestation", b =>
                 {
                     b.Property<Guid>("SchoolId")
                         .HasColumnType("uuid")
@@ -853,7 +842,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("policy_attestation", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.PracticalRecordResponse", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.PracticalRecordResponse", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -863,8 +852,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("actor_id");
 
-                    b.Property<ResponseRole>("ActorRole")
-                        .HasColumnType("lt_response_role")
+                    b.Property<string>("ActorRole")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("actor_role");
 
                     b.Property<Guid>("CommandId")
@@ -887,8 +877,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("responded_at");
 
-                    b.Property<ResponseKind>("Response")
-                        .HasColumnType("lt_response_kind")
+                    b.Property<string>("Response")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("response");
 
                     b.Property<Guid>("SchoolId")
@@ -904,7 +895,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("practical_record_response", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.PracticalRecordTopic", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.PracticalRecordTopic", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -931,7 +922,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("practical_record_topic", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.PracticalRecordVersion", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.PracticalRecordVersion", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -986,8 +977,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("training_minutes");
 
-                    b.Property<Validation>("Validation")
-                        .HasColumnType("lt_validation")
+                    b.Property<string>("Validation")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("validation");
 
                     b.Property<string>("ValidationReason")
@@ -1003,7 +995,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("practical_record_version", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.PracticalTrainingRecord", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.PracticalTrainingRecord", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1034,7 +1026,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("practical_training_record", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.ProgramRuleSource", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.ProgramRuleSource", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1094,7 +1086,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("program_rule_source", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.ReadinessDecision", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.ReadinessDecision", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1117,8 +1109,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("decided_at");
 
-                    b.Property<Decision>("Decision")
-                        .HasColumnType("lt_decision")
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("decision");
 
                     b.Property<Guid>("EnrollmentId")
@@ -1149,8 +1142,8 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("invalidation_reason");
 
-                    b.Property<InvalidationScope?>("InvalidationScope")
-                        .HasColumnType("lt_invalidation_scope")
+                    b.Property<string>("InvalidationScope")
+                        .HasColumnType("text")
                         .HasColumnName("invalidation_scope");
 
                     b.Property<Guid>("ReadinessId")
@@ -1171,7 +1164,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("readiness_decision", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.ReadinessEvaluation", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.ReadinessEvaluation", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1202,8 +1195,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("explanation");
 
-                    b.Property<FormalStatus>("FormalStatus")
-                        .HasColumnType("lt_formal_status")
+                    b.Property<string>("FormalStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("formal_status");
 
                     b.Property<Guid>("ReadinessId")
@@ -1219,7 +1213,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("readiness_evaluation", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.ReadinessEvidenceBasis", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.ReadinessEvidenceBasis", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1262,7 +1256,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("readiness_evidence_basis", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.ReadinessRequirementResult", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.ReadinessRequirementResult", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1297,8 +1291,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("school_id");
 
-                    b.Property<FormalStatus>("Status")
-                        .HasColumnType("lt_formal_status")
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("status");
 
                     b.HasKey("Id");
@@ -1306,7 +1301,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("readiness_requirement_result", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.ReportingDeclaration", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.ReportingDeclaration", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1342,7 +1337,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("reporting_declaration", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.SchoolSourceState", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.SchoolSourceState", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1365,7 +1360,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("school_source_state", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.StudentTraining", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.StudentTraining", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1409,14 +1404,15 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("student_training", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.TheoryAttendance", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.TheoryAttendance", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<Attendance>("Attendance")
-                        .HasColumnType("lt_attendance")
+                    b.Property<string>("Attendance")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("attendance");
 
                     b.Property<Guid>("EnrollmentId")
@@ -1440,7 +1436,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("theory_attendance", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.TheoryRecordVersion", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.TheoryRecordVersion", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1490,8 +1486,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("training_minutes");
 
-                    b.Property<Validation>("Validation")
-                        .HasColumnType("lt_validation")
+                    b.Property<string>("Validation")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("validation");
 
                     b.Property<int>("Version")
@@ -1503,7 +1500,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("theory_record_version", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.TheoryTrainingRecord", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.TheoryTrainingRecord", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1530,7 +1527,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("theory_training_record", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.TrainingEvidenceCheck", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.TrainingEvidenceCheck", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1541,8 +1538,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("check_code");
 
-                    b.Property<CheckScope>("CheckScope")
-                        .HasColumnType("lt_check_scope")
+                    b.Property<string>("CheckScope")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("check_scope");
 
                     b.Property<Guid>("EnrollmentId")
@@ -1563,8 +1561,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("field_code");
 
-                    b.Property<CheckOutcome>("Outcome")
-                        .HasColumnType("lt_check_outcome")
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("outcome");
 
                     b.Property<Guid>("SchoolId")
@@ -1580,7 +1579,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("training_evidence_check", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.TrainingEvidenceItem", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.TrainingEvidenceItem", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1641,7 +1640,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("training_evidence_item", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.TrainingEvidenceSnapshot", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.TrainingEvidenceSnapshot", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1659,8 +1658,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("enrollment_id");
 
-                    b.Property<EvidenceKind>("Kind")
-                        .HasColumnType("lt_evidence_kind")
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("kind");
 
                     b.Property<DateTimeOffset>("PreparedAt")
@@ -1683,8 +1683,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("source_verified_at");
 
-                    b.Property<EvidenceStatus>("Status")
-                        .HasColumnType("lt_evidence_status")
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("status");
 
                     b.HasKey("Id");
@@ -1692,7 +1693,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("training_evidence_snapshot", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.TrainingProgram", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.TrainingProgram", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1725,7 +1726,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("training_program", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.TrainingProgramVersion", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.TrainingProgramVersion", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -1792,8 +1793,9 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("school_id");
 
-                    b.Property<ProgramStatus>("Status")
-                        .HasColumnType("lt_program_status")
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("status");
 
                     b.Property<int>("TheoryMinutesPerUnit")
@@ -1809,7 +1811,7 @@ namespace Vairas.LearningTracking.Persistence.Migrations
                     b.ToTable("training_program_version", (string)null);
                 });
 
-            modelBuilder.Entity("Vairas.LearningTracking.Domain.TrainingTopic", b =>
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.Entities.TrainingTopic", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
