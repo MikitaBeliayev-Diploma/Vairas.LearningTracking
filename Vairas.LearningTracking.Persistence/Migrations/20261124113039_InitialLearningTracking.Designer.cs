@@ -6,11 +6,11 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using Vairas.LearningTracking.Domain;
-using Vairas.LearningTracking.Persistance;
+using Vairas.LearningTracking.Persistence;
 
 #nullable disable
 
-namespace Vairas.LearningTracking.Persistance.Migrations
+namespace Vairas.LearningTracking.Persistence.Migrations
 {
     [DbContext(typeof(LearningDbContext))]
     [Migration("20261124113039_InitialLearningTracking")]

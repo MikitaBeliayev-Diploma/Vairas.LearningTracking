@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql.NameTranslation;
 using Vairas.LearningTracking.Domain;
 
-namespace Vairas.LearningTracking.Persistance;
+namespace Vairas.LearningTracking.Persistence;
 
 public sealed class LearningDbContext(DbContextOptions<LearningDbContext> options) : DbContext(options)
 {

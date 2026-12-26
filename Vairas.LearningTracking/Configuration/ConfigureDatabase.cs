@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Options;
 using Vairas.LearningTracking.Business;
 using Vairas.LearningTracking.Configuration.Options;
-using Vairas.LearningTracking.Persistance;
+using Vairas.LearningTracking.Persistence;
 
 namespace Vairas.LearningTracking.Configuration;
 

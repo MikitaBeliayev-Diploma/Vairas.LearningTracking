@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Vairas.LearningTracking.Persistance.Migrations
+namespace Vairas.LearningTracking.Persistence.Migrations
 {
     /// <inheritdoc />
     public partial class LearningAuthorityRevisions : Migration

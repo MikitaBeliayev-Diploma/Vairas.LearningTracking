@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Vairas.LearningTracking.Business;
 using Vairas.LearningTracking.Domain;
 
-namespace Vairas.LearningTracking.Persistance;
+namespace Vairas.LearningTracking.Persistence;
 
 public sealed class LearningStore(IDbContextFactory<LearningDbContext> factory) : ILearningStore
 {

@@ -18,9 +18,9 @@ function save(destination, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, data);
 }
 for (const [from, to] of Object.entries(mappings)) save(to, fs.readFileSync(path.join(root, from)));
-for (const name of fs.readdirSync(path.join(root, 'Vairas.LearningTracking.Persistance/Migrations/Sql'))) {
+for (const name of fs.readdirSync(path.join(root, 'Vairas.LearningTracking.Persistence/Migrations/Sql'))) {
   save('Implementation/Learning Tracking/database/migration-source/' + name,
-    fs.readFileSync(path.join(root, 'Vairas.LearningTracking.Persistance/Migrations/Sql', name)));
+    fs.readFileSync(path.join(root, 'Vairas.LearningTracking.Persistence/Migrations/Sql', name)));
 }
 for (const name of ['bootstrap-roles.sql','bootstrap-delivery.sql','prepare-schema.sql','canonical-roles.sql','reliability-grants.sql']) {
   save('Implementation/Learning Tracking/database/' + name, fs.readFileSync(path.join(root, 'database', name)));

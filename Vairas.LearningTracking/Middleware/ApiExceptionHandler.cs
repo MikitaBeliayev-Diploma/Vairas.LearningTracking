@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Vairas.LearningTracking.Business;
-using Vairas.LearningTracking.Persistance;
+using Vairas.LearningTracking.Persistence;
 
 namespace Vairas.LearningTracking.Middleware;
 

@@ -5,7 +5,7 @@ using NUnit.Framework;
 using Testcontainers.PostgreSql;
 using Vairas.LearningTracking.Business;
 using Vairas.LearningTracking.Domain;
-using Vairas.LearningTracking.Persistance;
+using Vairas.LearningTracking.Persistence;
 
 namespace Vairas.LearningTracking.Tests;
 

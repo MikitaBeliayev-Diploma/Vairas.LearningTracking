@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace Vairas.LearningTracking.Persistance;
+namespace Vairas.LearningTracking.Persistence;
 
 public sealed class DesignTimeFactory : IDesignTimeDbContextFactory<LearningDbContext>
 {

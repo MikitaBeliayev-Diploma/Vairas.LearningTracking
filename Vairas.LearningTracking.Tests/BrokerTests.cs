@@ -7,7 +7,7 @@ using Vairas.LearningTracking.Business;
 using Vairas.LearningTracking.Configuration.Options;
 using Vairas.LearningTracking.Domain;
 using Vairas.LearningTracking.Integrations;
-using Vairas.LearningTracking.Persistance;
+using Vairas.LearningTracking.Persistence;
 using LearningSender = Vairas.LearningTracking.Integrations.ServiceBusSender;
 
 namespace Vairas.LearningTracking.Tests;

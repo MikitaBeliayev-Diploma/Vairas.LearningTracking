@@ -11,7 +11,7 @@ try {
     if($LASTEXITCODE -ne 0){throw 'Build failed.'}
     dotnet tool restore
     if($LASTEXITCODE -ne 0){throw 'EF tool restore failed.'}
-    dotnet ef migrations has-pending-model-changes --project Vairas.LearningTracking.Persistance --startup-project Vairas.LearningTracking.Persistance --configuration Release --no-build
+    dotnet ef migrations has-pending-model-changes --project Vairas.LearningTracking.Persistence --startup-project Vairas.LearningTracking.Persistence --configuration Release --no-build
     if($LASTEXITCODE -ne 0){throw 'EF model and snapshot differ.'}
     dotnet test Vairas.LearningTracking.Tests -c Release --no-build --no-restore --filter 'TestCategory=Unit' --settings coverage.runsettings --collect:'XPlat Code Coverage' --logger 'trx;LogFileName=unit.trx' --results-directory (Join-Path $run 'unit')
     if($LASTEXITCODE -ne 0){throw 'Unit tests failed.'}

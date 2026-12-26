@@ -3,7 +3,7 @@ WORKDIR /src
 COPY Directory.Build.props global.json ./
 COPY Vairas.LearningTracking.Domain/ Vairas.LearningTracking.Domain/
 COPY Vairas.LearningTracking.Business/ Vairas.LearningTracking.Business/
-COPY Vairas.LearningTracking.Persistance/ Vairas.LearningTracking.Persistance/
+COPY Vairas.LearningTracking.Persistence/ Vairas.LearningTracking.Persistence/
 COPY Vairas.LearningTracking/ Vairas.LearningTracking/
 RUN dotnet publish Vairas.LearningTracking/Vairas.LearningTracking.csproj -c Release -o /out --no-self-contained
 FROM mcr.microsoft.com/dotnet/aspnet:10.0

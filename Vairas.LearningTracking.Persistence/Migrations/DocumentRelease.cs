@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-namespace Vairas.LearningTracking.Persistance.Migrations;
+namespace Vairas.LearningTracking.Persistence.Migrations;
 
 [DbContext(typeof(LearningDbContext)), Migration("20261124170000_DocumentRelease")]
 public sealed class DocumentRelease : Migration

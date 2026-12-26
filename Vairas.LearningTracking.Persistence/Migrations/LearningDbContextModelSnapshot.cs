@@ -2,22 +2,19 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using Vairas.LearningTracking.Domain;
-using Vairas.LearningTracking.Persistance;
+using Vairas.LearningTracking.Persistence;
 
 #nullable disable
 
-namespace Vairas.LearningTracking.Persistance.Migrations
+namespace Vairas.LearningTracking.Persistence.Migrations
 {
     [DbContext(typeof(LearningDbContext))]
-    [Migration("20261124121025_LearningAuthorityRevisions")]
-    partial class LearningAuthorityRevisions
+    partial class LearningDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -390,6 +387,52 @@ namespace Vairas.LearningTracking.Persistance.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("assessment_topic_result", (string)null);
+                });
+
+            modelBuilder.Entity("Vairas.LearningTracking.Domain.DocumentReleaseDecision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<DateTimeOffset>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid>("EnrollmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("enrollment_id");
+
+                    b.Property<long>("EvaluatedRevision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("evaluated_revision");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("SchoolId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("school_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("document_release_decision", (string)null);
                 });
 
             modelBuilder.Entity("Vairas.LearningTracking.Domain.EnrollmentSourceState", b =>

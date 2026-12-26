@@ -22,7 +22,7 @@ evaluated.
 | `Vairas.LearningTracking` | HTTP API: controllers, `Configuration/Configure*`, security, owner clients, workers |
 | `Vairas.LearningTracking.Business` | Learning service, ports and contracts |
 | `Vairas.LearningTracking.Domain` | Training entities and rules |
-| `Vairas.LearningTracking.Persistance` | `LearningDbContext`, migrations, stores, outbox |
+| `Vairas.LearningTracking.Persistence` | `LearningDbContext`, migrations, stores, outbox |
 | `Vairas.LearningTracking.Tests` | NUnit tests (PostgreSQL via Testcontainers; multi-service HTTP scenarios) |
 
 ## Dependencies

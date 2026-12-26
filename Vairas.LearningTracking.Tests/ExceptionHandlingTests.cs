@@ -5,7 +5,7 @@ using Npgsql;
 using NUnit.Framework;
 using Vairas.LearningTracking.Business;
 using Vairas.LearningTracking.Middleware;
-using Vairas.LearningTracking.Persistance;
+using Vairas.LearningTracking.Persistence;
 
 namespace Vairas.LearningTracking.Tests;
 

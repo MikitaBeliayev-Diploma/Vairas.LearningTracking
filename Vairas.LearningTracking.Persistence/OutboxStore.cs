@@ -2,7 +2,7 @@ using Npgsql;
 using Vairas.LearningTracking.Business;
 using Vairas.LearningTracking.Domain;
 
-namespace Vairas.LearningTracking.Persistance;
+namespace Vairas.LearningTracking.Persistence;
 
 public sealed class OutboxStore(string connection) : IOutboxStore
 {

@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore.Migrations;
-namespace Vairas.LearningTracking.Persistance.Migrations;
+namespace Vairas.LearningTracking.Persistence.Migrations;
 public partial class InitialLearningTracking : Migration
 {
     protected override void Up(MigrationBuilder builder)
