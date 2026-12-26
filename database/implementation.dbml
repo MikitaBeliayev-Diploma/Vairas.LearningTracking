@@ -3,111 +3,6 @@ Project Vairas_Learning_Tracking {
   Note: 'Learning Tracking implementation, 2026-11-24: adopted D-042 domain model plus seven implementation tables. Physical and credited time remain distinct under G-01. SQL migrations are authoritative for deferred constraints, triggers, RLS and grants; DBML represents the storage structure only. See CONTRACT-NOTES.md and VALIDATION.md in the implementation package. Local test results do not certify legal policy or production deployment. The unchanged adopted DBML is retained separately as schema.dbml.'
 }
 
-Enum lt_program_status {
-  Draft
-  Published
-  Retired
-}
-
-Enum lt_training_kind {
-  Theory
-  Practical
-}
-
-Enum lt_assessment_stage {
-  Midterm
-  Final
-}
-
-Enum lt_requirement_kind {
-  MinimumTheoryMinutes
-  MinimumPracticalMinutes
-  AssessmentPassed
-  MinimumMark
-}
-
-Enum lt_validation {
-  Incomplete
-  Valid
-  Invalid
-}
-
-Enum lt_freshness {
-  Current
-  ReconciliationPending
-  Unavailable
-}
-
-Enum lt_response_role {
-  Instructor
-  Student
-}
-
-Enum lt_response_kind {
-  Confirm
-  Dispute
-}
-
-Enum lt_attendance {
-  Present
-  Absent
-}
-
-Enum lt_formal_status {
-  Incomplete
-  Satisfied
-  Unverified
-}
-
-Enum lt_decision {
-  Approved
-  NotApproved
-}
-
-Enum lt_result_status {
-  Recorded
-  ReviewRequired
-  Annulled
-}
-
-Enum lt_invalidation_scope {
-  ProspectiveOnly
-  HistoricalReviewRequired
-}
-
-Enum lt_outcome {
-  Passed
-  Failed
-}
-
-Enum lt_evidence_kind {
-  Journal
-  CompletionReport
-}
-
-Enum lt_evidence_status {
-  Ready
-  Incomplete
-}
-
-Enum lt_check_outcome {
-  Satisfied
-  Unsatisfied
-  Unverified
-}
-
-Enum lt_check_scope {
-  Snapshot
-  EvidenceItem
-}
-
-Enum lt_channel {
-  Web
-  MCP
-  Integration
-  System
-}
-
 Table training_program {
   id uuid [pk]
   school_id uuid [not null]
@@ -130,7 +25,7 @@ Table training_program_version {
   school_id uuid [not null]
   program_id uuid [not null]
   version int [not null]
-  status lt_program_status [not null]
+  status text [not null, note: 'One of: Draft, Published, Retired']
   pathway_code varchar(80) [not null]
   required_theory_minutes int [not null]
   required_practical_minutes int [not null]
@@ -219,8 +114,8 @@ Table assessment_definition_version {
   program_id uuid [not null]
   program_version_id uuid [not null]
   name varchar(200) [not null]
-  training_kind lt_training_kind [not null]
-  stage lt_assessment_stage [not null]
+  training_kind text [not null, note: 'One of: Theory, Practical']
+  stage text [not null, note: 'One of: Midterm, Final']
   minimum_mark int [not null]
   maximum_mark int [not null]
   passing_mark int [not null]
@@ -257,7 +152,7 @@ Table admission_requirement {
   definition_version_id uuid [not null]
   program_version_id uuid [not null]
   code varchar(80) [not null]
-  kind lt_requirement_kind [not null]
+  kind text [not null, note: 'One of: MinimumTheoryMinutes, MinimumPracticalMinutes, AssessmentPassed, MinimumMark']
   minimum_minutes int
   prerequisite_definition_version_id uuid
   minimum_mark int
@@ -300,7 +195,7 @@ Table lesson_source_snapshot {
   school_id uuid [not null]
   lesson_id uuid [not null]
   lesson_revision int [not null]
-  kind lt_training_kind [not null]
+  kind text [not null, note: 'One of: Theory, Practical']
   instructor_id uuid [not null]
   enrollment_id uuid
   student_id uuid
@@ -332,7 +227,7 @@ Table lesson_source_state {
   school_id uuid [not null]
   lesson_id uuid [not null]
   current_snapshot_id uuid [not null]
-  freshness lt_freshness [not null]
+  freshness text [not null, note: 'One of: Current, ReconciliationPending, Unavailable']
   last_verified_at timestamptz [not null]
   reason text
   indexes {
@@ -373,7 +268,7 @@ Table practical_record_version {
   training_minutes int
   duration_explanation text
   distance_km numeric(10,3)
-  validation lt_validation [not null]
+  validation text [not null, note: 'One of: Incomplete, Valid, Invalid']
   validation_reason text
   created_by uuid [not null]
   created_at timestamptz [not null]
@@ -415,8 +310,8 @@ Table practical_record_response {
   record_version_id uuid [not null]
   sequence bigint [not null]
   actor_id uuid [not null]
-  actor_role lt_response_role [not null]
-  response lt_response_kind [not null]
+  actor_role text [not null, note: 'One of: Instructor, Student']
+  response text [not null, note: 'One of: Confirm, Dispute']
   responded_at timestamptz [not null]
   reason text
   command_id uuid [not null]
@@ -460,7 +355,7 @@ Table theory_record_version {
   source_snapshot_id uuid [not null]
   training_minutes int [not null]
   duration_explanation text
-  validation lt_validation [not null]
+  validation text [not null, note: 'One of: Incomplete, Valid, Invalid']
   created_by uuid [not null]
   created_at timestamptz [not null]
   confirmed_by uuid
@@ -487,7 +382,7 @@ Table theory_attendance {
   record_version_id uuid [not null]
   enrollment_id uuid [not null]
   student_id uuid [not null]
-  attendance lt_attendance [not null]
+  attendance text [not null, note: 'One of: Present, Absent']
   indexes {
     (id, school_id) [unique]
     (id, school_id, enrollment_id) [unique]
@@ -528,7 +423,7 @@ Table readiness_evaluation {
   enrollment_id uuid [not null]
   definition_version_id uuid [not null]
   dependency_revision bigint [not null]
-  formal_status lt_formal_status [not null]
+  formal_status text [not null, note: 'One of: Incomplete, Satisfied, Unverified']
   evaluated_at timestamptz [not null]
   evaluated_by uuid [not null]
   explanation text [not null]
@@ -550,7 +445,7 @@ Table readiness_requirement_result {
   evaluation_id uuid [not null]
   definition_version_id uuid [not null]
   requirement_id uuid [not null]
-  status lt_formal_status [not null]
+  status text [not null, note: 'One of: Incomplete, Satisfied, Unverified']
   observed_minutes int
   observed_mark int
   explanation text [not null]
@@ -594,7 +489,7 @@ Table readiness_decision {
   evaluation_id uuid [not null]
   actor_id uuid [not null]
   decided_at timestamptz [not null]
-  decision lt_decision [not null]
+  decision text [not null, note: 'One of: Approved, NotApproved']
   reason text [not null]
   authority_basis text [not null]
   command_id uuid [not null]
@@ -602,7 +497,7 @@ Table readiness_decision {
   invalidated_by uuid
   invalidation_reason text
   invalidation_dependency_revision bigint
-  invalidation_scope lt_invalidation_scope
+  invalidation_scope text [note: 'One of: ProspectiveOnly, HistoricalReviewRequired']
   invalidation_effective_at timestamptz
   enrollment_id uuid [not null]
   indexes {
@@ -649,13 +544,13 @@ Table assessment_result_version {
   definition_version_id uuid [not null]
   version int [not null]
   command_id uuid [not null]
-  status lt_result_status [not null]
+  status text [not null, note: 'One of: Recorded, ReviewRequired, Annulled']
   assessor_id uuid [not null]
   assessed_at timestamptz [not null]
   recorded_by uuid [not null]
   recorded_at timestamptz [not null]
   mark int [not null]
-  outcome lt_outcome [not null]
+  outcome text [not null, note: 'One of: Passed, Failed']
   readiness_id uuid
   readiness_decision_id uuid
   comment text
@@ -702,8 +597,8 @@ Table training_evidence_snapshot {
   school_id uuid [not null]
   enrollment_id uuid [not null]
   program_version_id uuid [not null]
-  kind lt_evidence_kind [not null]
-  status lt_evidence_status [not null]
+  kind text [not null, note: 'One of: Journal, CompletionReport']
+  status text [not null, note: 'One of: Ready, Incomplete']
   checklist_version_id uuid [note: 'External verified policy checklist version, logical integration ID; no cross-service FK']
   dependency_revision bigint [not null]
   prepared_by uuid [not null]
@@ -754,10 +649,10 @@ Table training_evidence_check {
   snapshot_id uuid [not null]
   enrollment_id uuid [not null]
   check_code varchar(100) [not null]
-  check_scope lt_check_scope [not null]
+  check_scope text [not null, note: 'One of: Snapshot, EvidenceItem']
   evidence_item_id uuid
   field_code varchar(100) [not null, note: 'Use a stable symbolic field name; use * for a whole-snapshot or whole-item check']
-  outcome lt_check_outcome [not null]
+  outcome text [not null, note: 'One of: Satisfied, Unsatisfied, Unverified']
   explanation text [not null]
   indexes {
     (id, school_id) [unique]
@@ -792,7 +687,7 @@ Table learning_audit_event {
   school_id uuid [not null]
   actor_id uuid [not null]
   occurred_at timestamptz [not null]
-  channel lt_channel [not null]
+  channel text [not null, note: 'One of: Web, MCP, Integration, System']
   action varchar(100) [not null]
   target_type varchar(80) [not null]
   target_id uuid [not null]
@@ -871,7 +766,7 @@ Table lesson_planning_policy {
  id uuid [pk]
  school_id uuid [not null]
  program_version_id uuid [not null]
- kind lt_training_kind [not null]
+ kind text [not null, note: 'One of: Theory, Practical']
  lesson_minutes int [not null]
  allow_short_final_lesson boolean [not null]
  minimum_final_lesson_minutes int [not null]
