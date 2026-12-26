@@ -11,7 +11,7 @@ public sealed class TheoryDiscoveryTests
     {
         var w = new TestWorld();
         await w.Published();
-        var definitions = await w.Programs.EnrollmentDefinitionsAsync(w.School, w.Enrollment, w.Instructor, default);
+        var definitions = await w.Enrollments.EnrollmentDefinitionsAsync(w.School, w.Enrollment, w.Instructor, default);
         Assert.That(definitions.Select(x => x.DefinitionVersionId), Does.Contain(w.FinalDefinition));
         var saved = await w.Theory();
         var records = await w.TheoryJournal.TheoryRecordsAsync(w.School, w.TheoryLesson, w.Instructor, default);

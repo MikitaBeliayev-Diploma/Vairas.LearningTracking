@@ -90,7 +90,7 @@ public sealed class PostgresTests
             Sources = [curriculum.Sources[0] with { SourceId = Guid.NewGuid() }],
         };
         var refused = Business.ThrowsBusinessAsync(async () =>
-            await w.Programs.SaveVersionAsync(w.Program, null, request, Guid.NewGuid(), w.Admin, default)
+            await w.ProgramVersions.SaveVersionAsync(w.Program, null, request, Guid.NewGuid(), w.Admin, default)
         );
         Assert.That(refused.HttpStatus(), Is.EqualTo(409));
         Assert.That(
@@ -128,7 +128,7 @@ public sealed class PostgresTests
             new string('a', 64),
             "Publication"
         );
-        var release = w.Documents.DecideDocumentAsync(operation, request, default);
+        var release = w.DocumentReleases.DecideDocumentAsync(operation, request, default);
         var correction = w.PracticalJournal.PracticalAsync(
             practical.RecordId,
             practical.Facts with
@@ -155,12 +155,19 @@ public sealed class PostgresTests
 
         Assert.That(
             (
-                await w.Documents.DecideDocumentAsync(Guid.NewGuid(), request with { Purpose = "CurrentUse" }, default)
+                await w.DocumentReleases.DecideDocumentAsync(
+                    Guid.NewGuid(),
+                    request with
+                    {
+                        Purpose = "CurrentUse",
+                    },
+                    default
+                )
             ).Status,
             Is.EqualTo("Rejected")
         );
         Assert.That(
-            await w.Documents.DocumentDecisionAsync(w.School, operation, w.AdminUser, default),
+            await w.DocumentReleases.DocumentDecisionAsync(w.School, operation, w.AdminUser, default),
             Is.EqualTo(result)
         );
         await using var scope = w.Scope();
@@ -235,7 +242,7 @@ public sealed class PostgresTests
         {
             try
             {
-                await w.PracticalJournal.RespondAsync(
+                await w.PracticalConfirmations.RespondAsync(
                     w.School,
                     record.RecordId,
                     record.Revision,

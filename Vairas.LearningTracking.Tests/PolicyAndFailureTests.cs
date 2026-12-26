@@ -67,9 +67,11 @@ public sealed class PolicyAndFailureTests
                 ),
             ],
         };
-        var draft = (await w.Programs.SaveVersionAsync(p.ProgramId, null, r, Guid.NewGuid(), w.Admin, default)).Value;
+        var draft = (
+            await w.ProgramVersions.SaveVersionAsync(p.ProgramId, null, r, Guid.NewGuid(), w.Admin, default)
+        ).Value;
         var cycle = Assert.ThrowsAsync<RuleViolation>(async () =>
-            await w.Programs.LifecycleAsync(
+            await w.ProgramVersions.LifecycleAsync(
                 w.School,
                 draft.ProgramVersionId,
                 "publish",
@@ -81,7 +83,7 @@ public sealed class PolicyAndFailureTests
         );
         Assert.That(cycle!.Code, Is.EqualTo("CYCLIC_PREREQUISITES"));
         var edited = (
-            await w.Programs.SaveVersionAsync(
+            await w.ProgramVersions.SaveVersionAsync(
                 p.ProgramId,
                 draft.ProgramVersionId,
                 r with
@@ -95,7 +97,7 @@ public sealed class PolicyAndFailureTests
             )
         ).Value;
         Assert.ThrowsAsync<RuleViolation>(async () =>
-            await w.Programs.LifecycleAsync(
+            await w.ProgramVersions.LifecycleAsync(
                 w.School,
                 draft.ProgramVersionId,
                 "publish",
@@ -135,9 +137,9 @@ public sealed class PolicyAndFailureTests
                 ),
             ],
         };
-        var v = (await w.Programs.SaveVersionAsync(w.Program, null, r, Guid.NewGuid(), w.Admin, default)).Value;
+        var v = (await w.ProgramVersions.SaveVersionAsync(w.Program, null, r, Guid.NewGuid(), w.Admin, default)).Value;
         w.ProgramVersion = v.ProgramVersionId;
-        await w.Programs.LifecycleAsync(
+        await w.ProgramVersions.LifecycleAsync(
             w.School,
             v.ProgramVersionId,
             "publish",
@@ -146,7 +148,7 @@ public sealed class PolicyAndFailureTests
             w.Admin,
             default
         );
-        await w.Programs.StartAsync(new(w.School, w.Enrollment, w.ProgramVersion), Guid.NewGuid(), w.Admin, default);
+        await w.Enrollments.StartAsync(new(w.School, w.Enrollment, w.ProgramVersion), Guid.NewGuid(), w.Admin, default);
         var topic = w.Memory.Rows.OfType<AssessmentTopic>().Single(x => x.DefinitionVersionId == w.MidtermDefinition);
         var failed = (
             await w.Assessments.AssessAsync(
@@ -175,7 +177,7 @@ public sealed class PolicyAndFailureTests
             )
         ).Value;
         Assert.That(blocked.FormalStatus, Is.EqualTo(FormalStatus.Incomplete));
-        await w.Assessments.CorrectAssessmentAsync(
+        await w.AssessmentCorrections.CorrectAssessmentAsync(
             w.School,
             failed.AssessmentId,
             new(
@@ -191,7 +193,7 @@ public sealed class PolicyAndFailureTests
         );
         var approval = await w.Approved();
         Assert.That(approval.Status, Is.EqualTo("Approved"));
-        var evidence = await w.Planning.AssessmentEvidenceAsync(
+        var evidence = await w.PlanningEvidence.AssessmentEvidenceAsync(
             new(
                 new(
                     w.School,
@@ -244,7 +246,7 @@ public sealed class PolicyAndFailureTests
         ).Value;
         Assert.That(failed.Outcome, Is.EqualTo(Outcome.Failed));
         Assert.That(
-            (await w.Planning.AssessmentEvidenceAsync(Request(), default)).Allowed,
+            (await w.PlanningEvidence.AssessmentEvidenceAsync(Request(), default)).Allowed,
             Is.True,
             "a failed attempt leaves the requirement outstanding"
         );
@@ -255,7 +257,7 @@ public sealed class PolicyAndFailureTests
             w.Instructor,
             default
         );
-        var evidence = await w.Planning.AssessmentEvidenceAsync(Request(), default);
+        var evidence = await w.PlanningEvidence.AssessmentEvidenceAsync(Request(), default);
         Assert.That(evidence.Allowed, Is.False, "a passed attempt makes a repeated assessment inapplicable");
         Assert.That(evidence.EnrollmentId, Is.EqualTo(w.Enrollment));
     }
@@ -267,7 +269,7 @@ public sealed class PolicyAndFailureTests
         var w = new TestWorld();
         await w.Published();
         Task<TrainingRequirementEvidence> Ask(TrainingKind kind) =>
-            w.Planning.RequirementAsync(new(w.School, w.Enrollment, kind, w.AdminUser), default);
+            w.PlanningEvidence.RequirementAsync(new(w.School, w.Enrollment, kind, w.AdminUser), default);
         Assert.That((await Ask(TrainingKind.Practical)).Outstanding, Is.True, "no practical minutes credited yet");
         await w.Practical(true);
         await w.Theory(true);
@@ -296,7 +298,7 @@ public sealed class PolicyAndFailureTests
             Is.EqualTo((w.School, w.Enrollment, TrainingKind.Practical))
         );
         Business.ThrowsBusinessAsync(async () =>
-            await w.Planning.RequirementAsync(
+            await w.PlanningEvidence.RequirementAsync(
                 new(w.School, w.Enrollment, TrainingKind.Practical, w.StudentUser),
                 default
             )
@@ -362,7 +364,7 @@ public sealed class PolicyAndFailureTests
         Assert.That(evaluation.FormalStatus, Is.EqualTo(FormalStatus.Unverified));
         w.GrantAssessor = false;
         Business.ThrowsBusinessAsync(async () =>
-            await w.Readiness.DecideAsync(
+            await w.ReadinessDecisions.DecideAsync(
                 w.School,
                 w.Enrollment,
                 new(evaluation.EvaluationId, Decision.Approved, "Not permitted", evaluation.Revision),

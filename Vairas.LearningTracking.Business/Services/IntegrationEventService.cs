@@ -9,6 +9,7 @@ public sealed class IntegrationEventService(
     IReadinessWithdrawal readinessWithdrawal,
     ILessonSourceService lessonSources,
     IInboxJournal inboxJournal,
+    IApproverRevalidation approverRevalidation,
     TimeProvider clock
 ) : IIntegrationEventService
 {
@@ -172,7 +173,7 @@ public sealed class IntegrationEventService(
                 await transaction.CommitAsync(ct);
                 continue;
             }
-            await lessonSources.RevalidateApproversAsync(school, enrollment, actor, ct);
+            await approverRevalidation.RevalidateAsync(school, enrollment, actor, ct);
         }
     }
 

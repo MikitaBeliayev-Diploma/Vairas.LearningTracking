@@ -5,13 +5,12 @@ public sealed class LessonSourceService(
     ILessonSourceRepository sourceRepository,
     IPracticalRecordRepository practicalRepository,
     ITheoryRecordRepository theoryRepository,
-    IReadinessRepository readinessRepository,
     ILearningOwners owners,
     ILearningAdmission admission,
     IReadinessWithdrawal readinessWithdrawal,
     IAuditTrail auditTrail,
-    ITrainingCreditCalculator creditCalculator,
     IInboxJournal inboxJournal,
+    IApproverRevalidation approverRevalidation,
     TimeProvider clock
 ) : ILessonSourceService
 {
@@ -282,66 +281,7 @@ public sealed class LessonSourceService(
                 verified = false;
             }
         }
-        await RevalidateApproversAsync(school, enrollment, actor, ct);
+        await approverRevalidation.RevalidateAsync(school, enrollment, actor, ct);
         return verified;
-    }
-
-    public async Task RevalidateApproversAsync(Guid school, Guid enrollment, LearningActor actor, CancellationToken ct)
-    {
-        ReadinessDecision[] active;
-        bool policyVerified;
-        await using (await unitOfWork.BeginTransactionAsync(school, false, ct))
-        {
-            active = (await readinessRepository.ListStandingApprovalsAsync(enrollment, ct)).ToArray();
-            if (active.Length == 0)
-            {
-                return;
-            }
-
-            var c = await creditCalculator.CalculateAsync(enrollment, ct);
-            policyVerified = c.SourcesVerified;
-        }
-        var authorized = policyVerified;
-        foreach (var approver in active.Select(x => x.ActorId).Distinct())
-        {
-            try
-            {
-                var a = await owners.ApproverAuthorityAsync(school, approver, enrollment, ct);
-                if (
-                    a.SchoolId != school
-                    || a.ActorUserId != approver
-                    || a.EnrollmentId != enrollment
-                    || !a.Allowed
-                    || !a.Assessor
-                    || !a.Teacher
-                    || a.ValidUntil <= Now
-                )
-                {
-                    authorized = false;
-                }
-            }
-            catch (VairasBaseException e)
-                when (e is ForbiddenException or NotFoundException or ServiceUnavailableException)
-            {
-                authorized = false;
-            }
-        }
-        if (authorized)
-        {
-            return;
-        }
-
-        await using var transaction = await unitOfWork.BeginTransactionAsync(school, true, ct);
-        if ((await readinessRepository.ListStandingApprovalsAsync(enrollment, ct)).Count > 0)
-        {
-            await readinessWithdrawal.RecordChangeAsync(
-                school,
-                [enrollment],
-                actor,
-                "APPROVAL_AUTHORITY_OR_POLICY_UNVERIFIED",
-                ct
-            );
-            await transaction.CommitAsync(ct);
-        }
     }
 }

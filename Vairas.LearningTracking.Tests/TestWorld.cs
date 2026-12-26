@@ -139,13 +139,21 @@ internal sealed class TestWorld
     }
 
     public ITrainingProgramService Programs => Resolve<ITrainingProgramService>();
+    public IProgramVersionService ProgramVersions => Resolve<IProgramVersionService>();
+    public ITrainingEnrollmentService Enrollments => Resolve<ITrainingEnrollmentService>();
     public IPracticalJournalService PracticalJournal => Resolve<IPracticalJournalService>();
+    public IPracticalConfirmationService PracticalConfirmations => Resolve<IPracticalConfirmationService>();
     public ITheoryJournalService TheoryJournal => Resolve<ITheoryJournalService>();
+    public ITheoryConfirmationService TheoryConfirmations => Resolve<ITheoryConfirmationService>();
     public IReadinessService Readiness => Resolve<IReadinessService>();
+    public IReadinessDecisionService ReadinessDecisions => Resolve<IReadinessDecisionService>();
     public IAssessmentService Assessments => Resolve<IAssessmentService>();
+    public IAssessmentCorrectionService AssessmentCorrections => Resolve<IAssessmentCorrectionService>();
     public ITrainingEvidenceService Evidence => Resolve<ITrainingEvidenceService>();
     public IDocumentEvidenceService Documents => Resolve<IDocumentEvidenceService>();
+    public IDocumentReleaseService DocumentReleases => Resolve<IDocumentReleaseService>();
     public IPlanningService Planning => Resolve<IPlanningService>();
+    public IPlanningEvidenceService PlanningEvidence => Resolve<IPlanningEvidenceService>();
     public IIntegrationEventService Events => Resolve<IIntegrationEventService>();
     public ILessonSourceService LessonSources => Resolve<ILessonSourceService>();
 
@@ -472,7 +480,7 @@ internal sealed class TestWorld
             default
         );
         Program = program.Value.ProgramId;
-        var version = await Programs.SaveVersionAsync(
+        var version = await ProgramVersions.SaveVersionAsync(
             Program,
             null,
             Curriculum(program.Value.Revision, theory, practical),
@@ -481,7 +489,7 @@ internal sealed class TestWorld
             default
         );
         ProgramVersion = version.Value.ProgramVersionId;
-        await Programs.LifecycleAsync(
+        await ProgramVersions.LifecycleAsync(
             School,
             ProgramVersion,
             "publish",
@@ -490,7 +498,7 @@ internal sealed class TestWorld
             Admin,
             default
         );
-        await Programs.StartAsync(new(School, Enrollment, ProgramVersion), Guid.NewGuid(), Admin, default);
+        await Enrollments.StartAsync(new(School, Enrollment, ProgramVersion), Guid.NewGuid(), Admin, default);
     }
 
     public async Task<PracticalRecordResult> Practical(bool confirmed = false)
@@ -511,7 +519,7 @@ internal sealed class TestWorld
         }
 
         record = (
-            await PracticalJournal.RespondAsync(
+            await PracticalConfirmations.RespondAsync(
                 School,
                 record.RecordId,
                 record.Revision,
@@ -523,7 +531,7 @@ internal sealed class TestWorld
             )
         ).Value;
         return (
-            await PracticalJournal.RespondAsync(
+            await PracticalConfirmations.RespondAsync(
                 School,
                 record.RecordId,
                 record.Revision,
@@ -550,7 +558,7 @@ internal sealed class TestWorld
         ).Value;
         return confirmed
             ? (
-                await TheoryJournal.ConfirmTheoryAsync(
+                await TheoryConfirmations.ConfirmTheoryAsync(
                     School,
                     record.RecordId,
                     record.Revision,
@@ -580,7 +588,7 @@ internal sealed class TestWorld
             ),
             default
         );
-        await Programs.StartAsync(new(School, PeerEnrollment, ProgramVersion), Guid.NewGuid(), Admin, default);
+        await Enrollments.StartAsync(new(School, PeerEnrollment, ProgramVersion), Guid.NewGuid(), Admin, default);
         var practical = await LessonSources.VerifySourceAsync(School, PeerPracticalLesson, Instructor, default);
         var record = (
             await PracticalJournal.PracticalAsync(
@@ -601,7 +609,7 @@ internal sealed class TestWorld
             )
         ).Value;
         record = (
-            await PracticalJournal.RespondAsync(
+            await PracticalConfirmations.RespondAsync(
                 School,
                 record.RecordId,
                 record.Revision,
@@ -612,7 +620,7 @@ internal sealed class TestWorld
                 default
             )
         ).Value;
-        await PracticalJournal.RespondAsync(
+        await PracticalConfirmations.RespondAsync(
             School,
             record.RecordId,
             record.Revision,
@@ -638,7 +646,7 @@ internal sealed class TestWorld
                 default
             )
         ).Value;
-        await TheoryJournal.ConfirmTheoryAsync(
+        await TheoryConfirmations.ConfirmTheoryAsync(
             School,
             attendance.RecordId,
             attendance.Revision,
@@ -649,7 +657,7 @@ internal sealed class TestWorld
         var evaluation = (
             await Readiness.EvaluateAsync(School, PeerEnrollment, new(FinalDefinition), Guid.NewGuid(), Peer, default)
         ).Value;
-        await Readiness.DecideAsync(
+        await ReadinessDecisions.DecideAsync(
             School,
             PeerEnrollment,
             new(evaluation.EvaluationId, Decision.Approved, "Observed synthetic competence", evaluation.Revision),
@@ -665,7 +673,7 @@ internal sealed class TestWorld
             await Readiness.EvaluateAsync(School, Enrollment, new(FinalDefinition), Guid.NewGuid(), Learner, default)
         ).Value;
         return (
-            await Readiness.DecideAsync(
+            await ReadinessDecisions.DecideAsync(
                 School,
                 Enrollment,
                 new(evaluation.EvaluationId, Decision.Approved, "Observed synthetic competence", evaluation.Revision),

@@ -19,11 +19,16 @@ public sealed class BusinessTests
         Assert.That(v.Status, Is.EqualTo(ProgramStatus.Published));
         Assert.That(v.Curriculum.Assessments, Has.Length.EqualTo(2));
         var replay = (
-            await w.Programs.StartAsync(new(w.School, w.Enrollment, w.ProgramVersion), Guid.NewGuid(), w.Admin, default)
+            await w.Enrollments.StartAsync(
+                new(w.School, w.Enrollment, w.ProgramVersion),
+                Guid.NewGuid(),
+                w.Admin,
+                default
+            )
         ).Value;
         Assert.That(replay.EnrollmentId, Is.EqualTo(w.Enrollment));
         Business.ThrowsBusinessAsync(async () =>
-            await w.Programs.SaveVersionAsync(
+            await w.ProgramVersions.SaveVersionAsync(
                 w.Program,
                 w.ProgramVersion,
                 v.Curriculum,
@@ -32,7 +37,7 @@ public sealed class BusinessTests
                 default
             )
         );
-        var retired = await w.Programs.LifecycleAsync(
+        var retired = await w.ProgramVersions.LifecycleAsync(
             w.School,
             w.ProgramVersion,
             "retire",
@@ -55,9 +60,9 @@ public sealed class BusinessTests
         ).Value;
         var input = w.Curriculum();
         var first = (
-            await w.Programs.SaveVersionAsync(p.ProgramId, null, input, Guid.NewGuid(), w.Admin, default)
+            await w.ProgramVersions.SaveVersionAsync(p.ProgramId, null, input, Guid.NewGuid(), w.Admin, default)
         ).Value;
-        var edited = await w.Programs.SaveVersionAsync(
+        var edited = await w.ProgramVersions.SaveVersionAsync(
             p.ProgramId,
             first.ProgramVersionId,
             input with
@@ -71,7 +76,7 @@ public sealed class BusinessTests
         );
         Assert.That(edited.Value.Curriculum.RequiredPracticalMinutes, Is.EqualTo(120));
         Business.ThrowsBusinessAsync(async () =>
-            await w.Programs.SaveVersionAsync(
+            await w.ProgramVersions.SaveVersionAsync(
                 p.ProgramId,
                 first.ProgramVersionId,
                 input,
@@ -134,7 +139,7 @@ public sealed class BusinessTests
             Is.Zero
         );
         var first = (
-            await w.PracticalJournal.RespondAsync(
+            await w.PracticalConfirmations.RespondAsync(
                 w.School,
                 record.RecordId,
                 record.Revision,
@@ -150,7 +155,7 @@ public sealed class BusinessTests
             Is.Zero
         );
         var key = Guid.NewGuid();
-        var confirmed = await w.PracticalJournal.RespondAsync(
+        var confirmed = await w.PracticalConfirmations.RespondAsync(
             w.School,
             record.RecordId,
             first.Revision,
@@ -160,7 +165,7 @@ public sealed class BusinessTests
             w.Learner,
             default
         );
-        var retry = await w.PracticalJournal.RespondAsync(
+        var retry = await w.PracticalConfirmations.RespondAsync(
             w.School,
             record.RecordId,
             first.Revision,
@@ -192,7 +197,7 @@ public sealed class BusinessTests
         await w.Published();
         var record = await w.Practical();
         Business.ThrowsBusinessAsync(async () =>
-            await w.PracticalJournal.RespondAsync(
+            await w.PracticalConfirmations.RespondAsync(
                 w.School,
                 record.RecordId,
                 record.Revision,
@@ -204,7 +209,7 @@ public sealed class BusinessTests
             )
         );
         var disputed = (
-            await w.PracticalJournal.RespondAsync(
+            await w.PracticalConfirmations.RespondAsync(
                 w.School,
                 record.RecordId,
                 record.Revision,
@@ -221,7 +226,7 @@ public sealed class BusinessTests
             Is.Zero
         );
         Business.ThrowsBusinessAsync(async () =>
-            await w.PracticalJournal.RespondAsync(
+            await w.PracticalConfirmations.RespondAsync(
                 w.School,
                 record.RecordId,
                 disputed.Revision,
@@ -306,7 +311,7 @@ public sealed class BusinessTests
         await w.Published();
         var record = await w.Practical();
         var learnerConfirmed = (
-            await w.PracticalJournal.RespondAsync(
+            await w.PracticalConfirmations.RespondAsync(
                 w.School,
                 record.RecordId,
                 record.Revision,
@@ -318,7 +323,7 @@ public sealed class BusinessTests
             )
         ).Value;
         var refused = Business.ThrowsBusinessAsync(async () =>
-            await w.PracticalJournal.RespondAsync(
+            await w.PracticalConfirmations.RespondAsync(
                 w.School,
                 record.RecordId,
                 learnerConfirmed.Revision,
@@ -331,7 +336,7 @@ public sealed class BusinessTests
         );
         Assert.That(refused.Reason.Code, Is.EqualTo("CONFIRMATION_NOT_PENDING"));
         var again = Business.ThrowsBusinessAsync(async () =>
-            await w.PracticalJournal.RespondAsync(
+            await w.PracticalConfirmations.RespondAsync(
                 w.School,
                 record.RecordId,
                 learnerConfirmed.Revision,
@@ -349,7 +354,7 @@ public sealed class BusinessTests
         Assert.That(kept.Responses, Has.Length.EqualTo(1));
         // The other party is still pending and may dispute.
         var disputed = (
-            await w.PracticalJournal.RespondAsync(
+            await w.PracticalConfirmations.RespondAsync(
                 w.School,
                 record.RecordId,
                 kept.Revision,
@@ -370,7 +375,7 @@ public sealed class BusinessTests
             Assert.That(
                 Business
                     .ThrowsBusinessAsync(async () =>
-                        await w2.PracticalJournal.RespondAsync(
+                        await w2.PracticalConfirmations.RespondAsync(
                             w2.School,
                             confirmed.RecordId,
                             confirmed.Revision,
@@ -453,7 +458,7 @@ public sealed class BusinessTests
             await w.TheoryJournal.TheoryReadAsync(w.School, record.RecordId, w.Learner, default)
         );
         var confirmed = (
-            await w.TheoryJournal.ConfirmTheoryAsync(
+            await w.TheoryConfirmations.ConfirmTheoryAsync(
                 w.School,
                 record.RecordId,
                 record.Revision,
@@ -493,7 +498,7 @@ public sealed class BusinessTests
         var record = await w.Theory();
         w.RosterOverride = new(w.Group, w.School, 1, [new(w.Enrollment, Guid.NewGuid())]);
         Business.ThrowsBusinessAsync(async () =>
-            await w.TheoryJournal.ConfirmTheoryAsync(
+            await w.TheoryConfirmations.ConfirmTheoryAsync(
                 w.School,
                 record.RecordId,
                 record.Revision,
@@ -537,7 +542,9 @@ public sealed class BusinessTests
         await w.Practical(true);
         await w.Theory(true);
         var approval = await w.Approved();
-        var current = (await w.Readiness.ReadinessDecisionsAsync(w.School, w.Enrollment, w.Admin, default)).Single();
+        var current = (
+            await w.ReadinessDecisions.ReadinessDecisionsAsync(w.School, w.Enrollment, w.Admin, default)
+        ).Single();
         Assert.That(
             (current.DecisionId, current.Decision, current.Current, current.Reason),
             Is.EqualTo((approval.DecisionId!.Value, Decision.Approved, true, "Observed synthetic competence"))
@@ -548,7 +555,7 @@ public sealed class BusinessTests
             ActualEnd = w.Sources[w.PracticalLesson].ActualEnd!.Value.AddMinutes(-10),
         };
         await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Learner, default);
-        var history = await w.Readiness.ReadinessDecisionsAsync(w.School, w.Enrollment, w.Admin, default);
+        var history = await w.ReadinessDecisions.ReadinessDecisionsAsync(w.School, w.Enrollment, w.Admin, default);
         Assert.That(history.Single().Current, Is.False);
         Assert.That(history.Single().InvalidatedAt, Is.Not.Null);
         Assert.That(history.Single().InvalidationReason, Is.Not.Empty);
@@ -556,7 +563,7 @@ public sealed class BusinessTests
         Assert.That(
             Business
                 .ThrowsBusinessAsync(async () =>
-                    await w.Readiness.ReadinessDecisionsAsync(
+                    await w.ReadinessDecisions.ReadinessDecisionsAsync(
                         w.School,
                         w.Enrollment,
                         w.Instructor with
@@ -611,7 +618,7 @@ public sealed class BusinessTests
         var readiness = (await w.Readiness.ReadinessAsync(w.School, w.Enrollment, w.Admin, default)).Single();
         Assert.That(readiness.Invalidated, Is.True);
         var wrong = Business.ThrowsBusinessAsync(async () =>
-            await w.Assessments.CorrectAssessmentAsync(
+            await w.AssessmentCorrections.CorrectAssessmentAsync(
                 w.School,
                 held.AssessmentId,
                 new(
@@ -628,7 +635,7 @@ public sealed class BusinessTests
         );
         Assert.That(wrong.Reason.Code, Is.EqualTo("EXACT_HISTORICAL_REVIEW_REQUIRED"));
         var reviewed = (
-            await w.Assessments.CorrectAssessmentAsync(
+            await w.AssessmentCorrections.CorrectAssessmentAsync(
                 w.School,
                 held.AssessmentId,
                 new(
@@ -688,7 +695,7 @@ public sealed class BusinessTests
         ).Value;
         Assert.That(incomplete.FormalStatus, Is.EqualTo(FormalStatus.Incomplete));
         Business.ThrowsBusinessAsync(async () =>
-            await w.Readiness.DecideAsync(
+            await w.ReadinessDecisions.DecideAsync(
                 w.School,
                 w.Enrollment,
                 new(incomplete.EvaluationId, Decision.Approved, "Not enough", incomplete.Revision),
@@ -698,7 +705,7 @@ public sealed class BusinessTests
             )
         );
         var declined = (
-            await w.Readiness.DecideAsync(
+            await w.ReadinessDecisions.DecideAsync(
                 w.School,
                 w.Enrollment,
                 new(incomplete.EvaluationId, Decision.NotApproved, "Needs practice", incomplete.Revision),
@@ -722,7 +729,7 @@ public sealed class BusinessTests
         ).Value;
         Assert.That(evaluation.Status, Is.EqualTo("AwaitingAssessor"));
         Business.ThrowsBusinessAsync(async () =>
-            await w.Readiness.DecideAsync(
+            await w.ReadinessDecisions.DecideAsync(
                 w.School,
                 w.Enrollment,
                 new(evaluation.EvaluationId, Decision.Approved, "Admin cannot assess", evaluation.Revision),
@@ -732,7 +739,7 @@ public sealed class BusinessTests
             )
         );
         var approved = (
-            await w.Readiness.DecideAsync(
+            await w.ReadinessDecisions.DecideAsync(
                 w.School,
                 w.Enrollment,
                 new(evaluation.EvaluationId, Decision.Approved, "Competence observed", evaluation.Revision),
@@ -864,7 +871,7 @@ public sealed class BusinessTests
         Assert.That(journal.Status, Is.EqualTo(EvidenceStatus.Incomplete));
         Assert.That(journal.Checks.Any(x => x.Outcome == CheckOutcome.Unsatisfied), Is.True);
         var a = (
-            await w.PracticalJournal.RespondAsync(
+            await w.PracticalConfirmations.RespondAsync(
                 w.School,
                 practical.RecordId,
                 practical.Revision,
@@ -876,7 +883,7 @@ public sealed class BusinessTests
             )
         ).Value;
         var b = (
-            await w.PracticalJournal.RespondAsync(
+            await w.PracticalConfirmations.RespondAsync(
                 w.School,
                 practical.RecordId,
                 a.Revision,
@@ -927,7 +934,7 @@ public sealed class BusinessTests
             )
         ).Value;
         var corrected = (
-            await w.Assessments.CorrectAssessmentAsync(
+            await w.AssessmentCorrections.CorrectAssessmentAsync(
                 w.School,
                 first.AssessmentId,
                 new(first.Revision, 9, ResultStatus.Recorded, "Corrected grade"),
@@ -938,7 +945,7 @@ public sealed class BusinessTests
         ).Value;
         Assert.That(corrected.Version, Is.EqualTo(2));
         var annulled = (
-            await w.Assessments.CorrectAssessmentAsync(
+            await w.AssessmentCorrections.CorrectAssessmentAsync(
                 w.School,
                 first.AssessmentId,
                 new(corrected.Revision, 9, ResultStatus.Annulled, "Invalid assessment evidence"),
@@ -987,7 +994,7 @@ public sealed class BusinessTests
         var w = new TestWorld();
         await w.Published();
         w.AssociationAvailable = false;
-        var result = await w.Planning.ApplicabilityAsync(
+        var result = await w.PlanningEvidence.ApplicabilityAsync(
             new(w.School, w.Enrollment, w.Group, w.ProgramVersion),
             default
         );
@@ -1149,7 +1156,7 @@ public sealed class BusinessTests
                 default
             )
         ).Value;
-        await w.Readiness.DecideAsync(
+        await w.ReadinessDecisions.DecideAsync(
             w.School,
             w.Enrollment,
             new(evaluation.EvaluationId, Decision.Approved, "Competence observed", evaluation.Revision),
@@ -1309,7 +1316,12 @@ public sealed class BusinessTests
         Assert.That(w.Memory.Rows.OfType<EnrollmentSourceState>().Single().Status, Is.EqualTo("Withdrawn"));
         Assert.That(w.Memory.Rows.OfType<StudentTraining>().Single().Id, Is.EqualTo(w.Enrollment));
         Business.ThrowsBusinessAsync(async () =>
-            await w.Programs.StartAsync(new(w.School, w.Enrollment, w.ProgramVersion), Guid.NewGuid(), w.Admin, default)
+            await w.Enrollments.StartAsync(
+                new(w.School, w.Enrollment, w.ProgramVersion),
+                Guid.NewGuid(),
+                w.Admin,
+                default
+            )
         );
     }
 }

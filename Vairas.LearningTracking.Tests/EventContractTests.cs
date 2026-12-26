@@ -25,7 +25,7 @@ public sealed class EventContractTests
                 default
             )
         ).Value;
-        await w.Assessments.CorrectAssessmentAsync(
+        await w.AssessmentCorrections.CorrectAssessmentAsync(
             w.School,
             assessment.AssessmentId,
             new(assessment.Revision, 9, ResultStatus.Recorded, "Corrected recorded grade"),

@@ -87,22 +87,36 @@ public sealed class DocumentEvidenceTests
             "Publication"
         );
         var operation = Guid.NewGuid();
-        var accepted = await w.Documents.DecideDocumentAsync(operation, request, default);
+        var accepted = await w.DocumentReleases.DecideDocumentAsync(operation, request, default);
         Assert.That(accepted.Status, Is.EqualTo("Accepted"));
         w.Sources[w.PracticalLesson] = w.Sources[w.PracticalLesson] with { LessonRevision = 2 };
-        Assert.That(await w.Documents.DecideDocumentAsync(operation, request, default), Is.EqualTo(accepted));
+        Assert.That(await w.DocumentReleases.DecideDocumentAsync(operation, request, default), Is.EqualTo(accepted));
         Assert.That(
-            await w.Documents.DocumentDecisionAsync(w.School, operation, w.AdminUser, default),
+            await w.DocumentReleases.DocumentDecisionAsync(w.School, operation, w.AdminUser, default),
             Is.EqualTo(accepted)
         );
         Assert.That(
             (
-                await w.Documents.DecideDocumentAsync(Guid.NewGuid(), request with { Purpose = "CurrentUse" }, default)
+                await w.DocumentReleases.DecideDocumentAsync(
+                    Guid.NewGuid(),
+                    request with
+                    {
+                        Purpose = "CurrentUse",
+                    },
+                    default
+                )
             ).Status,
             Is.EqualTo("Rejected")
         );
         Business.ThrowsBusinessAsync(() =>
-            w.Documents.DecideDocumentAsync(operation, request with { ArtifactDigest = new string('b', 64) }, default)
+            w.DocumentReleases.DecideDocumentAsync(
+                operation,
+                request with
+                {
+                    ArtifactDigest = new string('b', 64),
+                },
+                default
+            )
         );
     }
 
@@ -135,16 +149,19 @@ public sealed class DocumentEvidenceTests
             "CurrentUse"
         );
         Assert.That(
-            (await w.Documents.DecideDocumentAsync(Guid.NewGuid(), own, default)).Status,
+            (await w.DocumentReleases.DecideDocumentAsync(Guid.NewGuid(), own, default)).Status,
             Is.EqualTo("Accepted")
         );
         Business.ThrowsBusinessAsync(() =>
-            w.Documents.DecideDocumentAsync(Guid.NewGuid(), own with { Purpose = "Publication" }, default)
+            w.DocumentReleases.DecideDocumentAsync(Guid.NewGuid(), own with { Purpose = "Publication" }, default)
         );
         Business.ThrowsBusinessAsync(() =>
             w.Documents.DocumentEvidenceAsync(w.School, Guid.NewGuid(), snapshot.SnapshotId, w.AdminUser, default)
         );
-        Assert.That(await w.Documents.DocumentDecisionAsync(w.School, Guid.NewGuid(), w.AdminUser, default), Is.Null);
+        Assert.That(
+            await w.DocumentReleases.DocumentDecisionAsync(w.School, Guid.NewGuid(), w.AdminUser, default),
+            Is.Null
+        );
         Assert.That(
             await w.Documents.DocumentRevisionAsync(w.School, w.Enrollment, default),
             Is.EqualTo(snapshot.DependencyRevision)
@@ -178,9 +195,12 @@ public sealed class DocumentEvidenceTests
             new string('a', 64),
             "Publication"
         );
-        Assert.That((await w.Documents.DecideDocumentAsync(Guid.NewGuid(), r, default)).Status, Is.EqualTo("Rejected"));
+        Assert.That(
+            (await w.DocumentReleases.DecideDocumentAsync(Guid.NewGuid(), r, default)).Status,
+            Is.EqualTo("Rejected")
+        );
         Business.ThrowsBusinessAsync(() =>
-            w.Documents.DecideDocumentAsync(Guid.NewGuid(), r with { ArtifactDigest = "bad" }, default)
+            w.DocumentReleases.DecideDocumentAsync(Guid.NewGuid(), r with { ArtifactDigest = "bad" }, default)
         );
         w.AuthorityAvailable = false;
         Business.ThrowsBusinessAsync(() => w.Documents.DocumentRevisionAsync(w.School, w.Enrollment, default));

@@ -14,4 +14,13 @@ public sealed class AssessmentDefinitionVersion : ISchoolRow
     public int MaximumMark { get; set; }
     public int PassingMark { get; set; }
     public bool RequiredForCompletion { get; set; }
+
+    /// <summary>A mark is recorded on the scale this version of the assessment was published with.</summary>
+    public void RequireMark(int mark)
+    {
+        if (mark < MinimumMark || mark > MaximumMark)
+        {
+            throw new UnprocessableEntityException(FailureReasons.MarkOutsidePinnedScale);
+        }
+    }
 }

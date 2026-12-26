@@ -7,9 +7,11 @@ namespace Vairas.LearningTracking.Controllers;
 
 [ApiController, Authorize(Policy = "LearningEntry"), Route("api/v1/student-trainings")]
 public sealed class TrainingController(
-    ITrainingProgramService programs,
+    ITrainingEnrollmentService enrollments,
     IReadinessService readiness,
+    IReadinessDecisionService readinessDecisions,
     IAssessmentService assessments,
+    IAssessmentCorrectionService assessmentCorrections,
     ITrainingEvidenceService evidence,
     ILearningActorFactory actors
 ) : BaseApiController(actors)
@@ -20,12 +22,12 @@ public sealed class TrainingController(
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await programs.EnrollmentDefinitionsAsync(schoolId, enrollmentId, await Actor(ct), ct));
+    ) => Ok(await enrollments.EnrollmentDefinitionsAsync(schoolId, enrollmentId, await Actor(ct), ct));
 
     /// <summary>Read the topics of the programme version an authorized enrollment follows.</summary>
     [HttpGet("{enrollmentId:guid}/topics", Name = "getEnrollmentTopics")]
     public async Task<ActionResult<TopicInput[]>> Topics(Guid enrollmentId, Guid schoolId, CancellationToken ct) =>
-        Ok(await programs.EnrollmentTopicsAsync(schoolId, enrollmentId, await Actor(ct), ct));
+        Ok(await enrollments.EnrollmentTopicsAsync(schoolId, enrollmentId, await Actor(ct), ct));
 
     /// <summary>Pin a verified published programme to one School-owned enrollment.</summary>
     [HttpPost(Name = "startStudentTraining"), ProducesResponseType<TrainingEnrollmentResponse>(201)]
@@ -34,7 +36,7 @@ public sealed class TrainingController(
         CancellationToken ct
     )
     {
-        var r = await programs.StartAsync(request, Operation(), await Actor(ct), ct);
+        var r = await enrollments.StartAsync(request, Operation(), await Actor(ct), ct);
         return CreatedOrReplay(
             r,
             $"/api/v1/student-trainings/{r.Value.EnrollmentId:D}/progress?schoolId={request.SchoolId:D}"
@@ -72,7 +74,12 @@ public sealed class TrainingController(
         Guid schoolId,
         ReadinessDecisionRequest request,
         CancellationToken ct
-    ) => Ok((await readiness.DecideAsync(schoolId, enrollmentId, request, Operation(), await Actor(ct), ct)).Value);
+    ) =>
+        Ok(
+            (
+                await readinessDecisions.DecideAsync(schoolId, enrollmentId, request, Operation(), await Actor(ct), ct)
+            ).Value
+        );
 
     /// <summary>Read current evaluations, decisions and invalidation state.</summary>
     [HttpGet("{enrollmentId:guid}/readiness", Name = "getReadiness")]
@@ -88,7 +95,7 @@ public sealed class TrainingController(
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await readiness.ReadinessDecisionsAsync(schoolId, enrollmentId, await Actor(ct), ct));
+    ) => Ok(await readinessDecisions.ReadinessDecisionsAsync(schoolId, enrollmentId, await Actor(ct), ct));
 
     /// <summary>Record a performed assessment attempt separately from scheduling and readiness.</summary>
     [
@@ -131,7 +138,7 @@ public sealed class TrainingController(
     ) =>
         Ok(
             (
-                await assessments.CorrectAssessmentAsync(
+                await assessmentCorrections.CorrectAssessmentAsync(
                     schoolId,
                     assessmentId,
                     request,

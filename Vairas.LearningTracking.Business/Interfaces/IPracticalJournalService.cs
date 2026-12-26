@@ -19,15 +19,4 @@ public interface IPracticalJournalService
     );
 
     Task<PracticalRecordResult> PracticalReadAsync(Guid school, Guid id, LearningActor actor, CancellationToken ct);
-
-    Task<CommandResult<PracticalRecordResult>> RespondAsync(
-        Guid school,
-        Guid id,
-        long revision,
-        ResponseKind response,
-        string? reason,
-        Guid operation,
-        LearningActor actor,
-        CancellationToken ct
-    );
 }

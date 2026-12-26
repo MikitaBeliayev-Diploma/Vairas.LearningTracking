@@ -97,7 +97,7 @@ public sealed class ReadinessStandingDecisionTests
             )
         ).Value;
         var declined = (
-            await w.Readiness.DecideAsync(
+            await w.ReadinessDecisions.DecideAsync(
                 w.School,
                 w.Enrollment,
                 new(evaluation.EvaluationId, Decision.NotApproved, "Needs more practice", evaluation.Revision),
@@ -264,7 +264,7 @@ public sealed class MaterialChangeTests
             )
         ).Value;
         record = (
-            await w.PracticalJournal.RespondAsync(
+            await w.PracticalConfirmations.RespondAsync(
                 w.School,
                 record.RecordId,
                 record.Revision,
@@ -287,7 +287,7 @@ public sealed class MaterialChangeTests
             Is.GreaterThan(0)
         );
         // The second confirmation credits sixty minutes: a material change.
-        await w.PracticalJournal.RespondAsync(
+        await w.PracticalConfirmations.RespondAsync(
             w.School,
             record.RecordId,
             record.Revision,
@@ -325,7 +325,7 @@ public sealed class LessonInstructorTests
             Is.EqualTo(60)
         );
         Assert.That(
-            (await w.Programs.EnrollmentTopicsAsync(w.School, w.Enrollment, w.Instructor, default)).Select(x =>
+            (await w.Enrollments.EnrollmentTopicsAsync(w.School, w.Enrollment, w.Instructor, default)).Select(x =>
                 x.TopicId
             ),
             Does.Contain(w.Topic)

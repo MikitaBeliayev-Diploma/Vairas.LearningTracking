@@ -9,6 +9,35 @@ public sealed class LearningAdmission(
 {
     private DateTimeOffset Now => clock.GetUtcNow();
 
+    public async Task<LearningAuthority> AuthorizeDocumentAsync(
+        Guid school,
+        Guid enrollment,
+        Guid actor,
+        CancellationToken ct,
+        bool admin = true,
+        Guid? teacher = null
+    )
+    {
+        InputRules.RequireId(actor);
+        var authority = await owners.AuthorityAsync(school, actor, enrollment, teacher, null, ct);
+        if (
+            authority.SchoolId != school
+            || authority.ActorUserId != actor
+            || authority.EnrollmentId != enrollment
+            || authority.ValidUntil <= Now
+            || (
+                admin
+                    ? !authority.Administrator
+                    : !authority.Administrator && !authority.Self && !authority.AssignedTeacher
+            )
+        )
+        {
+            throw new ForbiddenException(FailureReasons.AccessDenied);
+        }
+
+        return authority;
+    }
+
     public void Admit(LearningActor actor)
     {
         InputRules.RequireId(actor.UserId);

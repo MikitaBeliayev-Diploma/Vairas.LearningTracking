@@ -2,8 +2,8 @@ namespace Vairas.LearningTracking.Business.Services;
 
 public sealed class NotificationSourceService(
     IUnitOfWork unitOfWork,
-    IAssessmentRepository assessmentRepository,
-    IReadinessRepository readinessRepository
+    IReadinessRepository readinessRepository,
+    IAssessmentRepository assessmentRepository
 ) : INotificationSourceService
 {
     public async Task<NotificationSourceResponse> ReadAsync(Guid school, Guid assessment, CancellationToken ct)

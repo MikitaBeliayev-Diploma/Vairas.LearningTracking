@@ -25,6 +25,4 @@ public interface ILessonSourceService
     Task<LessonSourceSnapshot> RequireCurrentAsync(Guid id, Guid lesson, CancellationToken ct);
 
     Task<bool> RefreshAsync(Guid school, Guid enrollment, LearningActor actor, CancellationToken ct);
-
-    Task RevalidateApproversAsync(Guid school, Guid enrollment, LearningActor actor, CancellationToken ct);
 }

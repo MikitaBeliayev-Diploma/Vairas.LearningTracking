@@ -10,6 +10,7 @@ namespace Vairas.LearningTracking.Controllers;
 [ApiController, Route("internal/v1/documents")]
 public sealed class DocumentIntegrationController(
     IDocumentEvidenceService documents,
+    IDocumentReleaseService documentReleases,
     IDependencyTransport transport,
     IOptions<DependencyOptions> optionsSettings
 ) : ControllerBase
@@ -71,7 +72,7 @@ public sealed class DocumentIntegrationController(
     )
     {
         await Active(request.ActorUserId, ct);
-        return Ok(await documents.DecideDocumentAsync(operationId, request, ct));
+        return Ok(await documentReleases.DecideDocumentAsync(operationId, request, ct));
     }
 
     /// <summary>Recover the historical outcome of a decision after a lost response.</summary>
@@ -87,7 +88,7 @@ public sealed class DocumentIntegrationController(
     )
     {
         await Active(actorUserId, ct);
-        var result = await documents.DocumentDecisionAsync(schoolId, operationId, actorUserId, ct);
+        var result = await documentReleases.DocumentDecisionAsync(schoolId, operationId, actorUserId, ct);
         return result is null ? NotFound() : Ok(result);
     }
 

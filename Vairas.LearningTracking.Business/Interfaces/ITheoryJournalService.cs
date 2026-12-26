@@ -16,13 +16,4 @@ public interface ITheoryJournalService
     Task<TheoryRecordResult[]> TheoryRecordsAsync(Guid school, Guid lesson, LearningActor actor, CancellationToken ct);
 
     Task<TheoryRecordResult> TheoryReadAsync(Guid school, Guid id, LearningActor actor, CancellationToken ct);
-
-    Task<CommandResult<TheoryRecordResult>> ConfirmTheoryAsync(
-        Guid school,
-        Guid id,
-        long revision,
-        Guid operation,
-        LearningActor actor,
-        CancellationToken ct
-    );
 }

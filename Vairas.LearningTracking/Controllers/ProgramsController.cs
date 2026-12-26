@@ -6,8 +6,11 @@ using Vairas.LearningTracking.Integrations;
 namespace Vairas.LearningTracking.Controllers;
 
 [ApiController, Authorize(Policy = "LearningEntry"), Route("api/v1/training-programs")]
-public sealed class ProgramsController(ITrainingProgramService programs, ILearningActorFactory actors)
-    : BaseApiController(actors)
+public sealed class ProgramsController(
+    ITrainingProgramService programs,
+    IProgramVersionService programVersions,
+    ILearningActorFactory actors
+) : BaseApiController(actors)
 {
     /// <summary>Create a school-owned programme identity.</summary>
     [HttpPost(Name = "createTrainingProgram"), ProducesResponseType<ProgramResponse>(201)]
@@ -41,7 +44,7 @@ public sealed class ProgramsController(ITrainingProgramService programs, ILearni
         CancellationToken ct
     )
     {
-        var r = await programs.SaveVersionAsync(programId, null, request, Operation(), await Actor(ct), ct);
+        var r = await programVersions.SaveVersionAsync(programId, null, request, Operation(), await Actor(ct), ct);
         return CreatedOrReplay(
             r,
             $"/api/v1/training-program-versions/{r.Value.ProgramVersionId:D}?schoolId={request.SchoolId:D}"
@@ -55,7 +58,12 @@ public sealed class ProgramsController(ITrainingProgramService programs, ILearni
         Guid versionId,
         ProgramVersionRequest request,
         CancellationToken ct
-    ) => Ok((await programs.SaveVersionAsync(programId, versionId, request, Operation(), await Actor(ct), ct)).Value);
+    ) =>
+        Ok(
+            (
+                await programVersions.SaveVersionAsync(programId, versionId, request, Operation(), await Actor(ct), ct)
+            ).Value
+        );
 
     /// <summary>Read the complete exact curriculum version.</summary>
     [HttpGet("/api/v1/training-program-versions/{versionId:guid}", Name = "getProgramVersion")]
@@ -76,7 +84,7 @@ public sealed class ProgramsController(ITrainingProgramService programs, ILearni
     ) =>
         Ok(
             (
-                await programs.LifecycleAsync(
+                await programVersions.LifecycleAsync(
                     schoolId,
                     versionId,
                     transition,

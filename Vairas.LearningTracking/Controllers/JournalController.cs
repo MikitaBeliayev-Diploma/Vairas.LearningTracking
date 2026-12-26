@@ -7,8 +7,10 @@ namespace Vairas.LearningTracking.Controllers;
 
 [ApiController, Authorize(Policy = "LearningEntry"), Route("api/v1")]
 public sealed class JournalController(
-    ITheoryJournalService theoryJournal,
     IPracticalJournalService practicalJournal,
+    IPracticalConfirmationService practicalConfirmations,
+    ITheoryJournalService theoryJournal,
+    ITheoryConfirmationService theoryConfirmations,
     ILessonSourceService lessonSources,
     ILearningActorFactory actors
 ) : BaseApiController(actors)
@@ -86,7 +88,7 @@ public sealed class JournalController(
     ) =>
         Ok(
             (
-                await practicalJournal.RespondAsync(
+                await practicalConfirmations.RespondAsync(
                     schoolId,
                     recordId,
                     request.Revision,
@@ -109,7 +111,7 @@ public sealed class JournalController(
     ) =>
         Ok(
             (
-                await practicalJournal.RespondAsync(
+                await practicalConfirmations.RespondAsync(
                     schoolId,
                     recordId,
                     request.Revision,
@@ -160,7 +162,7 @@ public sealed class JournalController(
     ) =>
         Ok(
             (
-                await theoryJournal.ConfirmTheoryAsync(
+                await theoryConfirmations.ConfirmTheoryAsync(
                     schoolId,
                     recordId,
                     request.Revision,

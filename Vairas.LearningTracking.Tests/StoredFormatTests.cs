@@ -186,7 +186,7 @@ public sealed class StoredFormatTests
         var w = new TestWorld();
         await w.Published();
         var practical = await w.Practical();
-        await w.PracticalJournal.RespondAsync(
+        await w.PracticalConfirmations.RespondAsync(
             w.School,
             practical.RecordId,
             practical.Revision,
@@ -197,7 +197,7 @@ public sealed class StoredFormatTests
             default
         );
         var theory = await w.Theory();
-        await w.TheoryJournal.ConfirmTheoryAsync(
+        await w.TheoryConfirmations.ConfirmTheoryAsync(
             w.School,
             theory.RecordId,
             theory.Revision,
@@ -278,7 +278,7 @@ public sealed class StoredFormatTests
                 default
             )
         ).Value;
-        await w.Assessments.CorrectAssessmentAsync(
+        await w.AssessmentCorrections.CorrectAssessmentAsync(
             w.School,
             assessment.AssessmentId,
             new(assessment.Revision, 9, ResultStatus.Recorded, "Corrected recorded grade"),

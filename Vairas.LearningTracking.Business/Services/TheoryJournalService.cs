@@ -10,6 +10,7 @@ public sealed class TheoryJournalService(
     IReadinessWithdrawal readinessWithdrawal,
     IProgrammeReader programmeReader,
     ILessonSourceService lessonSources,
+    ITheoryRecordReader theoryRecordReader,
     TimeProvider clock
 ) : ITheoryJournalService
 {
@@ -73,7 +74,7 @@ public sealed class TheoryJournalService(
             source.ActualEnd!.Value,
             ct
         );
-        SameRoster(request.AttendanceRows, roster, source);
+        RosterRules.RequireSame(request.AttendanceRows, roster, source);
         return await operationJournal.ExecuteAsync(
             request.SchoolId,
             operation,
@@ -172,39 +173,9 @@ public sealed class TheoryJournalService(
                     old is null ? InvalidationScope.ProspectiveOnly : InvalidationScope.HistoricalReviewRequired
                 );
                 await unitOfWork.SaveChangesAsync(ct);
-                return await TheoryDto(record, ct);
+                return await theoryRecordReader.ReadAsync(record, ct);
             },
             ct
-        );
-    }
-
-    private async Task<TheoryRecordResult> TheoryDto(TheoryTrainingRecord record, CancellationToken ct)
-    {
-        var fact = await theoryRepository.FindVersionAsync(record.CurrentVersionId!.Value, ct).RequiredAsync();
-        var rows = await theoryRepository.ListAttendanceAsync(fact.Id, ct);
-        var sourceState = await sourceRepository.FindStateAsync(record.LessonId, ct);
-        var current =
-            sourceState?.CurrentSnapshotId == fact.SourceSnapshotId && sourceState.Freshness == Freshness.Current;
-        return new(
-            record.Id,
-            record.Revision,
-            fact.Version,
-            fact.ConfirmedAt is null ? "Pending"
-                : current ? "Confirmed"
-                : "RevalidationRequired",
-            new(
-                fact.SchoolId,
-                fact.LessonId,
-                fact.SourceSnapshotId,
-                fact.TrainingMinutes,
-                rows.OrderBy(x => x.EnrollmentId)
-                    .Select(x => new AttendanceInput(x.EnrollmentId, x.StudentId, x.Attendance))
-                    .ToArray(),
-                fact.DurationExplanation
-            ),
-            fact.ConfirmedBy,
-            fact.ConfirmedAt,
-            current
         );
     }
 
@@ -281,7 +252,7 @@ public sealed class TheoryJournalService(
         var result = new List<TheoryRecordResult>();
         foreach (var record in records)
         {
-            result.Add(await TheoryDto(record, ct));
+            result.Add(await theoryRecordReader.ReadAsync(record, ct));
         }
 
         return result.ToArray();
@@ -308,103 +279,6 @@ public sealed class TheoryJournalService(
         }
 
         await using var transaction = await unitOfWork.BeginTransactionAsync(school, false, ct);
-        return await TheoryDto(await theoryRepository.FindAsync(id, ct).RequiredAsync(), ct);
-    }
-
-    public async Task<CommandResult<TheoryRecordResult>> ConfirmTheoryAsync(
-        Guid school,
-        Guid id,
-        long revision,
-        Guid operation,
-        LearningActor actor,
-        CancellationToken ct
-    )
-    {
-        TheoryRecordResult saved = await TheoryReadAsync(school, id, actor, ct);
-        var source = await lessonSources.FetchAsync(school, saved.Facts.LessonId, actor, ct);
-        var authority = await admission.AuthorizeAsync(school, actor, null, ct, source.InstructorId, source.GroupId);
-        authority.RequireInstructorOf(actor, source);
-        LearningRules.TeachingMinutes(source, saved.Facts.TrainingMinutes, saved.Facts.DurationExplanation);
-        var roster = await owners.RosterAsync(
-            school,
-            source.GroupId!.Value,
-            source.MembershipRevision!.Value,
-            source.ActualStart!.Value,
-            source.ActualEnd!.Value,
-            ct
-        );
-        SameRoster(saved.Facts.AttendanceRows, roster, source);
-        return await operationJournal.ExecuteAsync(
-            school,
-            operation,
-            "ConfirmTheoryRecord",
-            id,
-            new { revision },
-            actor,
-            authority,
-            async () =>
-            {
-                var record = await theoryRepository.FindAsync(id, ct).RequiredAsync();
-                if (record.Revision != revision || record.Revision != saved.Revision)
-                {
-                    throw new ConflictException(FailureReasons.RevisionConflict);
-                }
-
-                var fact = await theoryRepository.FindVersionAsync(record.CurrentVersionId!.Value, ct).RequiredAsync();
-                await lessonSources.RequireCurrentAsync(fact.SourceSnapshotId, fact.LessonId, ct);
-                if (fact.Version != saved.FactVersion || fact.SourceSnapshotId != source.Id)
-                {
-                    throw new ConflictException(FailureReasons.SourceStale);
-                }
-
-                foreach (var member in saved.Facts.AttendanceRows)
-                {
-                    await programmeReader.ResolveAsync(member.EnrollmentId, ct);
-                }
-
-                if (fact.ConfirmedAt is not null)
-                {
-                    return await TheoryDto(record, ct);
-                }
-
-                fact.ConfirmedBy = actor.UserId;
-                fact.ConfirmedAt = Now;
-                record.Revision++;
-                await readinessWithdrawal.RecordChangeAsync(
-                    school,
-                    saved.Facts.AttendanceRows.Select(x => x.EnrollmentId),
-                    actor,
-                    "THEORY_CONFIRMED",
-                    ct,
-                    InvalidationScope.ProspectiveOnly
-                );
-                await unitOfWork.SaveChangesAsync(ct);
-                return await TheoryDto(record, ct);
-            },
-            ct
-        );
-    }
-
-    private static void SameRoster(AttendanceInput[] attendance, Roster roster, LessonSourceSnapshot source)
-    {
-        if (
-            roster.SchoolId != source.SchoolId
-            || roster.GroupId != source.GroupId
-            || roster.MembershipVersion != source.MembershipRevision
-            || roster.Participants is null
-            || roster.Participants.Length == 0
-            || attendance is null
-            || attendance.Any(x => x is null || !Enum.IsDefined(x.Attendance))
-            || attendance.Select(x => x.EnrollmentId).Distinct().Count() != attendance.Length
-            || attendance.Select(x => x.StudentId).Distinct().Count() != attendance.Length
-            || roster.Participants.Select(x => x.EnrollmentId).Distinct().Count() != roster.Participants.Length
-            || !attendance
-                .Select(x => (x.EnrollmentId, x.StudentId))
-                .ToHashSet()
-                .SetEquals(roster.Participants.Select(x => (x.EnrollmentId, x.StudentId)))
-        )
-        {
-            throw new UnprocessableEntityException(FailureReasons.RosterMismatch);
-        }
+        return await theoryRecordReader.ReadAsync(await theoryRepository.FindAsync(id, ct).RequiredAsync(), ct);
     }
 }

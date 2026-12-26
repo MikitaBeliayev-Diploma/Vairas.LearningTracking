@@ -10,15 +10,6 @@ public interface IAssessmentService
         CancellationToken ct
     );
 
-    Task<CommandResult<AssessmentResponse>> CorrectAssessmentAsync(
-        Guid school,
-        Guid assessment,
-        CorrectAssessmentRequest request,
-        Guid operation,
-        LearningActor actor,
-        CancellationToken ct
-    );
-
     Task<AssessmentResponse[]> AssessmentsAsync(
         Guid school,
         Guid enrollment,

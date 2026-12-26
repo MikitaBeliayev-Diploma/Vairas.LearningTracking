@@ -5,7 +5,11 @@ using Vairas.LearningTracking.Business;
 namespace Vairas.LearningTracking.Controllers;
 
 [ApiController, Route("internal/v1")]
-public sealed class InternalController(ITrainingEvidenceService evidence, IPlanningService planning) : ControllerBase
+public sealed class InternalController(
+    ITrainingEvidenceService evidence,
+    IPlanningService planning,
+    IPlanningEvidenceService planningEvidence
+) : ControllerBase
 {
     /// <summary>Return exact current confirmed practical versions for an authorized document workload.</summary>
     [
@@ -48,7 +52,7 @@ public sealed class InternalController(ITrainingEvidenceService evidence, IPlann
     public async Task<ActionResult<AssessmentEvidence>> Assessment(
         AssessmentEvidenceRequest request,
         CancellationToken ct
-    ) => Ok(await planning.AssessmentEvidenceAsync(request, ct));
+    ) => Ok(await planningEvidence.AssessmentEvidenceAsync(request, ct));
 
     /// <summary>Report whether an additional lesson of the given kind addresses an outstanding requirement of the enrollment (US-010).</summary>
     [
@@ -58,7 +62,7 @@ public sealed class InternalController(ITrainingEvidenceService evidence, IPlann
     public async Task<ActionResult<TrainingRequirementEvidence>> Requirement(
         TrainingRequirementRequest request,
         CancellationToken ct
-    ) => Ok(await planning.RequirementAsync(request, ct));
+    ) => Ok(await planningEvidence.RequirementAsync(request, ct));
 
     /// <summary>Verify a prospective School association without circularly requiring the association itself.</summary>
     [
@@ -68,5 +72,5 @@ public sealed class InternalController(ITrainingEvidenceService evidence, IPlann
     public async Task<ActionResult<ProgrammeApplicabilityResponse>> Applicability(
         ProgrammeApplicabilityRequest request,
         CancellationToken ct
-    ) => Ok(await planning.ApplicabilityAsync(request, ct));
+    ) => Ok(await planningEvidence.ApplicabilityAsync(request, ct));
 }
