@@ -20,25 +20,7 @@ public sealed class PlanningService(
         var x = command.Inputs;
         InputRules.RequireId(x.SchoolId);
         InputRules.RequireId(command.ActorUserId);
-        if (
-            x.ProgramVersionId is not Guid programVersion
-            || x.TeacherIds is null
-            || x.TeacherIds.Length == 0
-            || x.Windows is null
-            || x.Windows.Length == 0
-            || x.PlanningStart is null
-            || x.PlanningEnd is null
-            || x.PlanningEnd < x.PlanningStart
-            || x.PlanningEnd.Value.DayNumber - x.PlanningStart.Value.DayNumber >= 90
-            || (x.EnrollmentIds?.Length ?? 0) + (x.GroupIds?.Length ?? 0) == 0
-            || x.Windows.Length > 1000
-            || x.Windows.Any(w => w is null || w.StartsAt >= w.EndsAt)
-            || (x.EnrollmentIds?.Length ?? 0) + (x.GroupIds?.Length ?? 0) > 100
-        )
-        {
-            throw new BadRequestException(FailureReasons.PlanningInputsIncomplete);
-        }
-
+        var programVersion = RequireCompleteInputs(x);
         var actor = new LearningActor(
             Guid.Empty,
             command.ActorUserId,
@@ -50,27 +32,9 @@ public sealed class PlanningService(
         );
         var authority = await admission.AuthorizeAsync(x.SchoolId, actor, null, ct);
         authority.RequireAdministrator();
-        var resources = new List<(Guid? Enrollment, Guid? Group, PlanningResources Resource)>();
-        foreach (var enrollment in (x.EnrollmentIds ?? []).Distinct().Order())
-        {
-            resources.Add(
-                (
-                    enrollment,
-                    null,
-                    await owners.ResourcesAsync(x.SchoolId, actor.UserId, enrollment, null, x.TeacherIds[0], ct)
-                )
-            );
-        }
-
-        foreach (var group in (x.GroupIds ?? []).Distinct().Order())
-        {
-            resources.Add(
-                (null, group, await owners.ResourcesAsync(x.SchoolId, actor.UserId, null, group, x.TeacherIds[0], ct))
-            );
-        }
-
-        var enrollments = resources
-            .SelectMany(r => r.Resource.Participants)
+        var subjects = await ReadSubjectsAsync(x, actor, ct);
+        var enrollments = subjects
+            .SelectMany(s => s.Resource.Participants)
             .Select(p => p.EnrollmentId)
             .Distinct()
             .Order()
@@ -89,188 +53,19 @@ public sealed class PlanningService(
         await using var transaction = await unitOfWork.BeginTransactionAsync(x.SchoolId, false, ct);
         var version = await programRepository.FindVersionAsync(programVersion, ct).RequiredAsync();
         var program = await programRepository.FindAsync(version.ProgramId, ct).RequiredAsync();
-        // AC-054: a programme version that is not legally verified, not in effect or without its journal checklist is a
-        // problem of the draft input, reported as such; 503 stays for sources that could not be read.
-        if (
-            programmeReader.FindPolicy(program, version) is null
-            || !version.LegalBasisVerified
-            || version.Status == ProgramStatus.Draft
-            || version.EffectiveFrom > Today
-            || version.EffectiveTo < Today
-        )
-        {
-            throw new UnprocessableEntityException(FailureReasons.ProgrammeVersionUnverified);
-        }
-
+        RequireVersionInEffect(program, version);
         var planning = await programRepository.ListPlanningPoliciesAsync(programVersion, ct);
-        var credits = new Dictionary<Guid, CreditState>();
-        foreach (var enrollment in enrollments)
-        {
-            var c = await creditCalculator.CalculateAsync(enrollment, ct);
-            // AC-009: a learner following another programme version is a definite problem of the draft, named as such.
-            if (c.Training.ProgramVersionId != programVersion)
-            {
-                throw new UnprocessableEntityException(FailureReasons.EnrollmentProgrammeMismatch);
-            }
-
-            if (!c.SourcesVerified)
-            {
-                throw new ServiceUnavailableException(FailureReasons.ProgrammeOrProgressUnverified);
-            }
-
-            credits.Add(enrollment, c);
-        }
-        var demands = new List<PlanningDemandDto>();
+        var credits = await ReadCreditsAsync(enrollments, programVersion, ct);
+        var demands = new PlanningDemandBuilder(x, version, planning, credits, allocations);
         var basis = new List<string>();
-        foreach (var resource in resources)
+        foreach (var subject in subjects)
         {
-            var r = resource.Resource;
-            if (r.SchoolId == x.SchoolId && r.Category != program.CategoryCode)
-            {
-                throw new UnprocessableEntityException(FailureReasons.CategoryMismatch);
-            }
-
-            if (r.SchoolId == x.SchoolId && r.Participants.Length == 0)
-            {
-                throw new UnprocessableEntityException(FailureReasons.NoEligibleParticipants);
-            }
-
-            if (r.SchoolId != x.SchoolId || r.ValidUntil <= Now || r.BranchId == Guid.Empty)
-            {
-                throw new ServiceUnavailableException(FailureReasons.InvalidResourceBasis);
-            }
-
-            foreach (
-                var kind in resource.Enrollment is null
-                    ? new[] { TrainingKind.Theory }
-                    : new[] { TrainingKind.Practical }
-            )
-            {
-                var policy = planning.SingleOrDefault(p => p.Kind == kind)
-                    ?? throw new UnprocessableEntityException(FailureReasons.PlanningPolicyRequired);
-                var residuals = r
-                    .Participants.Select(p =>
-                    {
-                        var c = credits[p.EnrollmentId];
-                        var alreadyAllocated = allocations
-                            .Items.Where(a =>
-                                a.Kind == kind
-                                && a.Status is "Scheduled" or "Completed"
-                                && (
-                                    kind == TrainingKind.Practical
-                                        ? a.EnrollmentId == p.EnrollmentId
-                                        : a.GroupId == resource.Group
-                                )
-                            )
-                            .Where(a =>
-                                !c.Practical.Any(t => t.Record.LessonId == a.LessonId && t.Eligible)
-                                && !c.Theory.Any(t => t.Record.LessonId == a.LessonId && t.Eligible)
-                            )
-                            .Sum(a => a.Minutes);
-                        return Math.Max(
-                            0,
-                            (
-                                kind == TrainingKind.Theory
-                                    ? version.RequiredTheoryMinutes - c.TheoryMinutes
-                                    : version.RequiredPracticalMinutes - c.PracticalMinutes
-                            ) - alreadyAllocated
-                        );
-                    })
-                    .Distinct()
-                    .ToArray();
-                // A group cannot silently credit or over-allocate learners with different remaining curricula.
-                if (residuals.Length != 1)
-                {
-                    throw new UnprocessableEntityException(FailureReasons.GroupDemandRequiresExplicitSplit);
-                }
-
-                var lengths = LearningRules.SplitDemand(residuals[0], policy);
-                foreach (var length in lengths.GroupBy(n => n).OrderBy(g => g.Key))
-                {
-                    var demandId = new Guid(
-                        System.Security.Cryptography.SHA256.HashData(
-                            System.Text.Encoding.UTF8.GetBytes(
-                                $"{programVersion:D}/{resource.Enrollment}/{resource.Group}/{kind}/{length.Key}"
-                            )
-                        )[..16]
-                    );
-                    var options = new List<LessonOptionDto>();
-                    foreach (var teacher in x.TeacherIds.Intersect(r.TeacherIds).Order())
-                    {
-                        foreach (var window in x.Windows.OrderBy(w => w.StartsAt))
-                        {
-                            for (
-                                var start = window.StartsAt;
-                                start.AddMinutes(length.Key) <= window.EndsAt;
-                                start = start.AddMinutes(length.Key)
-                            )
-                            {
-                                var localDate = DateOnly.FromDateTime(
-                                    TimeZoneInfo
-                                        .ConvertTime(start, TimeZoneInfo.FindSystemTimeZoneById("Europe/Vilnius"))
-                                        .DateTime
-                                );
-                                if (localDate < x.PlanningStart || localDate > x.PlanningEnd)
-                                {
-                                    continue;
-                                }
-
-                                foreach (
-                                    var vehicle in kind == TrainingKind.Practical
-                                        ? (x.VehicleIds ?? []).Select(v => (Guid?)v)
-                                        : new Guid?[] { null }
-                                )
-                                {
-                                    options.Add(
-                                        new(
-                                            x.SchoolId,
-                                            r.BranchId,
-                                            teacher,
-                                            r.Category,
-                                            start,
-                                            start.AddMinutes(length.Key),
-                                            resource.Enrollment,
-                                            resource.Enrollment is null
-                                                ? null
-                                                : r
-                                                    .Participants.Single(p => p.EnrollmentId == resource.Enrollment)
-                                                    .StudentId,
-                                            vehicle,
-                                            resource.Group
-                                        )
-                                    );
-                                    if (options.Count + demands.Sum(d => d.Options.Length) > 1000)
-                                    {
-                                        throw new UnprocessableEntityException(FailureReasons.PlanningLimitExceeded);
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (options.Count == 0)
-                    {
-                        throw new UnprocessableEntityException(FailureReasons.NoConfiguredPlacementOptions);
-                    }
-
-                    demands.Add(new(demandId, kind, length.Key, length.Count(), options.ToArray()));
-                }
-            }
-            basis.Add(
-                Wire.Save(
-                    new
-                    {
-                        resource.Enrollment,
-                        resource.Group,
-                        r.Category,
-                        r.BranchId,
-                        r.Participants,
-                        r.TeacherIds,
-                    }
-                )
-            );
+            RequireUsableResource(subject.Resource, x.SchoolId, program);
+            demands.Add(subject);
+            basis.Add(BasisOf(subject));
         }
-        if (demands.Sum(d => d.Count) > 100)
+
+        if (demands.Demands.Sum(d => d.Count) > 100)
         {
             throw new UnprocessableEntityException(FailureReasons.PlanningLimitExceeded);
         }
@@ -291,6 +86,134 @@ public sealed class PlanningService(
                 }
             )
         );
-        return new(x.SchoolId, programVersion, basisVersion, true, demands.ToArray());
+        return new(x.SchoolId, programVersion, basisVersion, true, demands.Demands.ToArray());
+    }
+
+    /// <summary>A draft names a programme version, teachers, time windows, a period of at most 90 days and whom to plan for.</summary>
+    private static Guid RequireCompleteInputs(DraftInputsDto x)
+    {
+        if (
+            x.ProgramVersionId is not Guid programVersion
+            || x.TeacherIds is null
+            || x.TeacherIds.Length == 0
+            || x.Windows is null
+            || x.Windows.Length == 0
+            || x.PlanningStart is null
+            || x.PlanningEnd is null
+            || x.PlanningEnd < x.PlanningStart
+            || x.PlanningEnd.Value.DayNumber - x.PlanningStart.Value.DayNumber >= 90
+            || (x.EnrollmentIds?.Length ?? 0) + (x.GroupIds?.Length ?? 0) == 0
+            || x.Windows.Length > 1000
+            || x.Windows.Any(w => w is null || w.StartsAt >= w.EndsAt)
+            || (x.EnrollmentIds?.Length ?? 0) + (x.GroupIds?.Length ?? 0) > 100
+        )
+        {
+            throw new BadRequestException(FailureReasons.PlanningInputsIncomplete);
+        }
+
+        return programVersion;
+    }
+
+    /// <summary>Learners first, then groups, each in the order of their identifiers: the basis hash depends on the order.</summary>
+    private async Task<List<PlanningSubject>> ReadSubjectsAsync(
+        DraftInputsDto x,
+        LearningActor actor,
+        CancellationToken ct
+    )
+    {
+        var teacher = x.TeacherIds![0];
+        var subjects = new List<PlanningSubject>();
+        foreach (var enrollment in (x.EnrollmentIds ?? []).Distinct().Order())
+        {
+            var resource = await owners.ResourcesAsync(x.SchoolId, actor.UserId, enrollment, null, teacher, ct);
+            subjects.Add(new(enrollment, null, resource));
+        }
+
+        foreach (var group in (x.GroupIds ?? []).Distinct().Order())
+        {
+            var resource = await owners.ResourcesAsync(x.SchoolId, actor.UserId, null, group, teacher, ct);
+            subjects.Add(new(null, group, resource));
+        }
+
+        return subjects;
+    }
+
+    /// <summary>
+    /// AC-054: a programme version that is not legally verified, not in effect or without its journal checklist is a
+    /// problem of the draft input, reported as such; 503 stays for sources that could not be read.
+    /// </summary>
+    private void RequireVersionInEffect(TrainingProgram program, TrainingProgramVersion version)
+    {
+        if (
+            programmeReader.FindPolicy(program, version) is null
+            || !version.LegalBasisVerified
+            || version.Status == ProgramStatus.Draft
+            || version.EffectiveFrom > Today
+            || version.EffectiveTo < Today
+        )
+        {
+            throw new UnprocessableEntityException(FailureReasons.ProgrammeVersionUnverified);
+        }
+    }
+
+    private async Task<Dictionary<Guid, CreditState>> ReadCreditsAsync(
+        Guid[] enrollments,
+        Guid programVersion,
+        CancellationToken ct
+    )
+    {
+        var credits = new Dictionary<Guid, CreditState>();
+        foreach (var enrollment in enrollments)
+        {
+            var c = await creditCalculator.CalculateAsync(enrollment, ct);
+            // AC-009: a learner following another programme version is a definite problem of the draft, named as such.
+            if (c.Training.ProgramVersionId != programVersion)
+            {
+                throw new UnprocessableEntityException(FailureReasons.EnrollmentProgrammeMismatch);
+            }
+
+            if (!c.SourcesVerified)
+            {
+                throw new ServiceUnavailableException(FailureReasons.ProgrammeOrProgressUnverified);
+            }
+
+            credits.Add(enrollment, c);
+        }
+
+        return credits;
+    }
+
+    private void RequireUsableResource(PlanningResources r, Guid schoolId, TrainingProgram program)
+    {
+        if (r.SchoolId == schoolId && r.Category != program.CategoryCode)
+        {
+            throw new UnprocessableEntityException(FailureReasons.CategoryMismatch);
+        }
+
+        if (r.SchoolId == schoolId && r.Participants.Length == 0)
+        {
+            throw new UnprocessableEntityException(FailureReasons.NoEligibleParticipants);
+        }
+
+        if (r.SchoolId != schoolId || r.ValidUntil <= Now || r.BranchId == Guid.Empty)
+        {
+            throw new ServiceUnavailableException(FailureReasons.InvalidResourceBasis);
+        }
+    }
+
+    private static string BasisOf(PlanningSubject subject)
+    {
+        var r = subject.Resource;
+        return Wire.Save(
+            new
+            {
+                subject.Enrollment,
+                subject.Group,
+                r.Category,
+                r.BranchId,
+                r.Participants,
+                r.TeacherIds,
+            }
+        );
     }
 }
