@@ -54,121 +54,7 @@ public sealed class AssessmentService(
             command,
             actor,
             authority,
-            async () =>
-            {
-                var (training, _, programme, _) = await programmeReader.ResolveAsync(command.EnrollmentId, ct);
-                var definition = await programRepository
-                    .FindDefinitionVersionAsync(command.AssessmentDefinitionVersionId, ct)
-                    .RequiredAsync();
-                if (definition.ProgramVersionId != programme.Id || command.AssessedAt < training.CreatedAt)
-                {
-                    throw new UnprocessableEntityException(FailureReasons.AssessmentProgrammeMismatch);
-                }
-
-                definition.RequireMark(command.Mark);
-                ReadinessDecision? decision = null;
-                if (definition.Stage == AssessmentStage.Final)
-                {
-                    if (command.ReadinessDecisionId is not Guid decisionId)
-                    {
-                        throw new UnprocessableEntityException(FailureReasons.CurrentReadinessApprovalRequired);
-                    }
-
-                    decision = await readinessRepository.FindDecisionAsync(decisionId, ct).RequiredAsync();
-                    var root = await readinessRepository.FindAsync(decision.ReadinessId, ct).RequiredAsync();
-                    var evaluation = await readinessRepository
-                        .FindEvaluationAsync(decision.EvaluationId, ct)
-                        .RequiredAsync();
-                    var c = await creditCalculator.CalculateAsync(command.EnrollmentId, ct);
-                    if (
-                        decision.EnrollmentId != training.Id
-                        || root.DefinitionVersionId != definition.Id
-                        || root.CurrentDecisionId != decision.Id
-                        || decision.Decision != Decision.Approved
-                        || decision.InvalidatedAt is not null
-                        || decision.DecidedAt > command.AssessedAt
-                        || evaluation.DependencyRevision != training.DependencyRevision
-                        || !c.SourcesVerified
-                        || ReadinessRules
-                            .Evaluate(c, await programRepository.ListRequirementsOfDefinitionAsync(definition.Id, ct))
-                            .Any(x => x.Status != FormalStatus.Satisfied)
-                    )
-                    {
-                        throw new UnprocessableEntityException(FailureReasons.CurrentReadinessApprovalRequired);
-                    }
-                }
-                else if (command.ReadinessDecisionId is not null)
-                {
-                    throw new UnprocessableEntityException(FailureReasons.MidtermHasNoFinalReadiness);
-                }
-
-                var attempts = await assessmentRepository.ListAttemptsAsync(training.Id, definition.Id, ct);
-                var attempt = new Assessment
-                {
-                    Id = Guid.NewGuid(),
-                    SchoolId = command.SchoolId,
-                    EnrollmentId = training.Id,
-                    ProgramVersionId = programme.Id,
-                    DefinitionVersionId = definition.Id,
-                    AttemptNumber = attempts.Count == 0 ? 1 : attempts.Max(x => x.AttemptNumber) + 1,
-                    AppointmentId = command.AppointmentId,
-                    Revision = 1,
-                };
-                if (
-                    command.AppointmentId is Guid appointment
-                    && await assessmentRepository.FindByAppointmentAsync(appointment, ct) is not null
-                )
-                {
-                    throw new ConflictException(FailureReasons.AppointmentAlreadyRecorded);
-                }
-
-                assessmentRepository.Add(attempt);
-                var result = new AssessmentResultVersion
-                {
-                    Id = Guid.NewGuid(),
-                    SchoolId = command.SchoolId,
-                    AssessmentId = attempt.Id,
-                    EnrollmentId = training.Id,
-                    DefinitionVersionId = definition.Id,
-                    Version = 1,
-                    CommandId = operation,
-                    Status = ResultStatus.Recorded,
-                    AssessorId = actor.TeacherId.Value,
-                    AssessedAt = command.AssessedAt.ToUniversalTime(),
-                    RecordedBy = actor.UserId,
-                    RecordedAt = LearningTime.NotBefore(Now, command.AssessedAt.ToUniversalTime()),
-                    Mark = command.Mark,
-                    Outcome = command.Mark >= definition.PassingMark ? Outcome.Passed : Outcome.Failed,
-                    ReadinessId = decision?.ReadinessId,
-                    ReadinessDecisionId = decision?.Id,
-                    Comment = command.Comment,
-                };
-                assessmentRepository.Add(result);
-                await topicMarks.RecordAsync(definition, result, command.TopicMarks, ct);
-                await readinessWithdrawal.RecordChangeAsync(
-                    command.SchoolId,
-                    [training.Id],
-                    actor,
-                    "ASSESSMENT_RESULT_RECORDED",
-                    ct,
-                    InvalidationScope.ProspectiveOnly,
-                    preserveDecision: decision?.Id
-                );
-                outboxRepository.Add(
-                    LearningEvents.Create(
-                        command.SchoolId,
-                        attempt.Id,
-                        attempt.Revision,
-                        result.Outcome == Outcome.Passed
-                            ? LearningEventTypes.AssessmentPassed
-                            : LearningEventTypes.AssessmentFailed,
-                        new AssessmentCompletedEvent(command.SchoolId, training.Id, attempt.Id, result.AssessedAt),
-                        actor,
-                        Now
-                    )
-                );
-                return AssessmentMappings.ToDto(attempt, result, decision);
-            },
+            () => RecordAsync(command, operation, actor, ct),
             ct
         );
     }
@@ -260,5 +146,153 @@ public sealed class AssessmentService(
                     .ToArray()
             ))
             .ToArray();
+    }
+
+    private async Task<AssessmentDto> RecordAsync(
+        RecordAssessmentResultCommand command,
+        Guid operation,
+        LearningActor actor,
+        CancellationToken ct
+    )
+    {
+        var (training, _, programme, _) = await programmeReader.ResolveAsync(command.EnrollmentId, ct);
+        var definition = await programRepository
+            .FindDefinitionVersionAsync(command.AssessmentDefinitionVersionId, ct)
+            .RequiredAsync();
+        if (definition.ProgramVersionId != programme.Id || command.AssessedAt < training.CreatedAt)
+        {
+            throw new UnprocessableEntityException(FailureReasons.AssessmentProgrammeMismatch);
+        }
+
+        definition.RequireMark(command.Mark);
+        var decision = await ApprovalOfAsync(command, training, definition, ct);
+        var attempt = await AddAttemptAsync(command, training, definition, ct);
+        var result = new AssessmentResultVersion
+        {
+            Id = Guid.NewGuid(),
+            SchoolId = command.SchoolId,
+            AssessmentId = attempt.Id,
+            EnrollmentId = training.Id,
+            DefinitionVersionId = definition.Id,
+            Version = 1,
+            CommandId = operation,
+            Status = ResultStatus.Recorded,
+            AssessorId = actor.TeacherId!.Value,
+            AssessedAt = command.AssessedAt.ToUniversalTime(),
+            RecordedBy = actor.UserId,
+            RecordedAt = LearningTime.NotBefore(Now, command.AssessedAt.ToUniversalTime()),
+            Mark = command.Mark,
+            Outcome = command.Mark >= definition.PassingMark ? Outcome.Passed : Outcome.Failed,
+            ReadinessId = decision?.ReadinessId,
+            ReadinessDecisionId = decision?.Id,
+            Comment = command.Comment,
+        };
+        assessmentRepository.Add(result);
+        await topicMarks.RecordAsync(definition, result, command.TopicMarks, ct);
+        await readinessWithdrawal.RecordChangeAsync(
+            command.SchoolId,
+            [training.Id],
+            actor,
+            "ASSESSMENT_RESULT_RECORDED",
+            ct,
+            InvalidationScope.ProspectiveOnly,
+            preserveDecision: decision?.Id
+        );
+        outboxRepository.Add(
+            LearningEvents.Create(
+                command.SchoolId,
+                attempt.Id,
+                attempt.Revision,
+                result.Outcome == Outcome.Passed
+                    ? LearningEventTypes.AssessmentPassed
+                    : LearningEventTypes.AssessmentFailed,
+                new AssessmentCompletedEvent(command.SchoolId, training.Id, attempt.Id, result.AssessedAt),
+                actor,
+                Now
+            )
+        );
+        return AssessmentMappings.ToDto(attempt, result, decision);
+    }
+
+    /// <summary>
+    /// A final assessment is held under the current approval of readiness, given before the assessment on evidence
+    /// that still holds. A midterm assessment names no approval.
+    /// </summary>
+    private async Task<ReadinessDecision?> ApprovalOfAsync(
+        RecordAssessmentResultCommand command,
+        StudentTraining training,
+        AssessmentDefinitionVersion definition,
+        CancellationToken ct
+    )
+    {
+        if (definition.Stage != AssessmentStage.Final)
+        {
+            if (command.ReadinessDecisionId is not null)
+            {
+                throw new UnprocessableEntityException(FailureReasons.MidtermHasNoFinalReadiness);
+            }
+
+            return null;
+        }
+
+        if (command.ReadinessDecisionId is not Guid decisionId)
+        {
+            throw new UnprocessableEntityException(FailureReasons.CurrentReadinessApprovalRequired);
+        }
+
+        var decision = await readinessRepository.FindDecisionAsync(decisionId, ct).RequiredAsync();
+        var root = await readinessRepository.FindAsync(decision.ReadinessId, ct).RequiredAsync();
+        var evaluation = await readinessRepository.FindEvaluationAsync(decision.EvaluationId, ct).RequiredAsync();
+        var c = await creditCalculator.CalculateAsync(command.EnrollmentId, ct);
+        if (
+            decision.EnrollmentId != training.Id
+            || root.DefinitionVersionId != definition.Id
+            || root.CurrentDecisionId != decision.Id
+            || decision.Decision != Decision.Approved
+            || decision.InvalidatedAt is not null
+            || decision.DecidedAt > command.AssessedAt
+            || evaluation.DependencyRevision != training.DependencyRevision
+            || !c.SourcesVerified
+            || ReadinessRules
+                .Evaluate(c, await programRepository.ListRequirementsOfDefinitionAsync(definition.Id, ct))
+                .Any(x => x.Status != FormalStatus.Satisfied)
+        )
+        {
+            throw new UnprocessableEntityException(FailureReasons.CurrentReadinessApprovalRequired);
+        }
+
+        return decision;
+    }
+
+    /// <summary>Each performed assessment is a new attempt; an appointment is recorded once.</summary>
+    private async Task<Assessment> AddAttemptAsync(
+        RecordAssessmentResultCommand command,
+        StudentTraining training,
+        AssessmentDefinitionVersion definition,
+        CancellationToken ct
+    )
+    {
+        var attempts = await assessmentRepository.ListAttemptsAsync(training.Id, definition.Id, ct);
+        var attempt = new Assessment
+        {
+            Id = Guid.NewGuid(),
+            SchoolId = command.SchoolId,
+            EnrollmentId = training.Id,
+            ProgramVersionId = definition.ProgramVersionId,
+            DefinitionVersionId = definition.Id,
+            AttemptNumber = attempts.Count == 0 ? 1 : attempts.Max(x => x.AttemptNumber) + 1,
+            AppointmentId = command.AppointmentId,
+            Revision = 1,
+        };
+        if (
+            command.AppointmentId is Guid appointment
+            && await assessmentRepository.FindByAppointmentAsync(appointment, ct) is not null
+        )
+        {
+            throw new ConflictException(FailureReasons.AppointmentAlreadyRecorded);
+        }
+
+        assessmentRepository.Add(attempt);
+        return attempt;
     }
 }

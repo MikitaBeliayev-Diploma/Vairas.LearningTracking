@@ -77,24 +77,10 @@ public sealed class LessonSourceService(
         {
             if (state is not null)
             {
-                state.Hold(SourceChangeReasons.RevisionConflict);
-                await readinessWithdrawal.RecordChangeAsync(
-                    school,
-                    await SourceEnrollments(previous!, ct),
-                    actor,
-                    SourceChangeReasons.RevisionConflict,
-                    ct
-                );
-                auditTrail.Record(
-                    school,
-                    actor,
-                    "SourceHeld",
-                    lesson,
-                    source: previous!.Id,
-                    reason: SourceChangeReasons.RevisionConflict
-                );
+                await HoldAsync(school, state, previous!, actor, ct);
                 await transaction.CommitAsync(ct);
             }
+
             throw new ServiceUnavailableException(FailureReasons.SourceReconciliationRequired);
         }
         if (previous is not null && incoming.LessonRevision == previous.LessonRevision)
@@ -108,34 +94,7 @@ public sealed class LessonSourceService(
             await transaction.CommitAsync(ct);
             return previous;
         }
-        sourceRepository.Add(source);
-        if (state is null)
-        {
-            state = new LessonSourceState
-            {
-                Id = Guid.NewGuid(),
-                SchoolId = school,
-                LessonId = lesson,
-                CurrentSnapshotId = source.Id,
-            };
-            sourceRepository.Add(state);
-        }
-        state.Follow(source.Id, Now);
-        var affected = await SourceEnrollments(source, ct);
-        if (previous is not null)
-        {
-            affected = affected.Concat(await SourceEnrollments(previous, ct)).Distinct().ToArray();
-        }
-        // A lesson seen for the first time carries no record yet, so it changes no confirmed fact (AC-067).
-        await readinessWithdrawal.RecordChangeAsync(
-            school,
-            affected,
-            actor,
-            SourceChangeReasons.SchedulingSourceChanged,
-            ct,
-            material: previous is not null
-        );
-        auditTrail.Record(school, actor, "SourceReconciled", lesson, source: source.Id);
+        await FollowAsync(state, source, previous, actor, ct);
         if (message is not null)
         {
             inboxJournal.Accept(message);
@@ -143,6 +102,74 @@ public sealed class LessonSourceService(
 
         await transaction.CommitAsync(ct);
         return source;
+    }
+
+    /// <summary>A second body under a known revision, or a malformed one, stops the lesson from being credited.</summary>
+    private async Task HoldAsync(
+        Guid school,
+        LessonSourceState state,
+        LessonSourceSnapshot previous,
+        LearningActor actor,
+        CancellationToken ct
+    )
+    {
+        state.Hold(SourceChangeReasons.RevisionConflict);
+        await readinessWithdrawal.RecordChangeAsync(
+            school,
+            await SourceEnrollments(previous, ct),
+            actor,
+            SourceChangeReasons.RevisionConflict,
+            ct
+        );
+        auditTrail.Record(
+            school,
+            actor,
+            "SourceHeld",
+            state.LessonId,
+            source: previous.Id,
+            reason: SourceChangeReasons.RevisionConflict
+        );
+    }
+
+    /// <summary>A newer revision becomes the current source of the lesson for everyone it concerned or concerns.</summary>
+    private async Task FollowAsync(
+        LessonSourceState? state,
+        LessonSourceSnapshot source,
+        LessonSourceSnapshot? previous,
+        LearningActor actor,
+        CancellationToken ct
+    )
+    {
+        sourceRepository.Add(source);
+        if (state is null)
+        {
+            state = new LessonSourceState
+            {
+                Id = Guid.NewGuid(),
+                SchoolId = source.SchoolId,
+                LessonId = source.LessonId,
+                CurrentSnapshotId = source.Id,
+            };
+            sourceRepository.Add(state);
+        }
+
+        state.Follow(source.Id, Now);
+        var affected = await SourceEnrollments(source, ct);
+        if (previous is not null)
+        {
+            affected = affected.Concat(await SourceEnrollments(previous, ct)).Distinct().ToArray();
+        }
+
+        // A lesson seen for the first time carries no record yet, so it changes no confirmed fact (AC-067).
+        await readinessWithdrawal.RecordChangeAsync(
+            source.SchoolId,
+            affected,
+            actor,
+            SourceChangeReasons.SchedulingSourceChanged,
+            ct,
+            material: previous is not null
+        );
+        auditTrail.Record(source.SchoolId, actor, "SourceReconciled", source.LessonId, source: source.Id);
     }
 
     private async Task MarkUnavailable(Guid school, Guid lesson, LearningActor actor, CancellationToken ct)

@@ -36,96 +36,12 @@ public sealed class DocumentEvidenceService(
         var rows = new List<DocumentEvidenceRowDto>();
         foreach (var item in (await evidenceRepository.ListItemsAsync(snapshotId, enrollment, ct)).OrderBy(x => x.Id))
         {
-            if (item.PracticalRecordVersionId is Guid practical)
+            if (await RowOfAsync(item, snapshot, ct) is { } row)
             {
-                var v = await practicalRepository.FindVersionAsync(practical, ct).RequiredAsync();
-                var source = await sourceRepository.FindSnapshotAsync(v.SourceSnapshotId, ct).RequiredAsync();
-                var links = await practicalRepository.ListTopicsAsync(v.Id, ct);
-                var topicIds = links.Select(x => x.TopicId).ToArray();
-                var topics = (await programRepository.ListTopicsByIdsAsync(topicIds, ct))
-                    .OrderBy(x => x.TopicKey)
-                    .Select(x => x.TopicKey)
-                    .ToArray();
-                var confirmations = (await practicalRepository.ListResponsesOfVersionAsync(v.Id, ct))
-                    .Where(x => x.Sequence <= item.RecordResponseSequence)
-                    .OrderBy(x => x.Sequence)
-                    .Select(x => $"{x.ActorRole}:{x.Response}:{x.ActorId:D}:{x.RespondedAt:O}")
-                    .ToArray();
-                rows.Add(
-                    new(
-                        "Practical",
-                        item.Id,
-                        item.LessonId,
-                        item.ObservedState,
-                        item.CreditedMinutesAtSnapshot ?? 0,
-                        source.ActualStart,
-                        source.ActualEnd,
-                        v.DistanceKm,
-                        topics,
-                        confirmations,
-                        null,
-                        null,
-                        null,
-                        v.Id,
-                        source.Id
-                    )
-                );
-            }
-            else if (item.TheoryAttendanceId is Guid theory)
-            {
-                var attendance = await theoryRepository.FindAttendanceAsync(theory, ct).RequiredAsync();
-                if (attendance.EnrollmentId != enrollment)
-                {
-                    throw new ServiceUnavailableException(FailureReasons.EvidenceOwnerMismatch);
-                }
-
-                var v = await theoryRepository.FindVersionAsync(attendance.RecordVersionId, ct).RequiredAsync();
-                var source = await sourceRepository.FindSnapshotAsync(v.SourceSnapshotId, ct).RequiredAsync();
-                rows.Add(
-                    new(
-                        "Theory",
-                        item.Id,
-                        item.LessonId,
-                        item.ObservedState,
-                        item.CreditedMinutesAtSnapshot ?? 0,
-                        source.ActualStart,
-                        source.ActualEnd,
-                        null,
-                        [],
-                        v.ConfirmedAt is not null && v.ConfirmedAt <= snapshot.PreparedAt
-                            ? [$"Teacher:Confirm:{v.ConfirmedBy}:{v.ConfirmedAt:O}"]
-                            : [],
-                        null,
-                        null,
-                        null,
-                        v.Id,
-                        source.Id
-                    )
-                );
-            }
-            else if (item.ResultVersionId is Guid result)
-            {
-                var v = await assessmentRepository.FindResultVersionAsync(result, ct).RequiredAsync();
-                rows.Add(
-                    new(
-                        "Assessment",
-                        item.Id,
-                        null,
-                        item.ObservedState,
-                        0,
-                        null,
-                        null,
-                        null,
-                        [],
-                        [],
-                        v.Outcome.ToString(),
-                        v.Mark,
-                        v.AssessedAt,
-                        v.Id
-                    )
-                );
+                rows.Add(row);
             }
         }
+
         var checks = (await evidenceRepository.ListChecksAsync(snapshotId, ct))
             .OrderBy(x => x.CheckCode)
             .ThenBy(x => x.FieldCode)
@@ -185,5 +101,130 @@ public sealed class DocumentEvidenceService(
 
         await using var transaction = await unitOfWork.BeginTransactionAsync(school, false, ct);
         return (await trainingRepository.FindAsync(enrollment, ct).RequiredAsync()).DependencyRevision;
+    }
+
+    /// <summary>One row of the document for a lesson record or an assessment result the snapshot observed.</summary>
+    private async Task<DocumentEvidenceRowDto?> RowOfAsync(
+        TrainingEvidenceItem item,
+        TrainingEvidenceSnapshot snapshot,
+        CancellationToken ct
+    )
+    {
+        if (item.PracticalRecordVersionId is Guid practical)
+        {
+            return await PracticalRowAsync(item, practical, ct);
+        }
+
+        if (item.TheoryAttendanceId is Guid theory)
+        {
+            return await TheoryRowAsync(item, theory, snapshot, ct);
+        }
+
+        if (item.ResultVersionId is Guid result)
+        {
+            return await AssessmentRowAsync(item, result, ct);
+        }
+
+        return null;
+    }
+
+    /// <summary>The practical record as it stood at preparation: answers given later are left out.</summary>
+    private async Task<DocumentEvidenceRowDto> PracticalRowAsync(
+        TrainingEvidenceItem item,
+        Guid versionId,
+        CancellationToken ct
+    )
+    {
+        var v = await practicalRepository.FindVersionAsync(versionId, ct).RequiredAsync();
+        var source = await sourceRepository.FindSnapshotAsync(v.SourceSnapshotId, ct).RequiredAsync();
+        var links = await practicalRepository.ListTopicsAsync(v.Id, ct);
+        var topicIds = links.Select(x => x.TopicId).ToArray();
+        var topics = (await programRepository.ListTopicsByIdsAsync(topicIds, ct))
+            .OrderBy(x => x.TopicKey)
+            .Select(x => x.TopicKey)
+            .ToArray();
+        var confirmations = (await practicalRepository.ListResponsesOfVersionAsync(v.Id, ct))
+            .Where(x => x.Sequence <= item.RecordResponseSequence)
+            .OrderBy(x => x.Sequence)
+            .Select(x => $"{x.ActorRole}:{x.Response}:{x.ActorId:D}:{x.RespondedAt:O}")
+            .ToArray();
+        return new(
+            "Practical",
+            item.Id,
+            item.LessonId,
+            item.ObservedState,
+            item.CreditedMinutesAtSnapshot ?? 0,
+            source.ActualStart,
+            source.ActualEnd,
+            v.DistanceKm,
+            topics,
+            confirmations,
+            null,
+            null,
+            null,
+            v.Id,
+            source.Id
+        );
+    }
+
+    private async Task<DocumentEvidenceRowDto> TheoryRowAsync(
+        TrainingEvidenceItem item,
+        Guid attendanceId,
+        TrainingEvidenceSnapshot snapshot,
+        CancellationToken ct
+    )
+    {
+        var attendance = await theoryRepository.FindAttendanceAsync(attendanceId, ct).RequiredAsync();
+        if (attendance.EnrollmentId != snapshot.EnrollmentId)
+        {
+            throw new ServiceUnavailableException(FailureReasons.EvidenceOwnerMismatch);
+        }
+
+        var v = await theoryRepository.FindVersionAsync(attendance.RecordVersionId, ct).RequiredAsync();
+        var source = await sourceRepository.FindSnapshotAsync(v.SourceSnapshotId, ct).RequiredAsync();
+        return new(
+            "Theory",
+            item.Id,
+            item.LessonId,
+            item.ObservedState,
+            item.CreditedMinutesAtSnapshot ?? 0,
+            source.ActualStart,
+            source.ActualEnd,
+            null,
+            [],
+            v.ConfirmedAt is not null && v.ConfirmedAt <= snapshot.PreparedAt
+                ? [$"Teacher:Confirm:{v.ConfirmedBy}:{v.ConfirmedAt:O}"]
+                : [],
+            null,
+            null,
+            null,
+            v.Id,
+            source.Id
+        );
+    }
+
+    private async Task<DocumentEvidenceRowDto> AssessmentRowAsync(
+        TrainingEvidenceItem item,
+        Guid resultVersionId,
+        CancellationToken ct
+    )
+    {
+        var v = await assessmentRepository.FindResultVersionAsync(resultVersionId, ct).RequiredAsync();
+        return new(
+            "Assessment",
+            item.Id,
+            null,
+            item.ObservedState,
+            0,
+            null,
+            null,
+            null,
+            [],
+            [],
+            v.Outcome.ToString(),
+            v.Mark,
+            v.AssessedAt,
+            v.Id
+        );
     }
 }

@@ -24,30 +24,7 @@ public sealed class TheoryJournalService(
         CancellationToken ct
     )
     {
-        InputRules.RequireId(facts.LessonId);
-        InputRules.RequireId(facts.SourceSnapshotId);
-        if (
-            facts.AttendanceRows is null
-            || facts.AttendanceRows.Length is 0 or > 1000
-            || facts.AttendanceRows.Any(x => x is null)
-        )
-        {
-            throw new BadRequestException(FailureReasons.ValidationFailed);
-        }
-
-        if (id is not null)
-        {
-            InputRules.RequireText(facts.CorrectionReason);
-            if (facts.ExpectedRevision is null)
-            {
-                throw new BadRequestException(FailureReasons.ValidationFailed);
-            }
-        }
-        else if (facts.ExpectedRevision is not null || facts.CorrectionReason is not null)
-        {
-            throw new BadRequestException(FailureReasons.ValidationFailed);
-        }
-
+        RequireValidFacts(id, facts);
         facts = facts with { AttendanceRows = facts.AttendanceRows.OrderBy(x => x.EnrollmentId).ToArray() };
         var incoming = await owners.SourceAsync(facts.SchoolId, facts.LessonId, ct);
         var authority = await admission.AuthorizeAsync(
@@ -83,97 +60,7 @@ public sealed class TheoryJournalService(
             facts,
             actor,
             authority,
-            async () =>
-            {
-                var verified = await lessonSources.RequireCurrentAsync(facts.SourceSnapshotId, facts.LessonId, ct);
-                if (!LearningRules.SameSource(verified, source))
-                {
-                    throw new ConflictException(FailureReasons.SourceStale);
-                }
-
-                foreach (var member in facts.AttendanceRows)
-                {
-                    var (training, _, _, _) = await programmeReader.ResolveAsync(member.EnrollmentId, ct);
-                    if (training.StudentId != member.StudentId)
-                    {
-                        throw new UnprocessableEntityException(FailureReasons.RosterStudentMismatch);
-                    }
-                }
-                TheoryTrainingRecord record;
-                if (id is Guid existing)
-                {
-                    record = await theoryRepository.FindAsync(existing, ct).RequiredAsync();
-                    if (record.LessonId != facts.LessonId)
-                    {
-                        throw new UnprocessableEntityException(FailureReasons.RecordIdentityImmutable);
-                    }
-
-                    if (record.Revision != facts.ExpectedRevision)
-                    {
-                        throw new ConflictException(FailureReasons.RevisionConflict);
-                    }
-                }
-                else
-                {
-                    if (await theoryRepository.FindByLessonAsync(facts.LessonId, ct) is not null)
-                    {
-                        throw new ConflictException(FailureReasons.TheoryRecordExists);
-                    }
-
-                    record = new TheoryTrainingRecord
-                    {
-                        Id = Guid.NewGuid(),
-                        SchoolId = facts.SchoolId,
-                        LessonId = facts.LessonId,
-                    };
-                    theoryRepository.Add(record);
-                }
-                var old = record.CurrentVersionId is Guid previous
-                    ? await theoryRepository.FindVersionAsync(previous, ct).RequiredAsync()
-                    : null;
-                var fact = new TheoryRecordVersion
-                {
-                    Id = Guid.NewGuid(),
-                    SchoolId = facts.SchoolId,
-                    RecordId = record.Id,
-                    LessonId = record.LessonId,
-                    Version = (old?.Version ?? 0) + 1,
-                    SourceSnapshotId = verified.Id,
-                    TrainingMinutes = facts.TrainingMinutes,
-                    DurationExplanation = facts.DurationExplanation,
-                    Validation = Validation.Valid,
-                    CreatedBy = actor.UserId,
-                    CreatedAt = Now,
-                    CorrectionReason = facts.CorrectionReason,
-                };
-                theoryRepository.Add(fact);
-                foreach (var member in facts.AttendanceRows)
-                {
-                    theoryRepository.Add(
-                        new TheoryAttendance
-                        {
-                            Id = Guid.NewGuid(),
-                            SchoolId = facts.SchoolId,
-                            RecordVersionId = fact.Id,
-                            EnrollmentId = member.EnrollmentId,
-                            StudentId = member.StudentId,
-                            Attendance = member.Attendance,
-                        }
-                    );
-                }
-
-                record.Revise(fact.Id);
-                await readinessWithdrawal.RecordChangeAsync(
-                    facts.SchoolId,
-                    facts.AttendanceRows.Select(x => x.EnrollmentId),
-                    actor,
-                    "THEORY_VERSION_CHANGED",
-                    ct,
-                    old is null ? InvalidationScope.ProspectiveOnly : InvalidationScope.HistoricalReviewRequired
-                );
-                await unitOfWork.SaveChangesAsync(ct);
-                return await theoryRecordReader.ReadAsync(record, ct);
-            },
+            () => WriteAsync(id, facts, source, actor, ct),
             ct
         );
     }
@@ -279,5 +166,152 @@ public sealed class TheoryJournalService(
 
         await using var transaction = await unitOfWork.BeginTransactionAsync(school, false, ct);
         return await theoryRecordReader.ReadAsync(await theoryRepository.FindAsync(id, ct).RequiredAsync(), ct);
+    }
+
+    private static void RequireValidFacts(Guid? id, TheoryFactsDto facts)
+    {
+        InputRules.RequireId(facts.LessonId);
+        InputRules.RequireId(facts.SourceSnapshotId);
+        if (
+            facts.AttendanceRows is null
+            || facts.AttendanceRows.Length is 0 or > 1000
+            || facts.AttendanceRows.Any(x => x is null)
+        )
+        {
+            throw new BadRequestException(FailureReasons.ValidationFailed);
+        }
+
+        if (id is not null)
+        {
+            InputRules.RequireText(facts.CorrectionReason);
+            if (facts.ExpectedRevision is null)
+            {
+                throw new BadRequestException(FailureReasons.ValidationFailed);
+            }
+        }
+        else if (facts.ExpectedRevision is not null || facts.CorrectionReason is not null)
+        {
+            throw new BadRequestException(FailureReasons.ValidationFailed);
+        }
+    }
+
+    private async Task<TheoryRecordDto> WriteAsync(
+        Guid? id,
+        TheoryFactsDto facts,
+        LessonSourceSnapshot source,
+        LearningActor actor,
+        CancellationToken ct
+    )
+    {
+        var verified = await lessonSources.RequireCurrentAsync(facts.SourceSnapshotId, facts.LessonId, ct);
+        if (!LearningRules.SameSource(verified, source))
+        {
+            throw new ConflictException(FailureReasons.SourceStale);
+        }
+
+        foreach (var member in facts.AttendanceRows)
+        {
+            var (training, _, _, _) = await programmeReader.ResolveAsync(member.EnrollmentId, ct);
+            if (training.StudentId != member.StudentId)
+            {
+                throw new UnprocessableEntityException(FailureReasons.RosterStudentMismatch);
+            }
+        }
+
+        var record = id is Guid existing
+            ? await RecordToReviseAsync(existing, facts, ct)
+            : await NewRecordAsync(facts, ct);
+        var old = record.CurrentVersionId is Guid previous
+            ? await theoryRepository.FindVersionAsync(previous, ct).RequiredAsync()
+            : null;
+        var fact = AddVersion(record, old, facts, verified, actor);
+        record.Revise(fact.Id);
+        await readinessWithdrawal.RecordChangeAsync(
+            facts.SchoolId,
+            facts.AttendanceRows.Select(x => x.EnrollmentId),
+            actor,
+            "THEORY_VERSION_CHANGED",
+            ct,
+            old is null ? InvalidationScope.ProspectiveOnly : InvalidationScope.HistoricalReviewRequired
+        );
+        await unitOfWork.SaveChangesAsync(ct);
+        return await theoryRecordReader.ReadAsync(record, ct);
+    }
+
+    /// <summary>A correction keeps the lesson of its record and names the revision it was made against.</summary>
+    private async Task<TheoryTrainingRecord> RecordToReviseAsync(Guid id, TheoryFactsDto facts, CancellationToken ct)
+    {
+        var record = await theoryRepository.FindAsync(id, ct).RequiredAsync();
+        if (record.LessonId != facts.LessonId)
+        {
+            throw new UnprocessableEntityException(FailureReasons.RecordIdentityImmutable);
+        }
+
+        if (record.Revision != facts.ExpectedRevision)
+        {
+            throw new ConflictException(FailureReasons.RevisionConflict);
+        }
+
+        return record;
+    }
+
+    /// <summary>A lesson has one theory record; what changes later is its version.</summary>
+    private async Task<TheoryTrainingRecord> NewRecordAsync(TheoryFactsDto facts, CancellationToken ct)
+    {
+        if (await theoryRepository.FindByLessonAsync(facts.LessonId, ct) is not null)
+        {
+            throw new ConflictException(FailureReasons.TheoryRecordExists);
+        }
+
+        var record = new TheoryTrainingRecord
+        {
+            Id = Guid.NewGuid(),
+            SchoolId = facts.SchoolId,
+            LessonId = facts.LessonId,
+        };
+        theoryRepository.Add(record);
+        return record;
+    }
+
+    private TheoryRecordVersion AddVersion(
+        TheoryTrainingRecord record,
+        TheoryRecordVersion? old,
+        TheoryFactsDto facts,
+        LessonSourceSnapshot verified,
+        LearningActor actor
+    )
+    {
+        var fact = new TheoryRecordVersion
+        {
+            Id = Guid.NewGuid(),
+            SchoolId = facts.SchoolId,
+            RecordId = record.Id,
+            LessonId = record.LessonId,
+            Version = (old?.Version ?? 0) + 1,
+            SourceSnapshotId = verified.Id,
+            TrainingMinutes = facts.TrainingMinutes,
+            DurationExplanation = facts.DurationExplanation,
+            Validation = Validation.Valid,
+            CreatedBy = actor.UserId,
+            CreatedAt = Now,
+            CorrectionReason = facts.CorrectionReason,
+        };
+        theoryRepository.Add(fact);
+        foreach (var member in facts.AttendanceRows)
+        {
+            theoryRepository.Add(
+                new TheoryAttendance
+                {
+                    Id = Guid.NewGuid(),
+                    SchoolId = facts.SchoolId,
+                    RecordVersionId = fact.Id,
+                    EnrollmentId = member.EnrollmentId,
+                    StudentId = member.StudentId,
+                    Attendance = member.Attendance,
+                }
+            );
+        }
+
+        return fact;
     }
 }

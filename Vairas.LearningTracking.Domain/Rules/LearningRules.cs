@@ -162,6 +162,20 @@ public static class LearningRules
         DateOnly today
     )
     {
+        ProgrammeTerms(version, sources, today);
+        AssessmentScales(definitions);
+        AdmissionRequirements(definitions, requirements);
+        NoCyclicPrerequisites(definitions, requirements);
+        PlanningPolicies(planning);
+    }
+
+    /// <summary>Minutes, the period of effect and the verified legal sources of the programme version.</summary>
+    private static void ProgrammeTerms(
+        TrainingProgramVersion version,
+        IReadOnlyList<ProgramRuleSource> sources,
+        DateOnly today
+    )
+    {
         Require(
             version.RequiredTheoryMinutes >= 0
                 && version.RequiredPracticalMinutes >= 0
@@ -192,6 +206,11 @@ public static class LearningRules
             "VERIFIED_RULES_REQUIRED"
         );
         Require(version.EffectiveTo is null || version.EffectiveTo >= today, "PROGRAMME_EXPIRED");
+    }
+
+    /// <summary>Each assessment has a scale its passing mark belongs to, and appears once.</summary>
+    private static void AssessmentScales(IReadOnlyList<AssessmentDefinitionVersion> definitions)
+    {
         foreach (var d in definitions)
         {
             Require(
@@ -201,6 +220,14 @@ public static class LearningRules
         }
 
         Require(definitions.Select(x => x.Id).Distinct().Count() == definitions.Count, "DUPLICATE_DEFINITION");
+    }
+
+    /// <summary>A requirement asks either for minutes or for an earlier assessment of the same version.</summary>
+    private static void AdmissionRequirements(
+        IReadOnlyList<AssessmentDefinitionVersion> definitions,
+        IReadOnlyList<AdmissionRequirement> requirements
+    )
+    {
         foreach (var r in requirements)
         {
             Require(definitions.Any(d => d.Id == r.DefinitionVersionId), "REQUIREMENT_DEFINITION_MISMATCH");
@@ -227,6 +254,14 @@ public static class LearningRules
                 );
             }
         }
+    }
+
+    /// <summary>No assessment requires itself through a chain of prerequisites.</summary>
+    private static void NoCyclicPrerequisites(
+        IReadOnlyList<AssessmentDefinitionVersion> definitions,
+        IReadOnlyList<AdmissionRequirement> requirements
+    )
+    {
         var visiting = new HashSet<Guid>();
         var visited = new HashSet<Guid>();
         void Visit(Guid id)
@@ -253,7 +288,11 @@ public static class LearningRules
         {
             Visit(definition.Id);
         }
+    }
 
+    /// <summary>Theory and practice each have one policy for the length of a lesson.</summary>
+    private static void PlanningPolicies(IReadOnlyList<LessonPlanningPolicy> planning)
+    {
         foreach (var kind in Enum.GetValues<TrainingKind>())
         {
             var policy = planning.SingleOrDefault(x => x.Kind == kind);
