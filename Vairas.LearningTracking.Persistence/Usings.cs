@@ -9,6 +9,7 @@ global using Microsoft.Extensions.DependencyInjection;
 global using Npgsql;
 global using Npgsql.NameTranslation;
 global using Vairas.LearningTracking.Business.Interfaces;
+global using Vairas.LearningTracking.Business.Models;
 global using Vairas.LearningTracking.Domain.Constants;
 global using Vairas.LearningTracking.Domain.Entities;
 global using Vairas.LearningTracking.Domain.Exceptions;

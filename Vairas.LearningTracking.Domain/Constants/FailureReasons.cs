@@ -380,8 +380,10 @@ public static class FailureReasons
     /// A refusal of the owning service, passed on with the code that service gave: it names a rule of that service,
     /// which this one does not know.
     /// </summary>
-    public static FailureReason ReportedByOwner(string code)
+    /// <param name="code">The code the owning service gave.</param>
+    /// <param name="message">What the owning service said about the refusal, when it said anything a person can read.</param>
+    public static FailureReason ReportedByOwner(string code, string? message = null)
     {
-        return new FailureReason(code, "The service that owns this data refused the operation.");
+        return new FailureReason(code, message ?? "The service that owns this data refused the operation.");
     }
 }

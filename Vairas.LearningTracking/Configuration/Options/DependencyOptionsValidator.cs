@@ -4,7 +4,7 @@ public sealed class DependencyOptionsValidator(IHostEnvironment environment) : I
 {
     public ValidateOptionsResult Validate(string? name, DependencyOptions options)
     {
-        if (environment.IsEnvironment("Testing"))
+        if (environment.IsEnvironment(ConfigurationConstants.TestingEnvironment))
         {
             return ValidateOptionsResult.Success;
         }

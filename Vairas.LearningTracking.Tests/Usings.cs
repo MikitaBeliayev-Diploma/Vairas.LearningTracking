@@ -30,3 +30,4 @@ global using Vairas.LearningTracking.Domain.Rules;
 global using Vairas.LearningTracking.Persistence;
 global using Vairas.LearningTracking.Persistence.DataAccess;
 global using Vairas.LearningTracking.Persistence.Repositories;
+global using Vairas.LearningTracking.Workers;

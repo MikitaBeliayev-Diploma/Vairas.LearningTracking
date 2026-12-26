@@ -1,17 +1,22 @@
 namespace Vairas.LearningTracking.Controllers.Programs;
 
-[ApiController, Authorize(Policy = "LearningEntry"), Route("api/v1/training-programs")]
+[Authorize(Policy = AuthorizationPolicies.LearningEntry), Route("api/v1/training-programs")]
 public sealed class ProgramsController(
     ITrainingProgramService programs,
     IProgramVersionService programVersions,
     ILearningActorFactory actors
-) : VairasApiBaseController(actors)
+) : VairasApiBaseController
 {
     /// <summary>Create a school-owned programme identity.</summary>
     [HttpPost(Name = "createTrainingProgram"), ProducesResponseType<ProgramResponse>(201)]
     public async Task<ActionResult<ProgramResponse>> Create(CreateProgramRequest request, CancellationToken ct)
     {
-        var r = await programs.CreateProgramAsync(request.ToCommand(), Operation(), await Actor(ct), ct);
+        var r = await programs.CreateProgramAsync(
+            request.ToCommand(),
+            Operation(),
+            await actors.CreateAsync(HttpContext, ct),
+            ct
+        );
         return CreatedOrReplay(
             r.Replayed,
             r.Value.ToResponse(),
@@ -22,7 +27,11 @@ public sealed class ProgramsController(
     /// <summary>List the current administrator's school programmes.</summary>
     [HttpGet(Name = "listTrainingPrograms")]
     public async Task<ActionResult<ProgramResponse[]>> List(Guid schoolId, CancellationToken ct) =>
-        Ok((await programs.ProgramsAsync(schoolId, await Actor(ct), ct)).Select(x => x.ToResponse()).ToArray());
+        Ok(
+            (await programs.ProgramsAsync(schoolId, await actors.CreateAsync(HttpContext, ct), ct))
+                .Select(x => x.ToResponse())
+                .ToArray()
+        );
 
     /// <summary>List all retained draft, published and retired versions in the administrator's school.</summary>
     [HttpGet("{programId:guid}/versions", Name = "listProgramVersions")]
@@ -32,7 +41,7 @@ public sealed class ProgramsController(
         CancellationToken ct
     ) =>
         Ok(
-            (await programs.ProgramVersionsAsync(schoolId, programId, await Actor(ct), ct))
+            (await programs.ProgramVersionsAsync(schoolId, programId, await actors.CreateAsync(HttpContext, ct), ct))
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
@@ -53,7 +62,7 @@ public sealed class ProgramsController(
             null,
             request.ToCommand(),
             Operation(),
-            await Actor(ct),
+            await actors.CreateAsync(HttpContext, ct),
             ct
         );
         return CreatedOrReplay(
@@ -78,7 +87,7 @@ public sealed class ProgramsController(
                     versionId,
                     request.ToCommand(),
                     Operation(),
-                    await Actor(ct),
+                    await actors.CreateAsync(HttpContext, ct),
                     ct
                 )
             ).Value.ToResponse()
@@ -87,7 +96,11 @@ public sealed class ProgramsController(
     /// <summary>Read the complete exact curriculum version.</summary>
     [HttpGet("/api/v1/training-program-versions/{versionId:guid}", Name = "getProgramVersion")]
     public async Task<ActionResult<ProgramVersionResponse>> Get(Guid versionId, Guid schoolId, CancellationToken ct) =>
-        Ok((await programs.VersionAsync(schoolId, versionId, await Actor(ct), ct)).ToResponse());
+        Ok(
+            (
+                await programs.VersionAsync(schoolId, versionId, await actors.CreateAsync(HttpContext, ct), ct)
+            ).ToResponse()
+        );
 
     /// <summary>Publish or retire a version with current verified applicability and explicit revision.</summary>
     [HttpPost(
@@ -109,7 +122,7 @@ public sealed class ProgramsController(
                     transition,
                     request.ToCommand(),
                     Operation(),
-                    await Actor(ct),
+                    await actors.CreateAsync(HttpContext, ct),
                     ct
                 )
             ).Value.ToResponse()

@@ -25,7 +25,7 @@ public sealed class LearningEventSender(IOptions<ServiceBusOptions> optionsSetti
         envelope.ApplicationProperties["eventType"] = message.EventType;
         envelope.ApplicationProperties["eventVersion"] = 1;
         envelope.ApplicationProperties["occurredAt"] = message.OccurredAt.ToString("O");
-        envelope.ApplicationProperties["producer"] = "learning";
+        envelope.ApplicationProperties["producer"] = EventProducers.Learning;
         envelope.ApplicationProperties["correlationId"] = message.CorrelationId;
         envelope.ApplicationProperties["aggregateId"] = message.AggregateId.ToString("D");
         envelope.ApplicationProperties["aggregateVersion"] = message.AggregateVersion;

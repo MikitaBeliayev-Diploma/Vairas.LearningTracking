@@ -4,7 +4,9 @@ namespace Vairas.LearningTracking.Configuration.Options;
 public sealed class ServiceBusOptionsValidator(IHostEnvironment environment) : IValidateOptions<ServiceBusOptions>
 {
     public ValidateOptionsResult Validate(string? name, ServiceBusOptions options) =>
-        !environment.IsEnvironment("Testing") && options.Enabled && string.IsNullOrWhiteSpace(options.ConnectionString)
+        !environment.IsEnvironment(ConfigurationConstants.TestingEnvironment)
+        && options.Enabled
+        && string.IsNullOrWhiteSpace(options.ConnectionString)
             ? ValidateOptionsResult.Fail("Configure broker and restricted delivery credentials.")
             : ValidateOptionsResult.Success;
 }

@@ -1,17 +1,20 @@
 namespace Vairas.LearningTracking.Controllers;
 
 /// <summary>
-/// Common HTTP-level contract for MVC controllers: automatic model validation and binding-source inference, plus the
-/// server-resolved actor and the mandatory Idempotency-Key header. Authorization stays on each controller.
+/// Common HTTP-level contract for MVC controllers: automatic model validation (converted to the VALIDATION_FAILED
+/// problem by ExceptionHandlingConfiguration), binding-source inference and the helpers the controllers share.
+/// Authorization stays on each controller.
 /// </summary>
 [ApiController]
-public abstract class VairasApiBaseController(ILearningActorFactory actors) : ControllerBase
+public abstract class VairasApiBaseController : ControllerBase
 {
-    protected Task<LearningActor> Actor(CancellationToken ct) => actors.CreateAsync(HttpContext, ct);
-
+    /// <summary>
+    /// Reads the operation ID from the <c>Idempotency-Key</c> header. The same ID with the same command returns the
+    /// stored answer instead of repeating the command.
+    /// </summary>
     protected Guid Operation()
     {
-        if (!Guid.TryParse(Request.Headers["Idempotency-Key"], out var id) || id == Guid.Empty)
+        if (!Guid.TryParse(Request.Headers[ApiConstants.IdempotencyKeyHeader], out var id) || id == Guid.Empty)
         {
             throw new BadRequestException(FailureReasons.IdempotencyKeyRequired);
         }

@@ -15,14 +15,18 @@ public sealed class IntegrationEventService(
 {
     private DateTimeOffset Now => clock.GetUtcNow();
 
-    private static readonly string[] SchedulingEvents = ["LessonCompleted", "LessonParticipantsChanged"];
+    private static readonly string[] SchedulingEvents =
+    [
+        IncomingEventTypes.LessonCompleted,
+        IncomingEventTypes.LessonParticipantsChanged,
+    ];
 
     private static readonly string[] SchoolEvents =
     [
-        "StudentEnrollmentStarted",
-        "StudentEnrollmentCompleted",
-        "StudentEnrollmentEnded",
-        "SchoolLearningAuthorityChanged",
+        IncomingEventTypes.StudentEnrollmentStarted,
+        IncomingEventTypes.StudentEnrollmentCompleted,
+        IncomingEventTypes.StudentEnrollmentEnded,
+        IncomingEventTypes.SchoolLearningAuthorityChanged,
     ];
 
     private static void ValidateMessage(IntegrationMessage message)
@@ -36,8 +40,8 @@ public sealed class IntegrationEventService(
             || message.OccurredAt == default
             || string.IsNullOrWhiteSpace(message.CorrelationId)
             || !(
-                message.Producer == "scheduling" && SchedulingEvents.Contains(message.EventType)
-                || message.Producer == "school" && SchoolEvents.Contains(message.EventType)
+                message.Producer == EventProducers.Scheduling && SchedulingEvents.Contains(message.EventType)
+                || message.Producer == EventProducers.School && SchoolEvents.Contains(message.EventType)
             )
         )
         {
@@ -56,7 +60,7 @@ public sealed class IntegrationEventService(
             }
         }
         var actor = LearningActor.System(message.CorrelationId);
-        if (message.Producer == "scheduling")
+        if (message.Producer == EventProducers.Scheduling)
         {
             var source = await owners.SourceAsync(message.SchoolId, message.AggregateId, ct);
             if (source.LessonRevision < message.AggregateVersion)
@@ -74,7 +78,7 @@ public sealed class IntegrationEventService(
                 message
             );
         }
-        else if (message.EventType == "SchoolLearningAuthorityChanged")
+        else if (message.EventType == IncomingEventTypes.SchoolLearningAuthorityChanged)
         {
             var authority = await owners.AuthorityAsync(message.SchoolId, Guid.Empty, null, null, null, ct);
             if (

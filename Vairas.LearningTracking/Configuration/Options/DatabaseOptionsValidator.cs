@@ -9,7 +9,7 @@ public sealed class DatabaseOptionsValidator(
 {
     public ValidateOptionsResult Validate(string? name, DatabaseOptions options)
     {
-        if (environment.IsEnvironment("Testing"))
+        if (environment.IsEnvironment(ConfigurationConstants.TestingEnvironment))
         {
             return ValidateOptionsResult.Success;
         }

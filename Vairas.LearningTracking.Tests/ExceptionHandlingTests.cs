@@ -12,12 +12,17 @@ namespace Vairas.LearningTracking.Tests;
 [TestFixture, Category("Unit")]
 public sealed class ExceptionHandlingTests
 {
+    private const string PublicRoute = "/api/v1/training-programs";
+    private const string InternalRoute = "/internal/v1/scheduling/planning-inputs";
+
     private static async Task<(int Status, string Body)> Handle(
         Exception exception,
-        CancellationToken aborted = default
+        CancellationToken aborted = default,
+        string path = PublicRoute
     )
     {
         var http = new DefaultHttpContext { RequestAborted = aborted };
+        http.Request.Path = path;
         http.Response.Body = new MemoryStream();
         await new ApiExceptionHandler(NullLogger<ApiExceptionHandler>.Instance).TryHandleAsync(
             http,
@@ -33,10 +38,39 @@ public sealed class ExceptionHandlingTests
         (VairasBaseException Exception, int Status) item
     )
     {
-        var (status, body) = await Handle(item.Exception);
+        var (status, body) = await Handle(item.Exception, path: InternalRoute);
         Assert.That(status, Is.EqualTo(item.Status));
         Assert.That(body, Does.Contain("\"code\":\"" + item.Exception.Reason.Code + "\""));
     }
+
+    [TestCaseSource(nameof(PublicCodes))]
+    public async Task On_a_public_route_each_category_answers_its_own_code_and_names_the_reason_in_the_title(
+        (VairasBaseException Exception, int Status, string Code) item
+    )
+    {
+        var (status, body) = await Handle(item.Exception);
+        using var problem = JsonDocument.Parse(body);
+        Assert.That(status, Is.EqualTo(item.Status));
+        Assert.That(problem.RootElement.GetProperty("code").GetString(), Is.EqualTo(item.Code));
+        Assert.That(problem.RootElement.GetProperty("title").GetString(), Is.EqualTo(item.Exception.Reason.Message));
+    }
+
+    private static IEnumerable<(VairasBaseException, int, string)> PublicCodes() =>
+        [
+            (new BadRequestException(FailureReasons.IdempotencyKeyRequired), 400, "VALIDATION_FAILED"),
+            (new UnauthorizedException(FailureReasons.SessionInvalid), 401, "AUTHENTICATION_REQUIRED"),
+            (new ForbiddenException(FailureReasons.AccessDenied), 403, "ACCESS_DENIED"),
+            (new NotFoundException(FailureReasons.NotFound), 404, "NOT_FOUND"),
+            (new ConflictException(FailureReasons.RevisionConflict), 409, "RESOURCE_CONFLICT"),
+            (
+                new UnprocessableEntityException(
+                    FailureReasons.ReportedByOwner("ASSESSMENT_NOT_READY", "The assessment is not ready.")
+                ),
+                422,
+                "BUSINESS_RULE_REJECTED"
+            ),
+            (new ServiceUnavailableException(FailureReasons.DependencyUnavailable), 503, "DEPENDENCY_UNAVAILABLE"),
+        ];
 
     private static IEnumerable<(VairasBaseException, int)> Categories() =>
         [

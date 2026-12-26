@@ -1,34 +1,16 @@
 namespace Vairas.LearningTracking.Controllers.Documents;
 
-[ApiController, Route("internal/v1/documents")]
+[Route("internal/v1/documents")]
 public sealed class DocumentIntegrationController(
     IDocumentEvidenceService documents,
     IDocumentReleaseService documentReleases,
-    IDependencyTransport transport,
-    IOptions<DependencyOptions> optionsSettings
-) : ControllerBase
+    UserProfileClient users
+) : VairasApiBaseController
 {
-    private readonly DependencyOptions options = optionsSettings.Value;
-
-    private async Task Active(Guid actor, CancellationToken ct)
-    {
-        var result = await transport.SendAsync<ActorStatus>(
-            options.UserManagementBaseUrl,
-            $"internal/v1/users/{actor:D}/status",
-            null,
-            null,
-            ct
-        );
-        if (result.UserId != actor || !result.Active)
-        {
-            throw new ForbiddenException(FailureReasons.AccessDenied);
-        }
-    }
-
     /// <summary>Expand exactly one retained enrollment evidence snapshot for document rendering.</summary>
     [
         HttpGet("evidence/{snapshotId:guid}", Name = "getDocumentEvidence"),
-        Authorize(Policy = "learning.documents.read")
+        Authorize(Policy = AuthorizationPolicies.DocumentsRead)
     ]
     public async Task<ActionResult<DocumentEvidencePayload>> Evidence(
         Guid snapshotId,
@@ -38,7 +20,7 @@ public sealed class DocumentIntegrationController(
         CancellationToken ct
     )
     {
-        await Active(actorUserId, ct);
+        await users.RequireActiveAsync(actorUserId, ct);
         return Ok(
             (await documents.DocumentEvidenceAsync(schoolId, enrollmentId, snapshotId, actorUserId, ct)).ToResponse()
         );
@@ -47,7 +29,7 @@ public sealed class DocumentIntegrationController(
     /// <summary>Evaluate the authoritative current dependency revision after source reconciliation.</summary>
     [
         HttpGet("enrollments/{enrollmentId:guid}/revision", Name = "getDocumentEvidenceRevision"),
-        Authorize(Policy = "learning.documents.read")
+        Authorize(Policy = AuthorizationPolicies.DocumentsRead)
     ]
     public async Task<ActionResult<DocumentRevisionResponse>> Revision(
         Guid enrollmentId,
@@ -58,7 +40,7 @@ public sealed class DocumentIntegrationController(
     /// <summary>Commit an idempotent Ready decision under the same local lock as evidence corrections.</summary>
     [
         HttpPost("decisions/{operationId:guid}", Name = "decideDocumentRelease"),
-        Authorize(Policy = "learning.documents.decide")
+        Authorize(Policy = AuthorizationPolicies.DocumentsDecide)
     ]
     public async Task<ActionResult<DocumentReleaseResponse>> Decide(
         Guid operationId,
@@ -66,14 +48,14 @@ public sealed class DocumentIntegrationController(
         CancellationToken ct
     )
     {
-        await Active(request.ActorUserId, ct);
+        await users.RequireActiveAsync(request.ActorUserId, ct);
         return Ok((await documentReleases.DecideDocumentAsync(operationId, request.ToCommand(), ct)).ToResponse());
     }
 
     /// <summary>Recover the historical outcome of a decision after a lost response.</summary>
     [
         HttpGet("decisions/{operationId:guid}", Name = "getDocumentReleaseDecision"),
-        Authorize(Policy = "learning.documents.decide")
+        Authorize(Policy = AuthorizationPolicies.DocumentsDecide)
     ]
     public async Task<ActionResult<DocumentReleaseResponse>> Decision(
         Guid operationId,
@@ -82,10 +64,8 @@ public sealed class DocumentIntegrationController(
         CancellationToken ct
     )
     {
-        await Active(actorUserId, ct);
+        await users.RequireActiveAsync(actorUserId, ct);
         var result = await documentReleases.DocumentDecisionAsync(schoolId, operationId, actorUserId, ct);
         return result is null ? NotFound() : Ok(result.ToResponse());
     }
-
-    private sealed record ActorStatus(Guid UserId, bool Active);
 }

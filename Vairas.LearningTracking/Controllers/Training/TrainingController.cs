@@ -1,6 +1,6 @@
 namespace Vairas.LearningTracking.Controllers.Training;
 
-[ApiController, Authorize(Policy = "LearningEntry"), Route("api/v1/student-trainings")]
+[Authorize(Policy = AuthorizationPolicies.LearningEntry), Route("api/v1/student-trainings")]
 public sealed class TrainingController(
     ITrainingEnrollmentService enrollments,
     IReadinessService readiness,
@@ -9,7 +9,7 @@ public sealed class TrainingController(
     IAssessmentCorrectionService assessmentCorrections,
     ITrainingEvidenceService evidence,
     ILearningActorFactory actors
-) : VairasApiBaseController(actors)
+) : VairasApiBaseController
 {
     /// <summary>Read the exact assessment definitions and prerequisites pinned to an authorized enrollment.</summary>
     [HttpGet("{enrollmentId:guid}/assessment-definitions", Name = "getEnrollmentAssessmentDefinitions")]
@@ -19,7 +19,14 @@ public sealed class TrainingController(
         CancellationToken ct
     ) =>
         Ok(
-            (await enrollments.EnrollmentDefinitionsAsync(schoolId, enrollmentId, await Actor(ct), ct))
+            (
+                await enrollments.EnrollmentDefinitionsAsync(
+                    schoolId,
+                    enrollmentId,
+                    await actors.CreateAsync(HttpContext, ct),
+                    ct
+                )
+            )
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
@@ -28,7 +35,14 @@ public sealed class TrainingController(
     [HttpGet("{enrollmentId:guid}/topics", Name = "getEnrollmentTopics")]
     public async Task<ActionResult<TopicInput[]>> Topics(Guid enrollmentId, Guid schoolId, CancellationToken ct) =>
         Ok(
-            (await enrollments.EnrollmentTopicsAsync(schoolId, enrollmentId, await Actor(ct), ct))
+            (
+                await enrollments.EnrollmentTopicsAsync(
+                    schoolId,
+                    enrollmentId,
+                    await actors.CreateAsync(HttpContext, ct),
+                    ct
+                )
+            )
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
@@ -40,7 +54,12 @@ public sealed class TrainingController(
         CancellationToken ct
     )
     {
-        var r = await enrollments.StartAsync(request.ToCommand(), Operation(), await Actor(ct), ct);
+        var r = await enrollments.StartAsync(
+            request.ToCommand(),
+            Operation(),
+            await actors.CreateAsync(HttpContext, ct),
+            ct
+        );
         return CreatedOrReplay(
             r.Replayed,
             r.Value.ToResponse(),
@@ -54,7 +73,12 @@ public sealed class TrainingController(
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok((await readiness.ProgressAsync(schoolId, enrollmentId, await Actor(ct), ct)).ToResponse());
+    ) =>
+        Ok(
+            (
+                await readiness.ProgressAsync(schoolId, enrollmentId, await actors.CreateAsync(HttpContext, ct), ct)
+            ).ToResponse()
+        );
 
     /// <summary>Evaluate the selected final assessment's formal pre-assessment prerequisites.</summary>
     [
@@ -73,7 +97,7 @@ public sealed class TrainingController(
             enrollmentId,
             request.ToCommand(),
             Operation(),
-            await Actor(ct),
+            await actors.CreateAsync(HttpContext, ct),
             ct
         );
         return CreatedOrReplay(
@@ -98,7 +122,7 @@ public sealed class TrainingController(
                     enrollmentId,
                     request.ToCommand(),
                     Operation(),
-                    await Actor(ct),
+                    await actors.CreateAsync(HttpContext, ct),
                     ct
                 )
             ).Value.ToResponse()
@@ -112,7 +136,7 @@ public sealed class TrainingController(
         CancellationToken ct
     ) =>
         Ok(
-            (await readiness.ReadinessAsync(schoolId, enrollmentId, await Actor(ct), ct))
+            (await readiness.ReadinessAsync(schoolId, enrollmentId, await actors.CreateAsync(HttpContext, ct), ct))
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
@@ -125,7 +149,14 @@ public sealed class TrainingController(
         CancellationToken ct
     ) =>
         Ok(
-            (await readinessDecisions.ReadinessDecisionsAsync(schoolId, enrollmentId, await Actor(ct), ct))
+            (
+                await readinessDecisions.ReadinessDecisionsAsync(
+                    schoolId,
+                    enrollmentId,
+                    await actors.CreateAsync(HttpContext, ct),
+                    ct
+                )
+            )
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
@@ -146,7 +177,12 @@ public sealed class TrainingController(
             throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
-        var r = await assessments.AssessAsync(request.ToCommand(), Operation(), await Actor(ct), ct);
+        var r = await assessments.AssessAsync(
+            request.ToCommand(),
+            Operation(),
+            await actors.CreateAsync(HttpContext, ct),
+            ct
+        );
         return CreatedOrReplay(
             r.Replayed,
             r.Value.ToResponse(),
@@ -162,7 +198,7 @@ public sealed class TrainingController(
         CancellationToken ct
     ) =>
         Ok(
-            (await assessments.AssessmentsAsync(schoolId, enrollmentId, await Actor(ct), ct))
+            (await assessments.AssessmentsAsync(schoolId, enrollmentId, await actors.CreateAsync(HttpContext, ct), ct))
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
@@ -182,7 +218,7 @@ public sealed class TrainingController(
                     assessmentId,
                     request.ToCommand(),
                     Operation(),
-                    await Actor(ct),
+                    await actors.CreateAsync(HttpContext, ct),
                     ct
                 )
             ).Value.ToResponse()
@@ -196,7 +232,14 @@ public sealed class TrainingController(
         CancellationToken ct
     ) =>
         Ok(
-            (await assessments.AssessmentHistoryAsync(schoolId, assessmentId, await Actor(ct), ct))
+            (
+                await assessments.AssessmentHistoryAsync(
+                    schoolId,
+                    assessmentId,
+                    await actors.CreateAsync(HttpContext, ct),
+                    ct
+                )
+            )
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
@@ -218,7 +261,7 @@ public sealed class TrainingController(
             enrollmentId,
             request.ToCommand(),
             Operation(),
-            await Actor(ct),
+            await actors.CreateAsync(HttpContext, ct),
             ct
         );
         return CreatedOrReplay(
@@ -231,7 +274,11 @@ public sealed class TrainingController(
     /// <summary>Read historical evidence plus its current release eligibility.</summary>
     [HttpGet("/api/v1/training-evidence/{snapshotId:guid}", Name = "getTrainingEvidence")]
     public async Task<ActionResult<EvidenceResponse>> Evidence(Guid snapshotId, Guid schoolId, CancellationToken ct) =>
-        Ok((await evidence.EvidenceAsync(schoolId, snapshotId, await Actor(ct), ct)).ToResponse());
+        Ok(
+            (
+                await evidence.EvidenceAsync(schoolId, snapshotId, await actors.CreateAsync(HttpContext, ct), ct)
+            ).ToResponse()
+        );
 
     /// <summary>Record a declaration of manual external reporting; no submission is performed.</summary>
     [
@@ -250,7 +297,7 @@ public sealed class TrainingController(
             enrollmentId,
             request.ToCommand(),
             Operation(),
-            await Actor(ct),
+            await actors.CreateAsync(HttpContext, ct),
             ct
         );
         return CreatedOrReplay(
@@ -268,7 +315,7 @@ public sealed class TrainingController(
         CancellationToken ct
     ) =>
         Ok(
-            (await evidence.DeclarationsAsync(schoolId, enrollmentId, await Actor(ct), ct))
+            (await evidence.DeclarationsAsync(schoolId, enrollmentId, await actors.CreateAsync(HttpContext, ct), ct))
                 .Select(x => x.ToResponse())
                 .ToArray()
         );

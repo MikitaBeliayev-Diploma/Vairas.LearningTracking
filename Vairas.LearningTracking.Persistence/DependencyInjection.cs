@@ -3,8 +3,8 @@ namespace Vairas.LearningTracking.Persistence;
 public static class DependencyInjection
 {
     /// <summary>
-    /// Registers the database context, the repositories and the unit of work. The delivery of outgoing events reads
-    /// the events of every school, so it gets a connection of its own database role. Both connection strings are
+    /// Registers the database context, the repositories and the unit of work. The delivery of outgoing events and the
+    /// reconciliation queue read the rows of every school, so they get a connection of their own database role. Both connection strings are
     /// asked for when they are first needed, so a host built for a test can still replace the configuration.
     /// </summary>
     public static IServiceCollection AddPersistence(
@@ -30,6 +30,9 @@ public static class DependencyInjection
         services.AddScoped<IInboxRepository, InboxRepository>();
         services.AddScoped<IOutboxRepository, OutboxRepository>();
         services.AddScoped<IOutboxDeliveryRepository>(provider => new OutboxDeliveryRepository(
+            deliveryConnectionString(provider)
+        ));
+        services.AddScoped<IReconciliationQueueRepository>(provider => new ReconciliationQueueRepository(
             deliveryConnectionString(provider)
         ));
         services.AddScoped<IUnitOfWork, UnitOfWork>();

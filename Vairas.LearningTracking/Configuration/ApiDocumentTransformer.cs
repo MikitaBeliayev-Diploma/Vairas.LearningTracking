@@ -38,7 +38,7 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
                 ];
                 foreach (var parameter in operation.Parameters ?? [])
                 {
-                    if (parameter.Name == "Idempotency-Key" && parameter is OpenApiParameter key)
+                    if (parameter.Name == ApiConstants.IdempotencyKeyHeader && parameter is OpenApiParameter key)
                     {
                         key.Required = true;
                         key.Description = "Stable nonempty UUID; retry the exact command under the same identity.";
@@ -82,7 +82,7 @@ public sealed class ApiDocumentTransformer : IOpenApiDocumentTransformer
                     operation.Parameters.Add(
                         new OpenApiParameter
                         {
-                            Name = "Idempotency-Key",
+                            Name = ApiConstants.IdempotencyKeyHeader,
                             In = ParameterLocation.Header,
                             Required = true,
                             Description =

@@ -5,15 +5,6 @@
 # namespace line, checked by Vairas.McpServer/scripts/sync-policy.py. Format the master copy, then sync.
 **/Security/Delegation/**
 **/Security/ConfirmedActions/**
-# Until the copies move into the topic folders above they sit in the root of Security/.
-Vairas.LearningTracking/Security/DelegatedContext.cs
-Vairas.LearningTracking/Security/ReadPreviewDelegation.cs
-Vairas.LearningTracking/Security/LessonAction.cs
-Vairas.LearningTracking/Security/LessonActionBinding.cs
-Vairas.LearningTracking/Security/LessonActionReceipt.cs
-Vairas.LearningTracking/Security/LessonActions.cs
-Vairas.LearningTracking/Security/LessonAuthorization.cs
-Vairas.LearningTracking/Security/LessonAuthorizationQuery.cs
 
 # Only C# sources are formatted.
 *.csproj

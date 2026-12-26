@@ -2,20 +2,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.AddChecklistPolicyFile();
 builder.Logging.AddJsonLogging();
+
+// The connection strings are read when they are first needed, so a host built for a test can still replace the
+// configuration. DatabaseOptionsValidator stops the service at startup when one is missing. The delivery and
+// reconciliation workers connect with their own, separately granted database role.
 builder
-    .Services.AddLearningOptions(builder.Configuration)
-    .AddStrictJsonSerialization()
-    .AddExceptionHandling()
-    .AddOpenApiDocument()
-    .AddLearningDatabase()
-    .AddLearningServices()
-    .AddDependencyHttpClients()
-    .AddMessageBroker()
-    .AddBearerAuthentication()
-    .AddEntryAuthorization()
-    .AddServiceHealthChecks()
-    .AddRequestRateLimiting()
-    .AddServiceTelemetry(builder.Configuration);
+    .Services.AddBusiness()
+    .AddPersistence(
+        provider => provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.LearningTracking,
+        provider => provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.Delivery
+    )
+    .AddApi(builder.Configuration);
 
 var app = builder.Build();
 
@@ -24,21 +21,16 @@ _ = app.Services.GetRequiredService<IChecklistRegistry>();
 
 app.UseMiddleware<CorrelationMiddleware>();
 app.UseExceptionHandler();
-app.UseStatusCodePages(context =>
-    context.HttpContext.WriteProblemAsync(
-        context.HttpContext.Response.StatusCode,
-        "HTTP_ERROR",
-        "The request could not be completed."
-    )
-);
+app.UseProblemStatusCodePages();
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseAuthentication();
-app.Use((http, next) => Vairas.Delegation.ReadPreviewDelegation.EnforceAsync(http, next, "learning-tracking"));
+app.UseMiddleware<ReadPreviewDelegationMiddleware>();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.MapControllers();
 app.MapServiceHealthChecks();
 app.MapOpenApiDocument();
+
 app.Run();
 
 public partial class Program;
