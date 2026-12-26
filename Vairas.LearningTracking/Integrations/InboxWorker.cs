@@ -39,7 +39,7 @@ public sealed class InboxWorker(
             )
         )
         {
-            throw LearningErrors.Invalid("INVALID_EVENT_HEADERS");
+            throw new BadRequestException(FailureReasons.InvalidEventHeaders);
         }
 
         using var body = JsonDocument.Parse(message.Body.ToString());
@@ -48,7 +48,7 @@ public sealed class InboxWorker(
             || !schoolElement.TryGetGuid(out var school)
         )
         {
-            throw LearningErrors.Invalid("INVALID_EVENT_SCHOOL");
+            throw new BadRequestException(FailureReasons.InvalidEventSchool);
         }
 
         if (
@@ -60,7 +60,7 @@ public sealed class InboxWorker(
             )
         )
         {
-            throw LearningErrors.Invalid("EVENT_AGGREGATE_MISMATCH");
+            throw new BadRequestException(FailureReasons.EventAggregateMismatch);
         }
 
         if (
@@ -73,7 +73,7 @@ public sealed class InboxWorker(
             )
         )
         {
-            throw LearningErrors.Invalid("EVENT_AGGREGATE_MISMATCH");
+            throw new BadRequestException(FailureReasons.EventAggregateMismatch);
         }
 
         if (
@@ -87,7 +87,7 @@ public sealed class InboxWorker(
             )
         )
         {
-            throw LearningErrors.Invalid("EVENT_AGGREGATE_MISMATCH");
+            throw new BadRequestException(FailureReasons.EventAggregateMismatch);
         }
 
         return new(

@@ -8,14 +8,15 @@ public sealed class NotificationSourceService(ILearningStore store) : INotificat
     {
         if (school == Guid.Empty || assessment == Guid.Empty)
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         await using var session = await store.OpenAsync(school, false, ct);
-        var root = await session.FindAsync<Assessment>(x => x.Id == assessment, ct) ?? throw LearningErrors.Missing();
+        var root = await session.FindAsync<Assessment>(x => x.Id == assessment, ct)
+            ?? throw new NotFoundException(FailureReasons.NotFound);
         var latest = (await session.ListAsync<AssessmentResultVersion>(x => x.AssessmentId == assessment, ct)).MaxBy(
             x => x.Version
-        ) ?? throw LearningErrors.Dependency("ASSESSMENT_RESULT_MISSING");
+        ) ?? throw new ServiceUnavailableException(FailureReasons.AssessmentResultMissing);
         var decision = latest.ReadinessDecisionId is Guid id
             ? await session.FindAsync<ReadinessDecision>(x => x.Id == id, ct)
             : null;

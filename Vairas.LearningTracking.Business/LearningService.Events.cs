@@ -30,7 +30,7 @@ public sealed partial class LearningService
             )
         )
         {
-            throw LearningErrors.Invalid("INVALID_INTEGRATION_MESSAGE");
+            throw new BadRequestException(FailureReasons.InvalidIntegrationMessage);
         }
     }
 
@@ -46,7 +46,7 @@ public sealed partial class LearningService
 
         if (prior.Fingerprint != MessageFingerprint(m))
         {
-            throw LearningErrors.Conflict("EVENT_ID_REUSED");
+            throw new ConflictException(FailureReasons.EventIdReused);
         }
 
         return true;
@@ -83,7 +83,7 @@ public sealed partial class LearningService
             var source = await owners.SourceAsync(message.SchoolId, message.AggregateId, ct);
             if (source.LessonRevision < message.AggregateVersion)
             {
-                throw LearningErrors.Dependency("OWNER_REVISION_NOT_VISIBLE");
+                throw new ServiceUnavailableException(FailureReasons.OwnerRevisionNotVisible);
             }
 
             await Reconcile(message.SchoolId, message.AggregateId, source, actor, ct, message.EventId, message);
@@ -97,7 +97,7 @@ public sealed partial class LearningService
                 || authority.ValidUntil <= Now
             )
             {
-                throw LearningErrors.Dependency("INVALID_SCHOOL_REVISION");
+                throw new ServiceUnavailableException(FailureReasons.InvalidSchoolRevision);
             }
 
             await RevalidateSchoolAuthority(message.SchoolId, actor, ct);
@@ -140,7 +140,7 @@ public sealed partial class LearningService
             );
             if (authority.EnrollmentRevision < message.AggregateVersion)
             {
-                throw LearningErrors.Dependency("OWNER_REVISION_NOT_VISIBLE");
+                throw new ServiceUnavailableException(FailureReasons.OwnerRevisionNotVisible);
             }
 
             await ReconcileEnrollment(message.SchoolId, message.AggregateId, authority, actor, ct, message);
@@ -177,7 +177,7 @@ public sealed partial class LearningService
                 var current = await owners.AuthorityAsync(school, Guid.Empty, enrollment, null, null, ct);
                 await ReconcileEnrollment(school, enrollment, current, actor, ct);
             }
-            catch (BusinessException e) when (e is ForbiddenException or NotFoundException)
+            catch (VairasBaseException e) when (e is ForbiddenException or NotFoundException)
             {
                 // School no longer vouches for this enrollment (ended access, inactive school or branch): only its approvals go.
                 await using var s = await store.OpenAsync(school, true, ct);
@@ -214,7 +214,7 @@ public sealed partial class LearningService
             || authority.EnrollmentRevision < 1
         )
         {
-            throw LearningErrors.Dependency("INVALID_ENROLLMENT_EVIDENCE");
+            throw new ServiceUnavailableException(FailureReasons.InvalidEnrollmentEvidence);
         }
 
         await using var s = await store.OpenAsync(school, true, ct);

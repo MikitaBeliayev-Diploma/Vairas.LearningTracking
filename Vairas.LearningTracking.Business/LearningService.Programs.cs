@@ -88,7 +88,7 @@ public sealed partial class LearningService
             || r.PlanningPolicies.Length != 2
         )
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         if (
@@ -98,7 +98,7 @@ public sealed partial class LearningService
             || r.PlanningPolicies.Any(x => x is null)
         )
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         if (
@@ -110,7 +110,7 @@ public sealed partial class LearningService
             || r.PlanningPolicies.Select(x => x.Kind).Distinct().Count() != 2
         )
         {
-            throw LearningErrors.Invalid("DUPLICATE_CURRICULUM_IDENTITY");
+            throw new BadRequestException(FailureReasons.DuplicateCurriculumIdentity);
         }
 
         foreach (var t in r.Topics)
@@ -133,7 +133,7 @@ public sealed partial class LearningService
                 || d.Requirements.Length > 100
             )
             {
-                throw LearningErrors.Invalid();
+                throw new BadRequestException(FailureReasons.ValidationFailed);
             }
 
             if (
@@ -141,7 +141,7 @@ public sealed partial class LearningService
                 || d.Requirements.Select(x => x.Code).Distinct().Count() != d.Requirements.Length
             )
             {
-                throw LearningErrors.Invalid();
+                throw new BadRequestException(FailureReasons.ValidationFailed);
             }
 
             foreach (var requirement in d.Requirements)
@@ -187,7 +187,7 @@ public sealed partial class LearningService
                 var root = await Required<TrainingProgram>(s, program, ct);
                 if (root.Revision != request.ExpectedRevision)
                 {
-                    throw LearningErrors.Conflict();
+                    throw new ConflictException(FailureReasons.RevisionConflict);
                 }
 
                 TrainingProgramVersion v;
@@ -196,7 +196,7 @@ public sealed partial class LearningService
                     v = await Required<TrainingProgramVersion>(s, existing, ct);
                     if (v.ProgramId != program || v.Status != ProgramStatus.Draft)
                     {
-                        throw LearningErrors.Conflict("PUBLISHED_CURRICULUM_IMMUTABLE");
+                        throw new ConflictException(FailureReasons.PublishedCurriculumImmutable);
                     }
 
                     foreach (var x in await s.ListAsync<AdmissionRequirement>(x => x.ProgramVersionId == existing, ct))
@@ -311,7 +311,7 @@ public sealed partial class LearningService
                     }
                     else if (stable.ProgramId != program || stable.Code != d.Code)
                     {
-                        throw LearningErrors.Conflict("ASSESSMENT_IDENTITY_MISMATCH");
+                        throw new ConflictException(FailureReasons.AssessmentIdentityMismatch);
                     }
 
                     s.Add(
@@ -485,7 +485,7 @@ public sealed partial class LearningService
         var training = await Required<StudentTraining>(s, enrollment, ct);
         if (training.ProgramVersionId is not Guid id)
         {
-            throw LearningErrors.Rule("PROGRAMME_NOT_ASSIGNED");
+            throw new UnprocessableEntityException(FailureReasons.ProgrammeNotAssigned);
         }
 
         var version = await Required<TrainingProgramVersion>(s, id, ct);
@@ -506,7 +506,7 @@ public sealed partial class LearningService
         var training = await Required<StudentTraining>(s, enrollment, ct);
         if (training.ProgramVersionId is not Guid id)
         {
-            throw LearningErrors.Rule("PROGRAMME_NOT_ASSIGNED");
+            throw new UnprocessableEntityException(FailureReasons.ProgrammeNotAssigned);
         }
 
         var version = await Required<TrainingProgramVersion>(s, id, ct);
@@ -540,7 +540,7 @@ public sealed partial class LearningService
     {
         if (action is not ("publish" or "retire"))
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         var authority = await Authority(school, actor, null, ct);
@@ -559,14 +559,14 @@ public sealed partial class LearningService
                 var p = await Required<TrainingProgram>(s, v.ProgramId, ct);
                 if (p.Revision != request.ExpectedRevision)
                 {
-                    throw LearningErrors.Conflict();
+                    throw new ConflictException(FailureReasons.RevisionConflict);
                 }
 
                 if (action == "publish")
                 {
                     if (v.Status != ProgramStatus.Draft)
                     {
-                        throw LearningErrors.Conflict("NOT_DRAFT");
+                        throw new ConflictException(FailureReasons.NotDraft);
                     }
 
                     LearningRules.Curriculum(
@@ -577,12 +577,13 @@ public sealed partial class LearningService
                         await s.ListAsync<LessonPlanningPolicy>(x => x.ProgramVersionId == version, ct),
                         Today
                     );
-                    var policy = Policy(p, v) ?? throw LearningErrors.Rule("VERIFIED_CHECKLIST_REQUIRED");
+                    var policy = Policy(p, v)
+                        ?? throw new UnprocessableEntityException(FailureReasons.VerifiedChecklistRequired);
                     var attestation = await s.FindAsync<PolicyAttestation>(x => x.Id == policy.VersionId, ct);
                     var checksum = Hash(Wire.Save(policy));
                     if (attestation is not null && attestation.Checksum != checksum)
                     {
-                        throw LearningErrors.Rule("CHECKLIST_VERSION_CONTENT_CHANGED");
+                        throw new UnprocessableEntityException(FailureReasons.ChecklistVersionContentChanged);
                     }
 
                     if (attestation is null)
@@ -614,7 +615,7 @@ public sealed partial class LearningService
                         )
                     )
                     {
-                        throw LearningErrors.Conflict("PUBLISHED_PERIOD_OVERLAP");
+                        throw new ConflictException(FailureReasons.PublishedPeriodOverlap);
                     }
 
                     v.Status = ProgramStatus.Published;
@@ -626,7 +627,7 @@ public sealed partial class LearningService
                     Text(request.Reason);
                     if (v.Status != ProgramStatus.Published)
                     {
-                        throw LearningErrors.Conflict("NOT_PUBLISHED");
+                        throw new ConflictException(FailureReasons.NotPublished);
                     }
 
                     v.Status = ProgramStatus.Retired;
@@ -677,12 +678,12 @@ public sealed partial class LearningService
                     || program.CategoryCode != authority.Category
                 )
                 {
-                    throw LearningErrors.Rule("PROGRAMME_NOT_APPLICABLE");
+                    throw new UnprocessableEntityException(FailureReasons.ProgrammeNotApplicable);
                 }
 
                 if (policy is null || attestation?.Checksum != Hash(Wire.Save(policy)))
                 {
-                    throw LearningErrors.Rule("CHECKLIST_VERSION_CONTENT_CHANGED");
+                    throw new UnprocessableEntityException(FailureReasons.ChecklistVersionContentChanged);
                 }
 
                 if (
@@ -691,7 +692,7 @@ public sealed partial class LearningService
                     || authority.StudentId is null
                 )
                 {
-                    throw LearningErrors.Rule("VERIFIED_SCHOOL_ASSOCIATION_REQUIRED");
+                    throw new UnprocessableEntityException(FailureReasons.VerifiedSchoolAssociationRequired);
                 }
 
                 var training = await s.FindAsync<StudentTraining>(x => x.Id == request.EnrollmentId, ct);
@@ -710,12 +711,12 @@ public sealed partial class LearningService
                 }
                 if (training.ProgramVersionId is not null && training.ProgramVersionId != version.Id)
                 {
-                    throw LearningErrors.Conflict("PROGRAMME_TRANSFER_UNSUPPORTED");
+                    throw new ConflictException(FailureReasons.ProgrammeTransferUnsupported);
                 }
 
                 if (training.StudentId != authority.StudentId || training.CategoryCode != authority.Category)
                 {
-                    throw LearningErrors.Conflict("ENROLLMENT_BINDING_CHANGED");
+                    throw new ConflictException(FailureReasons.EnrollmentBindingChanged);
                 }
 
                 if (training.ProgramVersionId is null)

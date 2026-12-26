@@ -16,7 +16,7 @@ public sealed class LearningStore(IDbContextFactory<LearningDbContext> factory) 
     {
         if (school == Guid.Empty)
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         var db = await factory.CreateDbContextAsync(ct);
@@ -70,7 +70,7 @@ public sealed class LearningStore(IDbContextFactory<LearningDbContext> factory) 
         {
             if (row.SchoolId != school)
             {
-                throw LearningErrors.Denied();
+                throw new ForbiddenException(FailureReasons.AccessDenied);
             }
 
             db.Add(row);

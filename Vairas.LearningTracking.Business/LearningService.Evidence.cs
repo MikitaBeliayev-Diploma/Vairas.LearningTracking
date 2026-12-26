@@ -247,7 +247,7 @@ public sealed partial class LearningService
     {
         if (!Enum.IsDefined(request.Kind))
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         var authority = await Authority(school, actor, enrollment, ct);
@@ -382,7 +382,7 @@ public sealed partial class LearningService
         Admin(authority);
         if (authority.EnrollmentStatus is not ("Active" or "Completed"))
         {
-            throw LearningErrors.Rule("ENROLLMENT_NOT_COMPLETABLE");
+            throw new UnprocessableEntityException(FailureReasons.EnrollmentNotCompletable);
         }
 
         await RefreshSources(school, enrollment, actor, ct);
@@ -404,7 +404,7 @@ public sealed partial class LearningService
                     || !(await CurrentEvidence(s, snapshot, ct)).Current
                 )
                 {
-                    throw LearningErrors.Rule("CURRENT_READY_COMPLETION_REPORT_REQUIRED");
+                    throw new UnprocessableEntityException(FailureReasons.CurrentReadyCompletionReportRequired);
                 }
 
                 var declaration = new ReportingDeclaration
@@ -462,7 +462,7 @@ public sealed partial class LearningService
             || authority.ValidUntil <= Now
         )
         {
-            throw LearningErrors.Dependency("INVALID_ENROLLMENT_EVIDENCE");
+            throw new ServiceUnavailableException(FailureReasons.InvalidEnrollmentEvidence);
         }
 
         return authority;
@@ -477,14 +477,14 @@ public sealed partial class LearningService
         await InternalEnrollment(school, enrollment, ct);
         if (!await RefreshSources(school, enrollment, SystemActor(Guid.NewGuid().ToString("D")), ct))
         {
-            throw LearningErrors.Dependency("SOURCE_UNAVAILABLE");
+            throw new ServiceUnavailableException(FailureReasons.SourceUnavailable);
         }
 
         await using var s = await store.OpenAsync(school, false, ct);
         var c = await Credit(s, enrollment, ct);
         if (!c.SourcesVerified)
         {
-            throw LearningErrors.Dependency("CURRENT_EVIDENCE_UNAVAILABLE");
+            throw new ServiceUnavailableException(FailureReasons.CurrentEvidenceUnavailable);
         }
 
         return new(
@@ -510,7 +510,7 @@ public sealed partial class LearningService
                 x => x.EnrollmentId == enrollment && x.Kind == EvidenceKind.CompletionReport,
                 ct
             )
-        ).MaxBy(x => x.PreparedAt) ?? throw LearningErrors.Missing();
+        ).MaxBy(x => x.PreparedAt) ?? throw new NotFoundException(FailureReasons.NotFound);
         var result = await CurrentEvidence(s, latest, ct);
         return authority.EnrollmentStatus is "Active" or "Completed" ? result : result with { Current = false };
     }

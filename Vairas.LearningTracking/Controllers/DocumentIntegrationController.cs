@@ -27,7 +27,7 @@ public sealed class DocumentIntegrationController(
         );
         if (result.UserId != actor || !result.Active)
         {
-            throw LearningErrors.Denied();
+            throw new ForbiddenException(FailureReasons.AccessDenied);
         }
     }
 

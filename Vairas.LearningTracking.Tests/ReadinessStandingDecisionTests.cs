@@ -199,7 +199,7 @@ public sealed class AssessorScopeTests
         );
         var other = w.Instructor with { TeacherId = Guid.NewGuid() };
         Assert.That(await w.Service.PracticalRecordsAsync(w.School, w.Enrollment, other, default), Is.Empty);
-        Assert.ThrowsAsync<Vairas.LearningTracking.Business.NotFoundException>(async () =>
+        Assert.ThrowsAsync<NotFoundException>(async () =>
             await w.Service.PracticalReadAsync(w.School, record.RecordId, other, default)
         );
         Assert.DoesNotThrowAsync(async () =>
@@ -316,7 +316,7 @@ public sealed class LessonInstructorTests
         w.GrantAssessor = false;
         w.AssignedToGroup = false;
         // No lesson source yet: the teacher has no connection to the enrollment.
-        Assert.ThrowsAsync<Vairas.LearningTracking.Business.NotFoundException>(async () =>
+        Assert.ThrowsAsync<NotFoundException>(async () =>
             await w.Service.ProgressAsync(w.School, w.Enrollment, w.Instructor, default)
         );
         var record = await w.Practical(true);
@@ -333,7 +333,7 @@ public sealed class LessonInstructorTests
         );
         // Another teacher of the school, who gave this learner no lesson, stays outside.
         var other = w.Instructor with { TeacherId = Guid.NewGuid() };
-        Assert.ThrowsAsync<Vairas.LearningTracking.Business.NotFoundException>(async () =>
+        Assert.ThrowsAsync<NotFoundException>(async () =>
             await w.Service.ProgressAsync(w.School, w.Enrollment, other, default)
         );
     }
@@ -364,7 +364,7 @@ public sealed class LessonInstructorTests
                 CapturedAt = snapshot.CapturedAt.AddMinutes(1),
             }
         );
-        Assert.ThrowsAsync<Vairas.LearningTracking.Business.NotFoundException>(async () =>
+        Assert.ThrowsAsync<NotFoundException>(async () =>
             await w.Service.ProgressAsync(w.School, w.Enrollment, w.Instructor, default)
         );
     }

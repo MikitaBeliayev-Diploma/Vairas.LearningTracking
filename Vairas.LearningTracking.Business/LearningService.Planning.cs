@@ -30,7 +30,7 @@ public sealed partial class LearningService : ILearningIntegrationService
             || a.EnrollmentStatus != "Active"
         )
         {
-            throw LearningErrors.Dependency("INVALID_PROSPECTIVE_ASSOCIATION");
+            throw new ServiceUnavailableException(FailureReasons.InvalidProspectiveAssociation);
         }
 
         await using var s = await store.OpenAsync(request.SchoolId, false, ct);
@@ -67,7 +67,7 @@ public sealed partial class LearningService : ILearningIntegrationService
         Id(r.ActorUserId);
         if (!Enum.IsDefined(r.Kind))
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         var actor = new LearningActor(
@@ -139,7 +139,7 @@ public sealed partial class LearningService : ILearningIntegrationService
         var definition = await Required<AssessmentDefinitionVersion>(s, r.AssessmentDefinitionVersionId, ct);
         if (definition.ProgramVersionId != version.Id || r.StartsAt >= r.EndsAt || r.StartsAt < Now)
         {
-            throw LearningErrors.Rule("ASSESSMENT_NOT_APPLICABLE");
+            throw new UnprocessableEntityException(FailureReasons.AssessmentNotApplicable);
         }
 
         var c = await Credit(s, training.Id, ct);
@@ -206,7 +206,7 @@ public sealed partial class LearningService : ILearningIntegrationService
             || (x.EnrollmentIds?.Length ?? 0) + (x.GroupIds?.Length ?? 0) > 100
         )
         {
-            throw LearningErrors.Invalid("PLANNING_INPUTS_INCOMPLETE");
+            throw new BadRequestException(FailureReasons.PlanningInputsIncomplete);
         }
 
         var actor = new LearningActor(
@@ -253,7 +253,7 @@ public sealed partial class LearningService : ILearningIntegrationService
         var allocations = await owners.AllocationsAsync(x.SchoolId, x.EnrollmentIds ?? [], x.GroupIds ?? [], ct);
         if (allocations.SchoolId != x.SchoolId || allocations.Revision < 0 || allocations.Items is null)
         {
-            throw LearningErrors.Dependency("INVALID_ALLOCATION_BASIS");
+            throw new ServiceUnavailableException(FailureReasons.InvalidAllocationBasis);
         }
 
         await using var s = await store.OpenAsync(x.SchoolId, false, ct);
@@ -269,7 +269,7 @@ public sealed partial class LearningService : ILearningIntegrationService
             || version.EffectiveTo < Today
         )
         {
-            throw LearningErrors.Rule("PROGRAMME_VERSION_UNVERIFIED");
+            throw new UnprocessableEntityException(FailureReasons.ProgrammeVersionUnverified);
         }
 
         var planning = await s.ListAsync<LessonPlanningPolicy>(p => p.ProgramVersionId == programVersion, ct);
@@ -280,12 +280,12 @@ public sealed partial class LearningService : ILearningIntegrationService
             // AC-009: a learner following another programme version is a definite problem of the draft, named as such.
             if (c.Training.ProgramVersionId != programVersion)
             {
-                throw LearningErrors.Rule("ENROLLMENT_PROGRAMME_MISMATCH");
+                throw new UnprocessableEntityException(FailureReasons.EnrollmentProgrammeMismatch);
             }
 
             if (!c.SourcesVerified)
             {
-                throw LearningErrors.Dependency("PROGRAMME_OR_PROGRESS_UNVERIFIED");
+                throw new ServiceUnavailableException(FailureReasons.ProgrammeOrProgressUnverified);
             }
 
             credits.Add(enrollment, c);
@@ -297,17 +297,17 @@ public sealed partial class LearningService : ILearningIntegrationService
             var r = resource.Resource;
             if (r.SchoolId == x.SchoolId && r.Category != program.CategoryCode)
             {
-                throw LearningErrors.Rule("CATEGORY_MISMATCH");
+                throw new UnprocessableEntityException(FailureReasons.CategoryMismatch);
             }
 
             if (r.SchoolId == x.SchoolId && r.Participants.Length == 0)
             {
-                throw LearningErrors.Rule("NO_ELIGIBLE_PARTICIPANTS");
+                throw new UnprocessableEntityException(FailureReasons.NoEligibleParticipants);
             }
 
             if (r.SchoolId != x.SchoolId || r.ValidUntil <= Now || r.BranchId == Guid.Empty)
             {
-                throw LearningErrors.Dependency("INVALID_RESOURCE_BASIS");
+                throw new ServiceUnavailableException(FailureReasons.InvalidResourceBasis);
             }
 
             foreach (
@@ -317,7 +317,7 @@ public sealed partial class LearningService : ILearningIntegrationService
             )
             {
                 var policy = planning.SingleOrDefault(p => p.Kind == kind)
-                    ?? throw LearningErrors.Rule("PLANNING_POLICY_REQUIRED");
+                    ?? throw new UnprocessableEntityException(FailureReasons.PlanningPolicyRequired);
                 var residuals = r
                     .Participants.Select(p =>
                     {
@@ -351,7 +351,7 @@ public sealed partial class LearningService : ILearningIntegrationService
                 // A group cannot silently credit or over-allocate learners with different remaining curricula.
                 if (residuals.Length != 1)
                 {
-                    throw LearningErrors.Rule("GROUP_DEMAND_REQUIRES_EXPLICIT_SPLIT");
+                    throw new UnprocessableEntityException(FailureReasons.GroupDemandRequiresExplicitSplit);
                 }
 
                 var lengths = LearningRules.SplitDemand(residuals[0], policy);
@@ -411,7 +411,7 @@ public sealed partial class LearningService : ILearningIntegrationService
                                     );
                                     if (options.Count + demands.Sum(d => d.Options.Length) > 1000)
                                     {
-                                        throw LearningErrors.Rule("PLANNING_LIMIT_EXCEEDED");
+                                        throw new UnprocessableEntityException(FailureReasons.PlanningLimitExceeded);
                                     }
                                 }
                             }
@@ -420,7 +420,7 @@ public sealed partial class LearningService : ILearningIntegrationService
 
                     if (options.Count == 0)
                     {
-                        throw LearningErrors.Rule("NO_CONFIGURED_PLACEMENT_OPTIONS");
+                        throw new UnprocessableEntityException(FailureReasons.NoConfiguredPlacementOptions);
                     }
 
                     demands.Add(new(demandId, kind, length.Key, length.Count(), options.ToArray()));
@@ -442,7 +442,7 @@ public sealed partial class LearningService : ILearningIntegrationService
         }
         if (demands.Sum(d => d.Count) > 100)
         {
-            throw LearningErrors.Rule("PLANNING_LIMIT_EXCEEDED");
+            throw new UnprocessableEntityException(FailureReasons.PlanningLimitExceeded);
         }
 
         var basisVersion = Hash(

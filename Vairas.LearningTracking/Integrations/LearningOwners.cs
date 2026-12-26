@@ -132,5 +132,5 @@ public sealed class LearningOwners(IDependencyTransport transport, IOptions<Depe
     private static string Required(string value) =>
         Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == "https"
             ? value
-            : throw LearningErrors.Dependency("PROVIDER_NOT_CONFIGURED");
+            : throw new ServiceUnavailableException(FailureReasons.ProviderNotConfigured);
 }

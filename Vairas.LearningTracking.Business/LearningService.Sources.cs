@@ -55,7 +55,7 @@ public sealed partial class LearningService
     {
         if (incoming.SchoolId != school || incoming.LessonId != lesson || incoming.LessonRevision < 1)
         {
-            throw LearningErrors.Dependency("INVALID_SOURCE_IDENTITY");
+            throw new ServiceUnavailableException(FailureReasons.InvalidSourceIdentity);
         }
 
         await using var s = await store.OpenAsync(school, true, ct);
@@ -63,7 +63,7 @@ public sealed partial class LearningService
         var previous = state is null ? null : await Required<LessonSourceSnapshot>(s, state.CurrentSnapshotId, ct);
         if (message is not null && await Received(s, message, ct))
         {
-            return previous ?? throw LearningErrors.Dependency();
+            return previous ?? throw new ServiceUnavailableException(FailureReasons.DependencyUnavailable);
         }
         // A stale revision cannot poison a newer source even when its old body is malformed.
         if (previous is not null && incoming.LessonRevision < previous.LessonRevision)
@@ -91,7 +91,7 @@ public sealed partial class LearningService
                 Audit(s, school, actor, "SourceHeld", lesson, source: previous!.Id, reason: state.Reason);
                 await s.CommitAsync(ct);
             }
-            throw LearningErrors.Dependency("SOURCE_RECONCILIATION_REQUIRED");
+            throw new ServiceUnavailableException(FailureReasons.SourceReconciliationRequired);
         }
         if (previous is not null && incoming.LessonRevision == previous.LessonRevision)
         {
@@ -173,17 +173,17 @@ public sealed partial class LearningService
         {
             incoming = await owners.SourceAsync(school, lesson, ct);
         }
-        catch (BusinessException e) when (e is ServiceUnavailableException or NotFoundException)
+        catch (VairasBaseException e) when (e is ServiceUnavailableException or NotFoundException)
         {
             // A lesson Learning Tracking has never seen and Scheduling does not show is foreign or absent: not found, the
             // same answer as for any other identifier the caller may not see. A known source that disappears is stale.
             if (e is NotFoundException && !await KnownSource(school, lesson, ct))
             {
-                throw LearningErrors.Missing();
+                throw new NotFoundException(FailureReasons.NotFound);
             }
 
             await MarkUnavailable(school, lesson, actor, ct);
-            throw LearningErrors.Dependency("SOURCE_UNAVAILABLE");
+            throw new ServiceUnavailableException(FailureReasons.SourceUnavailable);
         }
         return await Reconcile(school, lesson, incoming, actor, ct);
     }
@@ -214,7 +214,7 @@ public sealed partial class LearningService
             && !authority.Self
         )
         {
-            throw LearningErrors.Missing();
+            throw new NotFoundException(FailureReasons.NotFound);
         }
 
         var source = await Reconcile(school, lesson, incoming, actor, ct);
@@ -233,10 +233,10 @@ public sealed partial class LearningService
     {
         var source = await Required<LessonSourceSnapshot>(s, id, ct);
         var state = await s.FindAsync<LessonSourceState>(x => x.LessonId == lesson, ct)
-            ?? throw LearningErrors.Rule("VERIFIED_SOURCE_REQUIRED");
+            ?? throw new UnprocessableEntityException(FailureReasons.VerifiedSourceRequired);
         if (source.LessonId != lesson || state.CurrentSnapshotId != id || state.Freshness != Freshness.Current)
         {
-            throw LearningErrors.Conflict("SOURCE_STALE");
+            throw new ConflictException(FailureReasons.SourceStale);
         }
 
         return source;
@@ -313,7 +313,7 @@ public sealed partial class LearningService
                     authorized = false;
                 }
             }
-            catch (BusinessException e)
+            catch (VairasBaseException e)
                 when (e is ForbiddenException or NotFoundException or ServiceUnavailableException)
             {
                 authorized = false;
@@ -358,7 +358,7 @@ public sealed partial class LearningService
                 .SetEquals(roster.Participants.Select(x => (x.EnrollmentId, x.StudentId)))
         )
         {
-            throw LearningErrors.Rule("ROSTER_MISMATCH");
+            throw new UnprocessableEntityException(FailureReasons.RosterMismatch);
         }
     }
 }

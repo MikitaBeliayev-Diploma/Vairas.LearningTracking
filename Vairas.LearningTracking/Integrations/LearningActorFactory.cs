@@ -28,7 +28,7 @@ public sealed class LearningActorFactory(
             || sessionId == Guid.Empty
         )
         {
-            throw new UnauthorizedException("INVALID_IDENTITY");
+            throw new UnauthorizedException(FailureReasons.InvalidIdentity);
         }
 
         var start = clock.GetUtcNow();
@@ -41,18 +41,18 @@ public sealed class LearningActorFactory(
         );
         if (session.IdentityId != identity || session.SessionId != sessionId || session.ValidUntil <= clock.GetUtcNow())
         {
-            throw LearningErrors.Dependency("INVALID_SESSION_EVIDENCE");
+            throw new ServiceUnavailableException(FailureReasons.InvalidSessionEvidence);
         }
 
         if (!session.Active)
         {
-            throw new UnauthorizedException("SESSION_INVALID");
+            throw new UnauthorizedException(FailureReasons.SessionInvalid);
         }
 
         var header = http.Request.Headers.Authorization.ToString();
         if (!header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
         {
-            throw new UnauthorizedException("AUTHENTICATION_REQUIRED");
+            throw new UnauthorizedException(FailureReasons.AuthenticationRequired);
         }
 
         var profile = Vairas.Delegation.ReadPreviewDelegation.Marked(auth.Principal)
@@ -72,7 +72,7 @@ public sealed class LearningActorFactory(
             );
         if (profile.UserId == Guid.Empty || profile.Status != "Active")
         {
-            throw LearningErrors.Denied();
+            throw new ForbiddenException(FailureReasons.AccessDenied);
         }
 
         return new(

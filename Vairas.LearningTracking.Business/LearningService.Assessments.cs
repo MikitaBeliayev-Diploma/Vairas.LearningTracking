@@ -8,7 +8,7 @@ public sealed partial class LearningService
     {
         if (mark < definition.MinimumMark || mark > definition.MaximumMark)
         {
-            throw LearningErrors.Rule("MARK_OUTSIDE_PINNED_SCALE");
+            throw new UnprocessableEntityException(FailureReasons.MarkOutsidePinnedScale);
         }
     }
 
@@ -53,7 +53,7 @@ public sealed partial class LearningService
             || marks.Select(x => x.AssessmentTopicId).Distinct().Count() != marks.Length
         )
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         var topics = await s.ListAsync<AssessmentTopic>(x => x.DefinitionVersionId == definition.Id, ct);
@@ -62,7 +62,7 @@ public sealed partial class LearningService
             Mark(definition, mark.Mark);
             if (!topics.Any(x => x.Id == mark.AssessmentTopicId))
             {
-                throw LearningErrors.Rule("ASSESSMENT_TOPIC_MISMATCH");
+                throw new UnprocessableEntityException(FailureReasons.AssessmentTopicMismatch);
             }
 
             s.Add(
@@ -91,14 +91,14 @@ public sealed partial class LearningService
         Id(request.AssessmentDefinitionVersionId);
         if (request.AssessedAt == default || request.AssessedAt > Now || request.Comment?.Length > 2000)
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         var authority = await Authority(request.SchoolId, actor, request.EnrollmentId, ct);
         Assessor(authority);
         if (actor.TeacherId is null)
         {
-            throw LearningErrors.Denied();
+            throw new ForbiddenException(FailureReasons.AccessDenied);
         }
 
         await RefreshSources(request.SchoolId, request.EnrollmentId, actor, ct);
@@ -125,7 +125,7 @@ public sealed partial class LearningService
                 );
                 if (definition.ProgramVersionId != programme.Id || request.AssessedAt < training.CreatedAt)
                 {
-                    throw LearningErrors.Rule("ASSESSMENT_PROGRAMME_MISMATCH");
+                    throw new UnprocessableEntityException(FailureReasons.AssessmentProgrammeMismatch);
                 }
 
                 Mark(definition, request.Mark);
@@ -134,7 +134,7 @@ public sealed partial class LearningService
                 {
                     if (request.ReadinessDecisionId is not Guid decisionId)
                     {
-                        throw LearningErrors.Rule("CURRENT_READINESS_APPROVAL_REQUIRED");
+                        throw new UnprocessableEntityException(FailureReasons.CurrentReadinessApprovalRequired);
                     }
 
                     decision = await Required<ReadinessDecision>(s, decisionId, ct);
@@ -157,12 +157,12 @@ public sealed partial class LearningService
                             .Any(x => x.Status != FormalStatus.Satisfied)
                     )
                     {
-                        throw LearningErrors.Rule("CURRENT_READINESS_APPROVAL_REQUIRED");
+                        throw new UnprocessableEntityException(FailureReasons.CurrentReadinessApprovalRequired);
                     }
                 }
                 else if (request.ReadinessDecisionId is not null)
                 {
-                    throw LearningErrors.Rule("MIDTERM_HAS_NO_FINAL_READINESS");
+                    throw new UnprocessableEntityException(FailureReasons.MidtermHasNoFinalReadiness);
                 }
 
                 var attempts = await s.ListAsync<Assessment>(
@@ -185,7 +185,7 @@ public sealed partial class LearningService
                     && await s.FindAsync<Assessment>(x => x.AppointmentId == appointment, ct) is not null
                 )
                 {
-                    throw LearningErrors.Conflict("APPOINTMENT_ALREADY_RECORDED");
+                    throw new ConflictException(FailureReasons.AppointmentAlreadyRecorded);
                 }
 
                 s.Add(attempt);
@@ -254,7 +254,7 @@ public sealed partial class LearningService
         Text(request.CorrectionReason);
         if (!Enum.IsDefined(request.Status))
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         Assessment attempt;
@@ -279,7 +279,7 @@ public sealed partial class LearningService
                 var root = await Required<Assessment>(s, assessment, ct);
                 if (root.Revision != request.ExpectedRevision)
                 {
-                    throw LearningErrors.Conflict();
+                    throw new ConflictException(FailureReasons.RevisionConflict);
                 }
 
                 var prior = (await s.ListAsync<AssessmentResultVersion>(x => x.AssessmentId == root.Id, ct)).MaxBy(x =>
@@ -292,12 +292,12 @@ public sealed partial class LearningService
                     : null;
                 if (prior.Status == ResultStatus.Annulled && request.Status != ResultStatus.Annulled)
                 {
-                    throw LearningErrors.Rule("ANNULLED_ATTEMPT_CLOSED");
+                    throw new UnprocessableEntityException(FailureReasons.AnnulledAttemptClosed);
                 }
 
                 if (request.Status == ResultStatus.Annulled && request.Mark != prior.Mark)
                 {
-                    throw LearningErrors.Rule("ANNULMENT_RETAINS_HISTORICAL_MARK");
+                    throw new UnprocessableEntityException(FailureReasons.AnnulmentRetainsHistoricalMark);
                 }
 
                 if (
@@ -308,14 +308,14 @@ public sealed partial class LearningService
                 {
                     if (decision?.InvalidatedAt is null || request.ReviewedInvalidationAt != decision.InvalidatedAt)
                     {
-                        throw LearningErrors.Rule("EXACT_HISTORICAL_REVIEW_REQUIRED");
+                        throw new UnprocessableEntityException(FailureReasons.ExactHistoricalReviewRequired);
                     }
 
                     if (decision.InvalidatedAt <= prior.AssessedAt || decision.DecidedAt > prior.AssessedAt)
                     {
                         if (request.Status == ResultStatus.Recorded)
                         {
-                            throw LearningErrors.Rule("ASSESSMENT_WITHOUT_VALID_APPROVAL");
+                            throw new UnprocessableEntityException(FailureReasons.AssessmentWithoutValidApproval);
                         }
                     }
                 }
@@ -403,7 +403,7 @@ public sealed partial class LearningService
             || request.AssessedAt > appointment.EndsAt
         )
         {
-            throw LearningErrors.Rule("ASSESSMENT_APPOINTMENT_MISMATCH");
+            throw new UnprocessableEntityException(FailureReasons.AssessmentAppointmentMismatch);
         }
     }
 

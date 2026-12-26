@@ -96,7 +96,7 @@ public sealed class BusinessTests
         var error = Business.ThrowsBusinessAsync(async () =>
             await w.Service.CreateProgramAsync(request with { Name = "Changed" }, key, w.Admin, default)
         );
-        Assert.That(error!.Code, Is.EqualTo("IDEMPOTENCY_KEY_REUSED"));
+        Assert.That(error!.Reason.Code, Is.EqualTo("IDEMPOTENCY_KEY_REUSED"));
         Assert.That(w.Memory.Rows.OfType<TrainingProgram>().Count(), Is.EqualTo(1));
     }
 
@@ -296,7 +296,7 @@ public sealed class BusinessTests
                 default
             )
         );
-        Assert.That((outage.HttpStatus(), outage.Code), Is.EqualTo((503, "SOURCE_UNAVAILABLE")));
+        Assert.That((outage.HttpStatus(), outage.Reason.Code), Is.EqualTo((503, "SOURCE_UNAVAILABLE")));
     }
 
     [Test]
@@ -330,7 +330,7 @@ public sealed class BusinessTests
                 default
             )
         );
-        Assert.That(refused.Code, Is.EqualTo("CONFIRMATION_NOT_PENDING"));
+        Assert.That(refused.Reason.Code, Is.EqualTo("CONFIRMATION_NOT_PENDING"));
         var again = Business.ThrowsBusinessAsync(async () =>
             await w.Service.RespondAsync(
                 w.School,
@@ -343,7 +343,7 @@ public sealed class BusinessTests
                 default
             )
         );
-        Assert.That((again.HttpStatus(), again.Code), Is.EqualTo((409, "CONFIRMATION_NOT_PENDING")));
+        Assert.That((again.HttpStatus(), again.Reason.Code), Is.EqualTo((409, "CONFIRMATION_NOT_PENDING")));
         var kept = await w.Service.PracticalReadAsync(w.School, record.RecordId, w.Admin, default);
         Assert.That(kept.Revision, Is.EqualTo(learnerConfirmed.Revision));
         Assert.That(kept.Status, Is.EqualTo("Pending"));
@@ -382,7 +382,7 @@ public sealed class BusinessTests
                             default
                         )
                     )
-                    .Code,
+                    .Reason.Code,
                 Is.EqualTo("CONFIRMATION_NOT_PENDING")
             );
         }
@@ -624,7 +624,7 @@ public sealed class BusinessTests
                 default
             )
         );
-        Assert.That(wrong.Code, Is.EqualTo("EXACT_HISTORICAL_REVIEW_REQUIRED"));
+        Assert.That(wrong.Reason.Code, Is.EqualTo("EXACT_HISTORICAL_REVIEW_REQUIRED"));
         var reviewed = (
             await w.Service.CorrectAssessmentAsync(
                 w.School,
@@ -1061,14 +1061,14 @@ public sealed class BusinessTests
             var error = Business.ThrowsBusinessAsync(async () =>
                 await w.Service.PlanAsync(new(input, w.AdminUser), default)
             );
-            Assert.That((error.HttpStatus(), error.Code), Is.EqualTo((422, "PROGRAMME_VERSION_UNVERIFIED")));
+            Assert.That((error.HttpStatus(), error.Reason.Code), Is.EqualTo((422, "PROGRAMME_VERSION_UNVERIFIED")));
             var groups = Business.ThrowsBusinessAsync(async () =>
                 await w.Service.PlanAsync(
                     new(input with { EnrollmentIds = [], GroupIds = [w.Group] }, w.AdminUser),
                     default
                 )
             );
-            Assert.That(groups.Code, Is.EqualTo("PROGRAMME_VERSION_UNVERIFIED"));
+            Assert.That(groups.Reason.Code, Is.EqualTo("PROGRAMME_VERSION_UNVERIFIED"));
         }
     }
 

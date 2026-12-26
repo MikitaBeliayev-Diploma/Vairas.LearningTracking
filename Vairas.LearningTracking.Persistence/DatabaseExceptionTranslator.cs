@@ -26,14 +26,17 @@ public static class DatabaseExceptionTranslator
 
     public static Exception? Translate(Exception exception)
     {
-        if (exception is OperationCanceledException or BusinessException or PersistenceFailureException)
+        if (exception is OperationCanceledException or VairasBaseException or PersistenceFailureException)
         {
             return null;
         }
 
         if (exception is DbUpdateConcurrencyException)
         {
-            return new ConflictException("REVISION_CONFLICT", "The resource has changed.", exception);
+            return new ConflictException(
+                new FailureReason("REVISION_CONFLICT", "The resource has changed."),
+                exception
+            );
         }
 
         var postgres =
@@ -45,28 +48,32 @@ public static class DatabaseExceptionTranslator
                 PostgresErrorCodes.UniqueViolation
                     when postgres.ConstraintName is { } unique && UniqueConflicts.Contains(unique) =>
                     new ConflictException(
-                        "RELATIONSHIP_CONFLICT",
-                        "The command conflicts with existing state.",
+                        new FailureReason("RELATIONSHIP_CONFLICT", "The command conflicts with existing state."),
                         exception
                     ),
                 PostgresErrorCodes.SerializationFailure
                 or PostgresErrorCodes.DeadlockDetected
                 or PostgresErrorCodes.LockNotAvailable => new ServiceUnavailableException(
-                    "RETRY_REQUIRED",
-                    "Retry the same operation.",
+                    new FailureReason("RETRY_REQUIRED", "Retry the same operation."),
                     exception
                 ),
                 PostgresErrorCodes.ForeignKeyViolation
                 or PostgresErrorCodes.CheckViolation
                     when postgres.ConstraintName is { } name && BusinessConstraints.Contains(name) =>
-                    new ConflictException("BUSINESS_RULE_REJECTED", "The command violates a business rule.", exception),
+                    new ConflictException(
+                        new FailureReason("BUSINESS_RULE_REJECTED", "The command violates a business rule."),
+                        exception
+                    ),
                 _ => new PersistenceFailureException(postgres.SqlState, postgres.ConstraintName, exception),
             };
         }
 
         if (exception is NpgsqlException { IsTransient: true })
         {
-            return new ServiceUnavailableException("DATABASE_UNAVAILABLE", "The database is unavailable.", exception);
+            return new ServiceUnavailableException(
+                new FailureReason("DATABASE_UNAVAILABLE", "The database is unavailable."),
+                exception
+            );
         }
 
         if (exception is DbUpdateException)

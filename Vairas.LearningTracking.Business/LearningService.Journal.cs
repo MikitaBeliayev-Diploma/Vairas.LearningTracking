@@ -50,7 +50,7 @@ public sealed partial class LearningService
             || decimal.Round(request.DistanceKm, 3) != request.DistanceKm
         )
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         if (id is not null)
@@ -58,12 +58,12 @@ public sealed partial class LearningService
             Text(request.CorrectionReason);
             if (request.ExpectedRevision is null)
             {
-                throw LearningErrors.Invalid();
+                throw new BadRequestException(FailureReasons.ValidationFailed);
             }
         }
         else if (request.ExpectedRevision is not null || request.CorrectionReason is not null)
         {
-            throw LearningErrors.Invalid("CREATE_HAS_NO_EXPECTED_REVISION");
+            throw new BadRequestException(FailureReasons.CreateHasNoExpectedRevision);
         }
 
         request = request with { TopicIds = request.TopicIds.Order().ToArray() };
@@ -85,25 +85,25 @@ public sealed partial class LearningService
                 Teacher(actor, authority, currentSource);
                 if (currentSource.Kind != TrainingKind.Practical || currentSource.EnrollmentId != request.EnrollmentId)
                 {
-                    throw LearningErrors.Rule("SOURCE_ENROLLMENT_MISMATCH");
+                    throw new UnprocessableEntityException(FailureReasons.SourceEnrollmentMismatch);
                 }
 
                 var (training, _, version, policy) = await Programme(s, request.EnrollmentId, ct);
                 if (training.StudentId != currentSource.StudentId || version.Id != request.ProgramVersionId)
                 {
-                    throw LearningErrors.Rule("PROGRAMME_BINDING_MISMATCH");
+                    throw new UnprocessableEntityException(FailureReasons.ProgrammeBindingMismatch);
                 }
 
                 LearningRules.TeachingMinutes(currentSource, request.TrainingMinutes, request.DurationExplanation);
                 var topics = await s.ListAsync<TrainingTopic>(x => x.ProgramVersionId == version.Id, ct);
                 if (request.TopicIds.Any(x => !topics.Any(t => t.Id == x)))
                 {
-                    throw LearningErrors.Rule("TOPIC_PROGRAMME_MISMATCH");
+                    throw new UnprocessableEntityException(FailureReasons.TopicProgrammeMismatch);
                 }
 
                 if (policy is null)
                 {
-                    throw LearningErrors.Rule("VERIFIED_CHECKLIST_REQUIRED");
+                    throw new UnprocessableEntityException(FailureReasons.VerifiedChecklistRequired);
                 }
 
                 PracticalTrainingRecord record;
@@ -113,12 +113,12 @@ public sealed partial class LearningService
                     record = await Required<PracticalTrainingRecord>(s, existing, ct);
                     if (record.EnrollmentId != request.EnrollmentId || record.LessonId != request.LessonId)
                     {
-                        throw LearningErrors.Rule("RECORD_IDENTITY_IMMUTABLE");
+                        throw new UnprocessableEntityException(FailureReasons.RecordIdentityImmutable);
                     }
 
                     if (record.Revision != request.ExpectedRevision)
                     {
-                        throw LearningErrors.Conflict();
+                        throw new ConflictException(FailureReasons.RevisionConflict);
                     }
                 }
                 else
@@ -131,7 +131,7 @@ public sealed partial class LearningService
                         is not null
                     )
                     {
-                        throw LearningErrors.Conflict("PRACTICAL_RECORD_EXISTS");
+                        throw new ConflictException(FailureReasons.PracticalRecordExists);
                     }
 
                     record = new PracticalTrainingRecord
@@ -230,7 +230,7 @@ public sealed partial class LearningService
     {
         var fact = await Required<PracticalRecordVersion>(
             s,
-            record.CurrentVersionId ?? throw LearningErrors.Missing(),
+            record.CurrentVersionId ?? throw new NotFoundException(FailureReasons.NotFound),
             ct
         );
         var topics = await s.ListAsync<PracticalRecordTopic>(x => x.RecordVersionId == fact.Id, ct);
@@ -292,7 +292,7 @@ public sealed partial class LearningService
         var current = await Required<PracticalTrainingRecord>(s, id, ct);
         if (!WholeJournal(authority) && !await OwnLesson(s, current, actor, ct))
         {
-            throw LearningErrors.Missing();
+            throw new NotFoundException(FailureReasons.NotFound);
         }
 
         return await PracticalDto(s, current, ct);
@@ -311,7 +311,7 @@ public sealed partial class LearningService
     {
         if (revision < 1 || !Enum.IsDefined(response))
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         if (response == ResponseKind.Dispute)
@@ -341,7 +341,7 @@ public sealed partial class LearningService
                 var root = await Required<PracticalTrainingRecord>(s, id, ct);
                 if (root.Revision != revision)
                 {
-                    throw LearningErrors.Conflict();
+                    throw new ConflictException(FailureReasons.RevisionConflict);
                 }
 
                 var fact = await Required<PracticalRecordVersion>(s, root.CurrentVersionId!.Value, ct);
@@ -358,12 +358,12 @@ public sealed partial class LearningService
                 }
                 else
                 {
-                    throw LearningErrors.Denied();
+                    throw new ForbiddenException(FailureReasons.AccessDenied);
                 }
 
                 if (fact.Validation != Validation.Valid)
                 {
-                    throw LearningErrors.Rule("VALID_FACT_VERSION_REQUIRED");
+                    throw new UnprocessableEntityException(FailureReasons.ValidFactVersionRequired);
                 }
 
                 LearningRules.TeachingMinutes(source, fact.TrainingMinutes ?? 0, fact.DurationExplanation);
@@ -372,7 +372,7 @@ public sealed partial class LearningService
                 var versionResponses = prior.Where(x => x.RecordVersionId == fact.Id).ToArray();
                 if (versionResponses.Any(x => x.Response == ResponseKind.Dispute))
                 {
-                    throw LearningErrors.Conflict("DISPUTED_VERSION_CLOSED");
+                    throw new ConflictException(FailureReasons.DisputedVersionClosed);
                 }
 
                 if (versionResponses.Any(x => x.ActorRole == role && x.Response == ResponseKind.Confirm))
@@ -381,7 +381,7 @@ public sealed partial class LearningService
                     // confirmation or a dispute is rejected and the state is preserved. A retry with the same Idempotency-Key is
                     // answered from the stored operation before this point. A wrong record is corrected by a new version, which
                     // asks both parties again.
-                    throw LearningErrors.Conflict("CONFIRMATION_NOT_PENDING");
+                    throw new ConflictException(FailureReasons.ConfirmationNotPending);
                 }
                 s.Add(
                     new PracticalRecordResponse
@@ -480,7 +480,7 @@ public sealed partial class LearningService
             || request.AttendanceRows.Any(x => x is null)
         )
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         if (id is not null)
@@ -488,12 +488,12 @@ public sealed partial class LearningService
             Text(request.CorrectionReason);
             if (request.ExpectedRevision is null)
             {
-                throw LearningErrors.Invalid();
+                throw new BadRequestException(FailureReasons.ValidationFailed);
             }
         }
         else if (request.ExpectedRevision is not null || request.CorrectionReason is not null)
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         request = request with { AttendanceRows = request.AttendanceRows.OrderBy(x => x.EnrollmentId).ToArray() };
@@ -503,7 +503,7 @@ public sealed partial class LearningService
         var source = await Reconcile(request.SchoolId, request.LessonId, incoming, actor, ct);
         if (source.Kind != TrainingKind.Theory)
         {
-            throw LearningErrors.Rule("THEORY_SOURCE_REQUIRED");
+            throw new UnprocessableEntityException(FailureReasons.TheorySourceRequired);
         }
 
         LearningRules.TeachingMinutes(source, request.TrainingMinutes, request.DurationExplanation);
@@ -529,7 +529,7 @@ public sealed partial class LearningService
                 var verified = await ExactSource(s, request.SourceSnapshotId, request.LessonId, ct);
                 if (!LearningRules.SameSource(verified, source))
                 {
-                    throw LearningErrors.Conflict("SOURCE_STALE");
+                    throw new ConflictException(FailureReasons.SourceStale);
                 }
 
                 foreach (var member in request.AttendanceRows)
@@ -537,7 +537,7 @@ public sealed partial class LearningService
                     var (training, _, _, _) = await Programme(s, member.EnrollmentId, ct);
                     if (training.StudentId != member.StudentId)
                     {
-                        throw LearningErrors.Rule("ROSTER_STUDENT_MISMATCH");
+                        throw new UnprocessableEntityException(FailureReasons.RosterStudentMismatch);
                     }
                 }
                 TheoryTrainingRecord record;
@@ -546,19 +546,19 @@ public sealed partial class LearningService
                     record = await Required<TheoryTrainingRecord>(s, existing, ct);
                     if (record.LessonId != request.LessonId)
                     {
-                        throw LearningErrors.Rule("RECORD_IDENTITY_IMMUTABLE");
+                        throw new UnprocessableEntityException(FailureReasons.RecordIdentityImmutable);
                     }
 
                     if (record.Revision != request.ExpectedRevision)
                     {
-                        throw LearningErrors.Conflict();
+                        throw new ConflictException(FailureReasons.RevisionConflict);
                     }
                 }
                 else
                 {
                     if (await s.FindAsync<TheoryTrainingRecord>(x => x.LessonId == request.LessonId, ct) is not null)
                     {
-                        throw LearningErrors.Conflict("THEORY_RECORD_EXISTS");
+                        throw new ConflictException(FailureReasons.TheoryRecordExists);
                     }
 
                     record = new TheoryTrainingRecord
@@ -662,13 +662,13 @@ public sealed partial class LearningService
         var source = await owners.SourceAsync(school, lesson, ct);
         if (source.SchoolId != school || source.LessonId != lesson)
         {
-            throw LearningErrors.Missing();
+            throw new NotFoundException(FailureReasons.NotFound);
         }
 
         var authority = await Authority(school, actor, null, ct, source.TeacherId, source.GroupId);
         if (!authority.Administrator && !(authority.Teacher && actor.TeacherId == source.TeacherId))
         {
-            throw LearningErrors.Missing();
+            throw new NotFoundException(FailureReasons.NotFound);
         }
 
         if (
@@ -679,7 +679,7 @@ public sealed partial class LearningService
             || source.ActualEnd is null
         )
         {
-            throw LearningErrors.Rule("COMPLETED_SOURCE_REQUIRED");
+            throw new UnprocessableEntityException(FailureReasons.CompletedSourceRequired);
         }
 
         var roster = await owners.RosterAsync(
@@ -696,7 +696,7 @@ public sealed partial class LearningService
             || roster.MembershipVersion != source.GroupMembershipRevision
         )
         {
-            throw LearningErrors.Dependency("ROSTER_MISMATCH");
+            throw new ServiceUnavailableException(FailureReasons.RosterMismatch);
         }
 
         return roster;
@@ -714,13 +714,13 @@ public sealed partial class LearningService
         var source = await owners.SourceAsync(school, lesson, ct);
         if (source.SchoolId != school || source.LessonId != lesson)
         {
-            throw LearningErrors.Missing();
+            throw new NotFoundException(FailureReasons.NotFound);
         }
 
         var authority = await Authority(school, actor, null, ct, source.TeacherId, source.GroupId);
         if (!authority.Administrator && !(authority.Teacher && actor.TeacherId == source.TeacherId))
         {
-            throw LearningErrors.Missing();
+            throw new NotFoundException(FailureReasons.NotFound);
         }
 
         await using var s = await store.OpenAsync(school, false, ct);
@@ -751,7 +751,7 @@ public sealed partial class LearningService
         var authority = await Authority(school, actor, null, ct, source.InstructorId, source.GroupId);
         if (!authority.Administrator && !(authority.Teacher && actor.TeacherId == source.InstructorId))
         {
-            throw LearningErrors.Missing();
+            throw new NotFoundException(FailureReasons.NotFound);
         }
 
         await using var s = await store.OpenAsync(school, false, ct);
@@ -794,14 +794,14 @@ public sealed partial class LearningService
                 var record = await Required<TheoryTrainingRecord>(s, id, ct);
                 if (record.Revision != revision || record.Revision != saved.Revision)
                 {
-                    throw LearningErrors.Conflict();
+                    throw new ConflictException(FailureReasons.RevisionConflict);
                 }
 
                 var fact = await Required<TheoryRecordVersion>(s, record.CurrentVersionId!.Value, ct);
                 await ExactSource(s, fact.SourceSnapshotId, fact.LessonId, ct);
                 if (fact.Version != saved.FactVersion || fact.SourceSnapshotId != source.Id)
                 {
-                    throw LearningErrors.Conflict("SOURCE_STALE");
+                    throw new ConflictException(FailureReasons.SourceStale);
                 }
 
                 foreach (var member in saved.Facts.AttendanceRows)

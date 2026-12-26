@@ -17,7 +17,7 @@ public abstract class BaseApiController(ILearningActorFactory actors) : Controll
     {
         if (!Guid.TryParse(Request.Headers["Idempotency-Key"], out var id) || id == Guid.Empty)
         {
-            throw LearningErrors.Invalid("IDEMPOTENCY_KEY_REQUIRED");
+            throw new BadRequestException(FailureReasons.IdempotencyKeyRequired);
         }
 
         return id;

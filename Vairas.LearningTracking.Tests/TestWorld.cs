@@ -173,13 +173,13 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
     {
         if (!AuthorityAvailable)
         {
-            throw LearningErrors.Dependency();
+            throw new ServiceUnavailableException(FailureReasons.DependencyUnavailable);
         }
 
         var peer = enrollment == PeerEnrollment;
         if (school != School || enrollment is not null && enrollment != Enrollment && !peer)
         {
-            throw LearningErrors.Missing();
+            throw new NotFoundException(FailureReasons.NotFound);
         }
         // Each learner may act only on their own enrollment; staff and the system actor are not bound to one.
         // As in School: a teacher is admitted by the Assessor grant, by the group assignment, or as the instructor of a lesson of this learner.
@@ -225,9 +225,9 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
     }
 
     public Task<TrainingSource> SourceAsync(Guid school, Guid lesson, CancellationToken ct) =>
-        !SourceAvailable ? throw LearningErrors.Dependency()
+        !SourceAvailable ? throw new ServiceUnavailableException(FailureReasons.DependencyUnavailable)
         : school == School && Sources.TryGetValue(lesson, out var source) ? Task.FromResult(source)
-        : throw LearningErrors.Missing();
+        : throw new NotFoundException(FailureReasons.NotFound);
 
     public Task<Roster> RosterAsync(
         Guid school,

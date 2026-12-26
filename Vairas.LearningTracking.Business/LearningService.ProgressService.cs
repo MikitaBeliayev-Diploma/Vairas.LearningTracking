@@ -266,7 +266,7 @@ public sealed partial class LearningService
                     || definition.Stage != AssessmentStage.Final
                 )
                 {
-                    throw LearningErrors.Rule("FINAL_DEFINITION_REQUIRED");
+                    throw new UnprocessableEntityException(FailureReasons.FinalDefinitionRequired);
                 }
 
                 var requirements = await s.ListAsync<AdmissionRequirement>(
@@ -465,7 +465,7 @@ public sealed partial class LearningService
         Text(request.Reason);
         if (!Enum.IsDefined(request.Decision))
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         var authority = await Authority(school, actor, enrollment, ct);
@@ -484,7 +484,7 @@ public sealed partial class LearningService
                 var evaluation = await Required<ReadinessEvaluation>(s, request.EvaluationId, ct);
                 if (evaluation.EnrollmentId != enrollment)
                 {
-                    throw LearningErrors.Missing();
+                    throw new NotFoundException(FailureReasons.NotFound);
                 }
 
                 var root = await Required<AssessmentReadiness>(s, evaluation.ReadinessId, ct);
@@ -494,7 +494,7 @@ public sealed partial class LearningService
                     || root.CurrentDecisionId is not null
                 )
                 {
-                    throw LearningErrors.Conflict("READINESS_EVALUATION_STALE");
+                    throw new ConflictException(FailureReasons.ReadinessEvaluationStale);
                 }
 
                 var c = await Credit(s, enrollment, ct);
@@ -514,7 +514,7 @@ public sealed partial class LearningService
                         || current.Any(x => x.Status != FormalStatus.Satisfied)
                     )
                     {
-                        throw LearningErrors.Rule("READINESS_REQUIREMENTS_NOT_SATISFIED");
+                        throw new UnprocessableEntityException(FailureReasons.ReadinessRequirementsNotSatisfied);
                     }
                 }
                 var decision = new ReadinessDecision

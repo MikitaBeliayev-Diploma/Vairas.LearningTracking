@@ -51,7 +51,7 @@ public sealed class WorkloadTokens(
             using var response = await factory.CreateClient("dependencies").SendAsync(request, ct);
             if (!response.IsSuccessStatusCode)
             {
-                throw LearningErrors.Dependency();
+                throw new ServiceUnavailableException(FailureReasons.DependencyUnavailable);
             }
 
             var value = await response.Content.ReadFromJsonAsync<Token>(ct);
@@ -62,7 +62,7 @@ public sealed class WorkloadTokens(
                 || value.ExpiresIn <= 30
             )
             {
-                throw LearningErrors.Dependency();
+                throw new ServiceUnavailableException(FailureReasons.DependencyUnavailable);
             }
 
             token = value.AccessToken;
@@ -74,7 +74,7 @@ public sealed class WorkloadTokens(
                 || e is OperationCanceledException && !ct.IsCancellationRequested
             )
         {
-            throw LearningErrors.Dependency();
+            throw new ServiceUnavailableException(FailureReasons.DependencyUnavailable);
         }
         finally
         {

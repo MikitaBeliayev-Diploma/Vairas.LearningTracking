@@ -11,7 +11,7 @@ public interface ILearningService
         Guid enrollment,
         LearningActor actor,
         CancellationToken ct
-    ) => throw LearningErrors.Dependency();
+    ) => throw new ServiceUnavailableException(FailureReasons.DependencyUnavailable);
     Task<CommandResult<ProgramResponse>> CreateProgramAsync(
         CreateProgramRequest request,
         Guid operation,

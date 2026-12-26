@@ -26,7 +26,7 @@ public sealed partial class LearningService(
     {
         if (value == Guid.Empty)
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
     }
 
@@ -34,7 +34,7 @@ public sealed partial class LearningService(
     {
         if (string.IsNullOrWhiteSpace(value) || value.Length > max)
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
     }
 
@@ -43,7 +43,7 @@ public sealed partial class LearningService(
         Id(actor.UserId);
         if (actor.ValidUntil <= Now)
         {
-            throw LearningErrors.Dependency("ADMISSION_EXPIRED");
+            throw new ServiceUnavailableException(FailureReasons.AdmissionExpired);
         }
     }
 
@@ -93,12 +93,12 @@ public sealed partial class LearningService(
             || a.ValidUntil <= Now
         )
         {
-            throw LearningErrors.Dependency("INVALID_SCHOOL_EVIDENCE");
+            throw new ServiceUnavailableException(FailureReasons.InvalidSchoolEvidence);
         }
 
         if (!a.Allowed)
         {
-            throw LearningErrors.Missing();
+            throw new NotFoundException(FailureReasons.NotFound);
         }
 
         Admission(actor);
@@ -114,7 +114,7 @@ public sealed partial class LearningService(
     {
         if (!WholeJournal(a) && !a.Teacher)
         {
-            throw LearningErrors.Missing();
+            throw new NotFoundException(FailureReasons.NotFound);
         }
     }
 
@@ -141,7 +141,7 @@ public sealed partial class LearningService(
     {
         if (!a.Administrator)
         {
-            throw LearningErrors.Denied();
+            throw new ForbiddenException(FailureReasons.AccessDenied);
         }
     }
 
@@ -149,7 +149,7 @@ public sealed partial class LearningService(
     {
         if (a.EnrollmentId is not null && a.EnrollmentStatus != "Active")
         {
-            throw LearningErrors.Rule("ENROLLMENT_NOT_ACTIVE");
+            throw new UnprocessableEntityException(FailureReasons.EnrollmentNotActive);
         }
     }
 
@@ -157,7 +157,7 @@ public sealed partial class LearningService(
     {
         if (!a.Teacher || !a.Assessor)
         {
-            throw LearningErrors.Denied();
+            throw new ForbiddenException(FailureReasons.AccessDenied);
         }
 
         Active(a);
@@ -167,14 +167,15 @@ public sealed partial class LearningService(
     {
         if (!a.Teacher || actor.TeacherId != source.InstructorId)
         {
-            throw LearningErrors.Denied();
+            throw new ForbiddenException(FailureReasons.AccessDenied);
         }
 
         Active(a);
     }
 
     private static async Task<T> Required<T>(ILearningSession s, Guid id, CancellationToken ct)
-        where T : class, ISchoolRow => await s.FindAsync<T>(x => x.Id == id, ct) ?? throw LearningErrors.Missing();
+        where T : class, ISchoolRow =>
+        await s.FindAsync<T>(x => x.Id == id, ct) ?? throw new NotFoundException(FailureReasons.NotFound);
 
     private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 
@@ -208,7 +209,7 @@ public sealed partial class LearningService(
         Admission(actor);
         if (authority.ValidUntil <= Now)
         {
-            throw LearningErrors.Dependency("AUTHORITY_EXPIRED");
+            throw new ServiceUnavailableException(FailureReasons.AuthorityExpired);
         }
 
         var fingerprint = Fingerprint(command, target, payload, actor);
@@ -216,7 +217,7 @@ public sealed partial class LearningService(
         Admission(actor);
         if (authority.ValidUntil <= Now)
         {
-            throw LearningErrors.Dependency("AUTHORITY_EXPIRED");
+            throw new ServiceUnavailableException(FailureReasons.AuthorityExpired);
         }
 
         var prior = await s.FindAsync<LearningOperation>(x => x.Id == operation, ct);
@@ -224,7 +225,7 @@ public sealed partial class LearningService(
         {
             if (prior.ActorId != actor.UserId || prior.Fingerprint != fingerprint)
             {
-                throw LearningErrors.Conflict("IDEMPOTENCY_KEY_REUSED");
+                throw new ConflictException(FailureReasons.IdempotencyKeyReused);
             }
 
             return new(Wire.Read<TResult>(prior.ResultJson), true);
@@ -433,7 +434,7 @@ public sealed partial class LearningService(
         var state = await s.FindAsync<SchoolSourceState>(x => x.Id == school, ct);
         if (state is not null && authority.SchoolRevision < state.Revision)
         {
-            throw LearningErrors.Dependency("SCHOOL_REVISION_STALE");
+            throw new ServiceUnavailableException(FailureReasons.SchoolRevisionStale);
         }
 
         if (authority.EnrollmentId is Guid enrollment && authority.EnrollmentRevision > 0)
@@ -490,7 +491,7 @@ public sealed partial class LearningService(
         var training = await Required<StudentTraining>(s, enrollment, ct);
         if (training.ProgramVersionId is not Guid versionId)
         {
-            throw LearningErrors.Rule("PROGRAMME_NOT_ASSIGNED");
+            throw new UnprocessableEntityException(FailureReasons.ProgrammeNotAssigned);
         }
 
         var version = await Required<TrainingProgramVersion>(s, versionId, ct);
@@ -515,12 +516,12 @@ public sealed partial class LearningService(
             )
         )
         {
-            throw LearningErrors.Rule("PROGRAMME_NOT_APPLICABLE");
+            throw new UnprocessableEntityException(FailureReasons.ProgrammeNotApplicable);
         }
 
         if (program.CategoryCode != training.CategoryCode)
         {
-            throw LearningErrors.Rule("PROGRAMME_CATEGORY_MISMATCH");
+            throw new UnprocessableEntityException(FailureReasons.ProgrammeCategoryMismatch);
         }
 
         return (training, program, version, policy);

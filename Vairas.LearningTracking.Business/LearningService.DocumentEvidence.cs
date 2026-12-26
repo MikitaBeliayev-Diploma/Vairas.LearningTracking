@@ -27,7 +27,7 @@ public sealed partial class LearningService : ILearningDocuments
             )
         )
         {
-            throw LearningErrors.Denied();
+            throw new ForbiddenException(FailureReasons.AccessDenied);
         }
 
         return authority;
@@ -47,7 +47,7 @@ public sealed partial class LearningService : ILearningDocuments
         var snapshot = await Required<TrainingEvidenceSnapshot>(s, snapshotId, ct);
         if (snapshot.EnrollmentId != enrollment)
         {
-            throw LearningErrors.Missing();
+            throw new NotFoundException(FailureReasons.NotFound);
         }
 
         var credit = await Credit(s, enrollment, ct);
@@ -105,7 +105,7 @@ public sealed partial class LearningService : ILearningDocuments
                 var attendance = await Required<TheoryAttendance>(s, theory, ct);
                 if (attendance.EnrollmentId != enrollment)
                 {
-                    throw LearningErrors.Dependency("EVIDENCE_OWNER_MISMATCH");
+                    throw new ServiceUnavailableException(FailureReasons.EvidenceOwnerMismatch);
                 }
 
                 var v = await Required<TheoryRecordVersion>(s, attendance.RecordVersionId, ct);
@@ -213,7 +213,7 @@ public sealed partial class LearningService : ILearningDocuments
             || request.ArtifactDigest.Any(c => !Uri.IsHexDigit(c))
         )
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         var authority = await DocumentAuthority(
@@ -230,7 +230,7 @@ public sealed partial class LearningService : ILearningDocuments
         await using var s = await store.OpenAsync(request.SchoolId, true, ct);
         if (authority.ValidUntil <= Now)
         {
-            throw LearningErrors.Dependency("AUTHORITY_EXPIRED");
+            throw new ServiceUnavailableException(FailureReasons.AuthorityExpired);
         }
 
         var prior = await s.FindAsync<DocumentReleaseDecision>(x => x.Id == operation, ct);
@@ -238,7 +238,7 @@ public sealed partial class LearningService : ILearningDocuments
         {
             if (prior.Fingerprint != fingerprint || prior.ActorId != request.ActorUserId)
             {
-                throw LearningErrors.Conflict("IDEMPOTENCY_KEY_REUSED");
+                throw new ConflictException(FailureReasons.IdempotencyKeyReused);
             }
 
             return ReleaseDto(prior);
@@ -246,7 +246,7 @@ public sealed partial class LearningService : ILearningDocuments
         var snapshot = await Required<TrainingEvidenceSnapshot>(s, request.SnapshotId, ct);
         if (snapshot.EnrollmentId != request.EnrollmentId)
         {
-            throw LearningErrors.Missing();
+            throw new NotFoundException(FailureReasons.NotFound);
         }
 
         var current = await CurrentEvidence(s, snapshot, ct);
@@ -305,7 +305,7 @@ public sealed partial class LearningService : ILearningDocuments
         await InternalEnrollment(school, enrollment, ct);
         if (!await RefreshSources(school, enrollment, SystemActor(Guid.NewGuid().ToString("D")), ct))
         {
-            throw LearningErrors.Dependency("SOURCE_UNAVAILABLE");
+            throw new ServiceUnavailableException(FailureReasons.SourceUnavailable);
         }
 
         await using var s = await store.OpenAsync(school, false, ct);

@@ -98,7 +98,7 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
     {
         if (enrollmentId != request.EnrollmentId)
         {
-            throw LearningErrors.Invalid();
+            throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
         var r = await service.AssessAsync(request, Operation(), await Actor(ct), ct);
