@@ -26,12 +26,14 @@ public sealed class ProgramsController(
 
     /// <summary>List the current administrator's school programmes.</summary>
     [HttpGet(Name = "listTrainingPrograms")]
-    public async Task<ActionResult<ProgramResponse[]>> List(Guid schoolId, CancellationToken ct) =>
-        Ok(
+    public async Task<ActionResult<ProgramResponse[]>> List(Guid schoolId, CancellationToken ct)
+    {
+        return Ok(
             (await programs.ProgramsAsync(schoolId, await actors.CreateAsync(HttpContext, ct), ct))
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
+    }
 
     /// <summary>List all retained draft, published and retired versions in the administrator's school.</summary>
     [HttpGet("{programId:guid}/versions", Name = "listProgramVersions")]
@@ -39,12 +41,14 @@ public sealed class ProgramsController(
         Guid programId,
         Guid schoolId,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (await programs.ProgramVersionsAsync(schoolId, programId, await actors.CreateAsync(HttpContext, ct), ct))
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
+    }
 
     /// <summary>Create an editable curriculum version under optimistic programme revision.</summary>
     [
@@ -79,8 +83,9 @@ public sealed class ProgramsController(
         Guid versionId,
         ProgramVersionRequest request,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (
                 await programVersions.SaveVersionAsync(
                     programId,
@@ -92,15 +97,18 @@ public sealed class ProgramsController(
                 )
             ).Value.ToResponse()
         );
+    }
 
     /// <summary>Read the complete exact curriculum version.</summary>
     [HttpGet("/api/v1/training-program-versions/{versionId:guid}", Name = "getProgramVersion")]
-    public async Task<ActionResult<ProgramVersionResponse>> Get(Guid versionId, Guid schoolId, CancellationToken ct) =>
-        Ok(
+    public async Task<ActionResult<ProgramVersionResponse>> Get(Guid versionId, Guid schoolId, CancellationToken ct)
+    {
+        return Ok(
             (
                 await programs.VersionAsync(schoolId, versionId, await actors.CreateAsync(HttpContext, ct), ct)
             ).ToResponse()
         );
+    }
 
     /// <summary>Publish or retire a version with current verified applicability and explicit revision.</summary>
     [HttpPost(
@@ -113,8 +121,9 @@ public sealed class ProgramsController(
         Guid schoolId,
         RevisionRequest request,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (
                 await programVersions.LifecycleAsync(
                     schoolId,
@@ -127,4 +136,5 @@ public sealed class ProgramsController(
                 )
             ).Value.ToResponse()
         );
+    }
 }

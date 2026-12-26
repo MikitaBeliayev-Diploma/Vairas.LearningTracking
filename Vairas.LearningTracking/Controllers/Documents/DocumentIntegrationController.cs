@@ -35,7 +35,10 @@ public sealed class DocumentIntegrationController(
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(new DocumentRevisionResponse(await documents.DocumentRevisionAsync(schoolId, enrollmentId, ct)));
+    )
+    {
+        return Ok(new DocumentRevisionResponse(await documents.DocumentRevisionAsync(schoolId, enrollmentId, ct)));
+    }
 
     /// <summary>Commit an idempotent Ready decision under the same local lock as evidence corrections.</summary>
     [

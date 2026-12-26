@@ -11,8 +11,9 @@ public sealed class OperationJournal(
 {
     private DateTimeOffset Now => clock.GetUtcNow();
 
-    private static string Fingerprint<T>(string command, Guid? target, T payload, LearningActor actor) =>
-        Wire.Hash(
+    private static string Fingerprint<T>(string command, Guid? target, T payload, LearningActor actor)
+    {
+        return Wire.Hash(
             Wire.Save(
                 new
                 {
@@ -24,6 +25,7 @@ public sealed class OperationJournal(
                 }
             )
         );
+    }
 
     public async Task<CommandOutcome<TResult>> ExecuteAsync<TRequest, TResult>(
         Guid school,

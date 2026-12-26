@@ -12,8 +12,11 @@ public interface ILearningOwners
         CancellationToken ct,
         bool lessonInstructor = false
     );
-    Task<LearningAuthority> ApproverAuthorityAsync(Guid school, Guid actor, Guid enrollment, CancellationToken ct) =>
-        AuthorityAsync(school, actor, enrollment, null, null, ct);
+    Task<LearningAuthority> ApproverAuthorityAsync(Guid school, Guid actor, Guid enrollment, CancellationToken ct)
+    {
+        return AuthorityAsync(school, actor, enrollment, null, null, ct);
+    }
+
     Task<TrainingSource> SourceAsync(Guid school, Guid lesson, CancellationToken ct);
     Task<GroupRoster> RosterAsync(
         Guid school,

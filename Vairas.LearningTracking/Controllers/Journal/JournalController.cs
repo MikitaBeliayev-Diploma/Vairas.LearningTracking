@@ -12,12 +12,14 @@ public sealed class JournalController(
 {
     /// <summary>Read the exact retained historical roster for a theory lesson.</summary>
     [HttpGet("lessons/{lessonId:guid}/theory-roster", Name = "getTheoryLessonRoster")]
-    public async Task<ActionResult<Roster>> Roster(Guid lessonId, Guid schoolId, CancellationToken ct) =>
-        Ok(
+    public async Task<ActionResult<Roster>> Roster(Guid lessonId, Guid schoolId, CancellationToken ct)
+    {
+        return Ok(
             (
                 await theoryJournal.TheoryRosterAsync(schoolId, lessonId, await actors.CreateAsync(HttpContext, ct), ct)
             ).ToResponse()
         );
+    }
 
     /// <summary>Discover existing theory records independently of browser state.</summary>
     [HttpGet("lessons/{lessonId:guid}/theory-records", Name = "listTheoryLessonRecords")]
@@ -25,12 +27,14 @@ public sealed class JournalController(
         Guid lessonId,
         Guid schoolId,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (await theoryJournal.TheoryRecordsAsync(schoolId, lessonId, await actors.CreateAsync(HttpContext, ct), ct))
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
+    }
 
     /// <summary>List practical records for one currently authorized enrollment.</summary>
     [HttpGet("student-trainings/{enrollmentId:guid}/practical-records", Name = "listPracticalRecords")]
@@ -38,8 +42,9 @@ public sealed class JournalController(
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (
                 await practicalJournal.PracticalRecordsAsync(
                     schoolId,
@@ -51,6 +56,7 @@ public sealed class JournalController(
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
+    }
 
     /// <summary>Verify one authoritative lesson source and obtain its immutable snapshot identity.</summary>
     [HttpPost("lessons/{lessonId:guid}/source-verifications", Name = "verifyLessonSource")]
@@ -58,12 +64,14 @@ public sealed class JournalController(
         Guid lessonId,
         Guid schoolId,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (
                 await lessonSources.VerifySourceAsync(schoolId, lessonId, await actors.CreateAsync(HttpContext, ct), ct)
             ).ToResponse()
         );
+    }
 
     /// <summary>Create one practical record against a completed physical lesson.</summary>
     [HttpPost("practical-records", Name = "createPracticalRecord"), ProducesResponseType<PracticalRecordResult>(201)]
@@ -92,8 +100,9 @@ public sealed class JournalController(
         Guid recordId,
         Guid schoolId,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (
                 await practicalJournal.PracticalReadAsync(
                     schoolId,
@@ -103,6 +112,7 @@ public sealed class JournalController(
                 )
             ).ToResponse()
         );
+    }
 
     /// <summary>Append corrected facts. Both participants must confirm the new version.</summary>
     [
@@ -136,8 +146,9 @@ public sealed class JournalController(
         Guid schoolId,
         ConfirmationRequest request,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (
                 await practicalConfirmations.RespondAsync(
                     schoolId,
@@ -151,6 +162,7 @@ public sealed class JournalController(
                 )
             ).Value.ToResponse()
         );
+    }
 
     /// <summary>Dispute the current fact version while the caller has not confirmed it, permanently closing its credit.</summary>
     [HttpPost("practical-records/{recordId:guid}/disputes", Name = "disputePracticalRecord")]
@@ -159,8 +171,9 @@ public sealed class JournalController(
         Guid schoolId,
         DisputeRequest request,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (
                 await practicalConfirmations.RespondAsync(
                     schoolId,
@@ -174,6 +187,7 @@ public sealed class JournalController(
                 )
             ).Value.ToResponse()
         );
+    }
 
     /// <summary>Create a whole-group theory record with a complete frozen roster.</summary>
     [HttpPost("theory-records", Name = "recordTheoryAttendance"), ProducesResponseType<TheoryRecordResult>(201)]
@@ -195,12 +209,14 @@ public sealed class JournalController(
 
     /// <summary>Read the full roster only under assigned-teacher or administrator journal authority.</summary>
     [HttpGet("theory-records/{recordId:guid}", Name = "getTheoryRecord")]
-    public async Task<ActionResult<TheoryRecordResult>> TheoryGet(Guid recordId, Guid schoolId, CancellationToken ct) =>
-        Ok(
+    public async Task<ActionResult<TheoryRecordResult>> TheoryGet(Guid recordId, Guid schoolId, CancellationToken ct)
+    {
+        return Ok(
             (
                 await theoryJournal.TheoryReadAsync(schoolId, recordId, await actors.CreateAsync(HttpContext, ct), ct)
             ).ToResponse()
         );
+    }
 
     /// <summary>Append a complete corrected theory version without retaining its former confirmation.</summary>
     [
@@ -234,8 +250,9 @@ public sealed class JournalController(
         Guid schoolId,
         ConfirmationRequest request,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (
                 await theoryConfirmations.ConfirmTheoryAsync(
                     schoolId,
@@ -247,4 +264,5 @@ public sealed class JournalController(
                 )
             ).Value.ToResponse()
         );
+    }
 }

@@ -1,7 +1,9 @@
 <Solution>
   <Project Path="Vairas.LearningTracking/Vairas.LearningTracking.csproj" />
   <Project Path="Vairas.LearningTracking.Business/Vairas.LearningTracking.Business.csproj" />
+  <Project Path="Vairas.LearningTracking.Business.Tests/Vairas.LearningTracking.Business.Tests.csproj" />
   <Project Path="Vairas.LearningTracking.Domain/Vairas.LearningTracking.Domain.csproj" />
+  <Project Path="Vairas.LearningTracking.Domain.Tests/Vairas.LearningTracking.Domain.Tests.csproj" />
   <Project Path="Vairas.LearningTracking.Persistence/Vairas.LearningTracking.Persistence.csproj" />
   <Project Path="Vairas.LearningTracking.Tests/Vairas.LearningTracking.Tests.csproj" />
 </Solution>

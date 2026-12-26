@@ -11,10 +11,16 @@
     <ProjectReference Include="../../Vairas.Authentication/Vairas.Authentication/Vairas.Authentication.csproj" Aliases="AuthApi" />
     <ProjectReference Include="../../Vairas.UserManagement/Vairas.UserManagement/Vairas.UserManagement.csproj" Aliases="UserApi" />
   </ItemGroup>
-  <ItemGroup Condition="'$(EnableServiceIntegrationTests)'!='true'"><Compile Remove="FiveServiceTests.cs" /></ItemGroup>
-  <ItemGroup Condition="'$(EnableServiceIntegrationTests)'!='true' or !Exists('../../Vairas.DocumentManagement/Vairas.DocumentManagement/Vairas.DocumentManagement.csproj')"><Compile Remove="FiveServiceTests.Documents.cs" /></ItemGroup>
+  <!-- The tests in Services/ start the neighbour services from their sources; without those sources they are left out. -->
+  <ItemGroup Condition="'$(EnableServiceIntegrationTests)'!='true'"><Compile Remove="Services/**" /></ItemGroup>
+  <ItemGroup Condition="'$(EnableServiceIntegrationTests)'=='true' and !Exists('../../Vairas.DocumentManagement/Vairas.DocumentManagement/Vairas.DocumentManagement.csproj')">
+    <Compile Remove="Services/FiveServiceTests.Documents.cs" />
+    <Compile Remove="Services/DocumentUsings.cs" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Vairas.LearningTracking/Vairas.LearningTracking.csproj" Aliases="global,LearningApi" />
+    <!-- The school of the service tests (TestWorld) also runs here, on PostgreSQL instead of rows in memory. -->
+    <ProjectReference Include="../Vairas.LearningTracking.Business.Tests/Vairas.LearningTracking.Business.Tests.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
     <PackageReference Include="NUnit" Version="4.4.0" />

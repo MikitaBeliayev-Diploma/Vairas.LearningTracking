@@ -2,8 +2,9 @@ namespace Vairas.LearningTracking.Persistence.DataAccess;
 
 public sealed class DesignTimeFactory : IDesignTimeDbContextFactory<LearningDbContext>
 {
-    public LearningDbContext CreateDbContext(string[] args) =>
-        new(
+    public LearningDbContext CreateDbContext(string[] args)
+    {
+        return new(
             new DbContextOptionsBuilder<LearningDbContext>()
                 .UseNpgsql(
                     Environment.GetEnvironmentVariable("VAIRAS_MIGRATION_CONNECTION")
@@ -11,4 +12,5 @@ public sealed class DesignTimeFactory : IDesignTimeDbContextFactory<LearningDbCo
                 )
                 .Options
         );
+    }
 }

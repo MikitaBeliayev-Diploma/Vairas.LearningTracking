@@ -19,26 +19,30 @@ public sealed class InternalController(
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok((await evidence.ConfirmedAsync(schoolId, enrollmentId, ct)).ToResponse());
+    )
+    {
+        return Ok((await evidence.ConfirmedAsync(schoolId, enrollmentId, ct)).ToResponse());
+    }
 
     /// <summary>Return prepared completion evidence and its current release eligibility.</summary>
     [
         HttpGet("student-trainings/{enrollmentId:guid}/completion-evidence", Name = "getCompletionEvidence"),
         Authorize(Policy = AuthorizationPolicies.EvidenceRead)
     ]
-    public async Task<ActionResult<EvidenceResponse>> Completion(
-        Guid enrollmentId,
-        Guid schoolId,
-        CancellationToken ct
-    ) => Ok((await evidence.CompletionAsync(schoolId, enrollmentId, ct)).ToResponse());
+    public async Task<ActionResult<EvidenceResponse>> Completion(Guid enrollmentId, Guid schoolId, CancellationToken ct)
+    {
+        return Ok((await evidence.CompletionAsync(schoolId, enrollmentId, ct)).ToResponse());
+    }
 
     /// <summary>Resolve finite versioned curriculum demands for the exact Scheduling input basis.</summary>
     [
         HttpPost("scheduling/planning-inputs", Name = "getLearningPlanningInputs"),
         Authorize(Policy = AuthorizationPolicies.PlanningRead)
     ]
-    public async Task<ActionResult<LearningPlan>> Plan(PlanningInputsRequest request, CancellationToken ct) =>
-        Ok((await planning.PlanAsync(request.ToCommand(), ct)).ToResponse());
+    public async Task<ActionResult<LearningPlan>> Plan(PlanningInputsRequest request, CancellationToken ct)
+    {
+        return Ok((await planning.PlanAsync(request.ToCommand(), ct)).ToResponse());
+    }
 
     /// <summary>Verify the exact current assessment applicability and readiness basis.</summary>
     [
@@ -48,7 +52,10 @@ public sealed class InternalController(
     public async Task<ActionResult<AssessmentEvidence>> Assessment(
         AssessmentEvidenceRequest request,
         CancellationToken ct
-    ) => Ok((await planningEvidence.AssessmentEvidenceAsync(request.ToCommand(), ct)).ToResponse());
+    )
+    {
+        return Ok((await planningEvidence.AssessmentEvidenceAsync(request.ToCommand(), ct)).ToResponse());
+    }
 
     /// <summary>Report whether an additional lesson of the given kind addresses an outstanding requirement of the enrollment (US-010).</summary>
     [
@@ -58,7 +65,10 @@ public sealed class InternalController(
     public async Task<ActionResult<TrainingRequirementEvidence>> Requirement(
         TrainingRequirementRequest request,
         CancellationToken ct
-    ) => Ok((await planningEvidence.RequirementAsync(request.ToCommand(), ct)).ToResponse());
+    )
+    {
+        return Ok((await planningEvidence.RequirementAsync(request.ToCommand(), ct)).ToResponse());
+    }
 
     /// <summary>Verify a prospective School association without circularly requiring the association itself.</summary>
     [
@@ -68,5 +78,8 @@ public sealed class InternalController(
     public async Task<ActionResult<ProgrammeApplicabilityResponse>> Applicability(
         ProgrammeApplicabilityRequest request,
         CancellationToken ct
-    ) => Ok((await planningEvidence.ApplicabilityAsync(request.ToCommand(), ct)).ToResponse());
+    )
+    {
+        return Ok((await planningEvidence.ApplicabilityAsync(request.ToCommand(), ct)).ToResponse());
+    }
 }

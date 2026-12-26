@@ -17,8 +17,9 @@ public sealed class TrainingController(
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (
                 await enrollments.EnrollmentDefinitionsAsync(
                     schoolId,
@@ -30,11 +31,13 @@ public sealed class TrainingController(
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
+    }
 
     /// <summary>Read the topics of the programme version an authorized enrollment follows.</summary>
     [HttpGet("{enrollmentId:guid}/topics", Name = "getEnrollmentTopics")]
-    public async Task<ActionResult<TopicInput[]>> Topics(Guid enrollmentId, Guid schoolId, CancellationToken ct) =>
-        Ok(
+    public async Task<ActionResult<TopicInput[]>> Topics(Guid enrollmentId, Guid schoolId, CancellationToken ct)
+    {
+        return Ok(
             (
                 await enrollments.EnrollmentTopicsAsync(
                     schoolId,
@@ -46,6 +49,7 @@ public sealed class TrainingController(
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
+    }
 
     /// <summary>Pin a verified published programme to one School-owned enrollment.</summary>
     [HttpPost(Name = "startStudentTraining"), ProducesResponseType<TrainingEnrollmentResponse>(201)]
@@ -69,16 +73,14 @@ public sealed class TrainingController(
 
     /// <summary>Get derived current hours, deficits, pending records and verification state.</summary>
     [HttpGet("{enrollmentId:guid}/progress", Name = "getStudentProgress")]
-    public async Task<ActionResult<ProgressResponse>> Progress(
-        Guid enrollmentId,
-        Guid schoolId,
-        CancellationToken ct
-    ) =>
-        Ok(
+    public async Task<ActionResult<ProgressResponse>> Progress(Guid enrollmentId, Guid schoolId, CancellationToken ct)
+    {
+        return Ok(
             (
                 await readiness.ProgressAsync(schoolId, enrollmentId, await actors.CreateAsync(HttpContext, ct), ct)
             ).ToResponse()
         );
+    }
 
     /// <summary>Evaluate the selected final assessment's formal pre-assessment prerequisites.</summary>
     [
@@ -114,8 +116,9 @@ public sealed class TrainingController(
         Guid schoolId,
         ReadinessDecisionRequest request,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (
                 await readinessDecisions.DecideAsync(
                     schoolId,
@@ -127,6 +130,7 @@ public sealed class TrainingController(
                 )
             ).Value.ToResponse()
         );
+    }
 
     /// <summary>Read current evaluations, decisions and invalidation state.</summary>
     [HttpGet("{enrollmentId:guid}/readiness", Name = "getReadiness")]
@@ -134,12 +138,14 @@ public sealed class TrainingController(
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (await readiness.ReadinessAsync(schoolId, enrollmentId, await actors.CreateAsync(HttpContext, ct), ct))
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
+    }
 
     /// <summary>Read the whole readiness decision history of the enrollment (actor, time, decision, reason, basis, invalidation), newest first.</summary>
     [HttpGet("{enrollmentId:guid}/readiness-decisions", Name = "listReadinessDecisions")]
@@ -147,8 +153,9 @@ public sealed class TrainingController(
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (
                 await readinessDecisions.ReadinessDecisionsAsync(
                     schoolId,
@@ -160,6 +167,7 @@ public sealed class TrainingController(
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
+    }
 
     /// <summary>Record a performed assessment attempt separately from scheduling and readiness.</summary>
     [
@@ -196,12 +204,14 @@ public sealed class TrainingController(
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (await assessments.AssessmentsAsync(schoolId, enrollmentId, await actors.CreateAsync(HttpContext, ct), ct))
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
+    }
 
     /// <summary>Append an assessment correction, annulment or documented historical review.</summary>
     [HttpPost("/api/v1/assessments/{assessmentId:guid}/versions", Name = "reviseAssessmentResult")]
@@ -210,8 +220,9 @@ public sealed class TrainingController(
         Guid schoolId,
         CorrectAssessmentRequest request,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (
                 await assessmentCorrections.CorrectAssessmentAsync(
                     schoolId,
@@ -223,6 +234,7 @@ public sealed class TrainingController(
                 )
             ).Value.ToResponse()
         );
+    }
 
     /// <summary>Read retained result versions, correction reasons and exact historical review provenance.</summary>
     [HttpGet("/api/v1/assessments/{assessmentId:guid}/versions", Name = "getAssessmentResultHistory")]
@@ -230,8 +242,9 @@ public sealed class TrainingController(
         Guid assessmentId,
         Guid schoolId,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (
                 await assessments.AssessmentHistoryAsync(
                     schoolId,
@@ -243,6 +256,7 @@ public sealed class TrainingController(
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
+    }
 
     /// <summary>Prepare immutable journal or completion evidence with explicit missing checklist items.</summary>
     [
@@ -273,12 +287,14 @@ public sealed class TrainingController(
 
     /// <summary>Read historical evidence plus its current release eligibility.</summary>
     [HttpGet("/api/v1/training-evidence/{snapshotId:guid}", Name = "getTrainingEvidence")]
-    public async Task<ActionResult<EvidenceResponse>> Evidence(Guid snapshotId, Guid schoolId, CancellationToken ct) =>
-        Ok(
+    public async Task<ActionResult<EvidenceResponse>> Evidence(Guid snapshotId, Guid schoolId, CancellationToken ct)
+    {
+        return Ok(
             (
                 await evidence.EvidenceAsync(schoolId, snapshotId, await actors.CreateAsync(HttpContext, ct), ct)
             ).ToResponse()
         );
+    }
 
     /// <summary>Record a declaration of manual external reporting; no submission is performed.</summary>
     [
@@ -313,10 +329,12 @@ public sealed class TrainingController(
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) =>
-        Ok(
+    )
+    {
+        return Ok(
             (await evidence.DeclarationsAsync(schoolId, enrollmentId, await actors.CreateAsync(HttpContext, ct), ct))
                 .Select(x => x.ToResponse())
                 .ToArray()
         );
+    }
 }

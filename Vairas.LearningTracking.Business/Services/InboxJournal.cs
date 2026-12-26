@@ -4,8 +4,10 @@ public sealed class InboxJournal(IInboxRepository inboxRepository, TimeProvider 
 {
     private DateTimeOffset Now => clock.GetUtcNow();
 
-    private static string MessageFingerprint(IntegrationMessage m) =>
-        Wire.Hash(Wire.Save(m with { CorrelationId = "" }));
+    private static string MessageFingerprint(IntegrationMessage m)
+    {
+        return Wire.Hash(Wire.Save(m with { CorrelationId = "" }));
+    }
 
     public async Task<bool> ReceivedAsync(IntegrationMessage m, CancellationToken ct)
     {
@@ -23,7 +25,8 @@ public sealed class InboxJournal(IInboxRepository inboxRepository, TimeProvider 
         return true;
     }
 
-    public void Accept(IntegrationMessage m) =>
+    public void Accept(IntegrationMessage m)
+    {
         inboxRepository.Add(
             new InboxMessage
             {
@@ -37,4 +40,5 @@ public sealed class InboxJournal(IInboxRepository inboxRepository, TimeProvider 
                 ProcessedAt = Now,
             }
         );
+    }
 }

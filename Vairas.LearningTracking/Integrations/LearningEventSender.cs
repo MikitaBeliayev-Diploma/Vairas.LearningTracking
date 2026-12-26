@@ -32,5 +32,8 @@ public sealed class LearningEventSender(IOptions<ServiceBusOptions> optionsSetti
         return envelope;
     }
 
-    public ValueTask DisposeAsync() => client?.DisposeAsync() ?? ValueTask.CompletedTask;
+    public ValueTask DisposeAsync()
+    {
+        return client?.DisposeAsync() ?? ValueTask.CompletedTask;
+    }
 }

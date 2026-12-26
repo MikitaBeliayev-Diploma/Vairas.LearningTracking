@@ -36,8 +36,9 @@ public sealed class ChecklistRegistry : IChecklistRegistry
         }
     }
 
-    public ChecklistPolicy? Find(Guid version, Guid school, string category, string pathway, DateOnly date) =>
-        policies.SingleOrDefault(p =>
+    public ChecklistPolicy? Find(Guid version, Guid school, string category, string pathway, DateOnly date)
+    {
+        return policies.SingleOrDefault(p =>
             p.VersionId == version
             && p.SchoolId == school
             && p.Category == category
@@ -46,4 +47,5 @@ public sealed class ChecklistRegistry : IChecklistRegistry
             && !(p.EffectiveTo < date)
             && (!p.Synthetic || synthetic)
         );
+    }
 }

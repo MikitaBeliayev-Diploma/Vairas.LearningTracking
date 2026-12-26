@@ -10,10 +10,13 @@ public sealed class InboxWorker(
 
     public static IntegrationMessage Decode(ServiceBusReceivedMessage message, string expectedProducer)
     {
-        string Header(string name) =>
-            message.ApplicationProperties.TryGetValue(name, out var value)
+        string Header(string name)
+        {
+            return message.ApplicationProperties.TryGetValue(name, out var value)
                 ? Convert.ToString(value, CultureInfo.InvariantCulture) ?? ""
                 : "";
+        }
+
         if (
             !Guid.TryParse(Header("eventId"), out var id)
             || message.MessageId != id.ToString("D")

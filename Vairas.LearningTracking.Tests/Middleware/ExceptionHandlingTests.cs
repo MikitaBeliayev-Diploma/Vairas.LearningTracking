@@ -1,0 +1,117 @@
+namespace Vairas.LearningTracking.Tests.Middleware;
+
+[TestFixture, Category("Unit")]
+public sealed class ExceptionHandlingTests
+{
+    private const string PublicRoute = "/api/v1/training-programs";
+    private const string InternalRoute = "/internal/v1/scheduling/planning-inputs";
+
+    private static async Task<(int Status, string Body)> Handle(
+        Exception exception,
+        CancellationToken aborted = default,
+        string path = PublicRoute
+    )
+    {
+        var http = new DefaultHttpContext { RequestAborted = aborted };
+        http.Request.Path = path;
+        http.Response.Body = new MemoryStream();
+        await new ApiExceptionHandler(NullLogger<ApiExceptionHandler>.Instance).TryHandleAsync(
+            http,
+            exception,
+            default
+        );
+        http.Response.Body.Position = 0;
+        return (http.Response.StatusCode, await new StreamReader(http.Response.Body).ReadToEndAsync());
+    }
+
+    [TestCaseSource(nameof(Categories))]
+    public async Task Each_application_category_maps_to_its_http_status_with_the_existing_code(
+        (VairasBaseException Exception, int Status) item
+    )
+    {
+        var (status, body) = await Handle(item.Exception, path: InternalRoute);
+        Assert.That(status, Is.EqualTo(item.Status));
+        Assert.That(body, Does.Contain("\"code\":\"" + item.Exception.Reason.Code + "\""));
+    }
+
+    [TestCaseSource(nameof(PublicCodes))]
+    public async Task On_a_public_route_each_category_answers_its_own_code_and_names_the_reason_in_the_title(
+        (VairasBaseException Exception, int Status, string Code) item
+    )
+    {
+        var (status, body) = await Handle(item.Exception);
+        using var problem = JsonDocument.Parse(body);
+        Assert.That(status, Is.EqualTo(item.Status));
+        Assert.That(problem.RootElement.GetProperty("code").GetString(), Is.EqualTo(item.Code));
+        Assert.That(problem.RootElement.GetProperty("title").GetString(), Is.EqualTo(item.Exception.Reason.Message));
+    }
+
+    private static IEnumerable<(VairasBaseException, int, string)> PublicCodes()
+    {
+        return
+        [
+            (new BadRequestException(FailureReasons.IdempotencyKeyRequired), 400, "VALIDATION_FAILED"),
+            (new UnauthorizedException(FailureReasons.SessionInvalid), 401, "AUTHENTICATION_REQUIRED"),
+            (new ForbiddenException(FailureReasons.AccessDenied), 403, "ACCESS_DENIED"),
+            (new NotFoundException(FailureReasons.NotFound), 404, "NOT_FOUND"),
+            (new ConflictException(FailureReasons.RevisionConflict), 409, "RESOURCE_CONFLICT"),
+            (
+                new UnprocessableEntityException(
+                    FailureReasons.ReportedByOwner("ASSESSMENT_NOT_READY", "The assessment is not ready.")
+                ),
+                422,
+                "BUSINESS_RULE_REJECTED"
+            ),
+            (new ServiceUnavailableException(FailureReasons.DependencyUnavailable), 503, "DEPENDENCY_UNAVAILABLE"),
+        ];
+    }
+
+    private static IEnumerable<(VairasBaseException, int)> Categories()
+    {
+        return
+        [
+            (new BadRequestException(FailureReasons.ValidationFailed), 400),
+            (new UnauthorizedException(FailureReasons.SessionInvalid), 401),
+            (new ForbiddenException(FailureReasons.AccessDenied), 403),
+            (new NotFoundException(FailureReasons.NotFound), 404),
+            (new ConflictException(FailureReasons.RevisionConflict), 409),
+            (new UnprocessableEntityException(FailureReasons.ReportedByOwner("ASSESSMENT_NOT_READY")), 422),
+            (new ServiceUnavailableException(FailureReasons.DependencyUnavailable), 503),
+        ];
+    }
+
+    [Test]
+    public async Task Unexpected_failures_are_a_generic_500_without_internal_details()
+    {
+        var (status, body) = await Handle(
+            new DbUpdateException(
+                "secret-connection-detail",
+                new PostgresException(
+                    "secret-connection-detail",
+                    "ERROR",
+                    "ERROR",
+                    "23514",
+                    constraintName: "operation_resolution_time"
+                )
+            )
+        );
+        Assert.That(status, Is.EqualTo(500));
+        Assert.That(body, Does.Contain("INTERNAL_ERROR"));
+        Assert.That(
+            body,
+            Does.Not.Contain("secret-connection-detail")
+                .And.Not.Contain("operation_resolution_time")
+                .And.Not.Contain("23514")
+        );
+    }
+
+    [Test]
+    public async Task A_canceled_request_is_not_reported_as_a_server_error()
+    {
+        using var source = new CancellationTokenSource();
+        source.Cancel();
+        var (status, body) = await Handle(new OperationCanceledException(), source.Token);
+        Assert.That(body, Is.Empty);
+        Assert.That(status, Is.Not.EqualTo(500));
+    }
+}

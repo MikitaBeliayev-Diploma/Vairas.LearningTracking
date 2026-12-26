@@ -17,14 +17,16 @@ public sealed class TrainingCreditCalculator(
     /// A change that leaves this unchanged (a new record awaiting confirmation, a zero-minute record, the first of two
     /// confirmations) is not a material change of a prerequisite fact.
     /// </summary>
-    public async Task<string> CreditedFactsAsync(Guid enrollment, CancellationToken ct) =>
-        string.Join(
+    public async Task<string> CreditedFactsAsync(Guid enrollment, CancellationToken ct)
+    {
+        return string.Join(
             ',',
             (await CalculateAsync(enrollment, ct))
                 .Practical.Where(x => x.Eligible && (x.Version.TrainingMinutes ?? 0) > 0)
                 .Select(x => x.Version.Id)
                 .Order()
         );
+    }
 
     public async Task<CreditState> CalculateAsync(Guid enrollment, CancellationToken ct)
     {

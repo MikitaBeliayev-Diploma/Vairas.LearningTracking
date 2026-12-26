@@ -54,8 +54,10 @@ public sealed class ProgrammeReader(
         return new(training, program, version, policy);
     }
 
-    public ChecklistPolicy? FindPolicy(TrainingProgram p, TrainingProgramVersion v) =>
-        v.JournalChecklistVersionId is Guid id
+    public ChecklistPolicy? FindPolicy(TrainingProgram p, TrainingProgramVersion v)
+    {
+        return v.JournalChecklistVersionId is Guid id
             ? policies.Find(id, p.SchoolId, p.CategoryCode, v.PathwayCode, Today)
             : null;
+    }
 }

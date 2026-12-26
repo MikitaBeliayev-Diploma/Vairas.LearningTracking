@@ -2,12 +2,9 @@ namespace Vairas.LearningTracking.Business.Mappings;
 
 public static class AssessmentMappings
 {
-    public static AssessmentDto ToDto(
-        Assessment attempt,
-        AssessmentResultVersion result,
-        ReadinessDecision? decision
-    ) =>
-        new(
+    public static AssessmentDto ToDto(Assessment attempt, AssessmentResultVersion result, ReadinessDecision? decision)
+    {
+        return new(
             attempt.Id,
             result.Id,
             attempt.EnrollmentId,
@@ -23,4 +20,5 @@ public static class AssessmentMappings
             decision?.InvalidatedAt,
             result.ReviewedInvalidationAt
         );
+    }
 }

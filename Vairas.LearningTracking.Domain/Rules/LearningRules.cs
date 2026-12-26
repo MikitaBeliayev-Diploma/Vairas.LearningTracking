@@ -55,21 +55,23 @@ public static class LearningRules
                 && source.MembershipRevision > 0;
     }
 
-    public static bool SameSource(LessonSourceSnapshot a, LessonSourceSnapshot b) =>
-        a.SchoolId == b.SchoolId
-        && a.LessonId == b.LessonId
-        && a.LessonRevision == b.LessonRevision
-        && a.Kind == b.Kind
-        && a.InstructorId == b.InstructorId
-        && a.EnrollmentId == b.EnrollmentId
-        && a.StudentId == b.StudentId
-        && a.VehicleId == b.VehicleId
-        && a.GroupId == b.GroupId
-        && a.MembershipRevision == b.MembershipRevision
-        && a.ActualStart == b.ActualStart
-        && a.ActualEnd == b.ActualEnd
-        && a.PhysicallyCompleted == b.PhysicallyCompleted
-        && a.SourceValid == b.SourceValid;
+    public static bool SameSource(LessonSourceSnapshot a, LessonSourceSnapshot b)
+    {
+        return a.SchoolId == b.SchoolId
+            && a.LessonId == b.LessonId
+            && a.LessonRevision == b.LessonRevision
+            && a.Kind == b.Kind
+            && a.InstructorId == b.InstructorId
+            && a.EnrollmentId == b.EnrollmentId
+            && a.StudentId == b.StudentId
+            && a.VehicleId == b.VehicleId
+            && a.GroupId == b.GroupId
+            && a.MembershipRevision == b.MembershipRevision
+            && a.ActualStart == b.ActualStart
+            && a.ActualEnd == b.ActualEnd
+            && a.PhysicallyCompleted == b.PhysicallyCompleted
+            && a.SourceValid == b.SourceValid;
+    }
 
     public static void TeachingMinutes(LessonSourceSnapshot source, int minutes, string? explanation)
     {
@@ -127,27 +129,29 @@ public static class LearningRules
         LessonSourceSnapshot source,
         LessonSourceState state,
         StudentTraining training
-    ) =>
-        record.CurrentVersionId == version.Id
-        && version.RecordId == record.Id
-        && attendance.RecordVersionId == version.Id
-        && attendance.EnrollmentId == training.Id
-        && attendance.StudentId == training.StudentId
-        && training.ProgramVersionId is not null
-        && attendance.Attendance == Attendance.Present
-        && version.Validation == Validation.Valid
-        && version.ConfirmedAt is not null
-        && version.ConfirmedBy is not null
-        && source.Kind == TrainingKind.Theory
-        && version.SourceSnapshotId == source.Id
-        && state.CurrentSnapshotId == source.Id
-        && state.Freshness == Freshness.Current
-        && source.PhysicallyCompleted
-        && source.SourceValid
-        && source.ActualStart is not null
-        && source.ActualEnd is not null
-        && version.TrainingMinutes > 0
-        && version.TrainingMinutes <= (source.ActualEnd.Value - source.ActualStart.Value).TotalMinutes;
+    )
+    {
+        return record.CurrentVersionId == version.Id
+            && version.RecordId == record.Id
+            && attendance.RecordVersionId == version.Id
+            && attendance.EnrollmentId == training.Id
+            && attendance.StudentId == training.StudentId
+            && training.ProgramVersionId is not null
+            && attendance.Attendance == Attendance.Present
+            && version.Validation == Validation.Valid
+            && version.ConfirmedAt is not null
+            && version.ConfirmedBy is not null
+            && source.Kind == TrainingKind.Theory
+            && version.SourceSnapshotId == source.Id
+            && state.CurrentSnapshotId == source.Id
+            && state.Freshness == Freshness.Current
+            && source.PhysicallyCompleted
+            && source.SourceValid
+            && source.ActualStart is not null
+            && source.ActualEnd is not null
+            && version.TrainingMinutes > 0
+            && version.TrainingMinutes <= (source.ActualEnd.Value - source.ActualStart.Value).TotalMinutes;
+    }
 
     public static void Curriculum(
         TrainingProgramVersion version,

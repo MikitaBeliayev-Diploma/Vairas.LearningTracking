@@ -18,7 +18,8 @@ public sealed class TrainingEvidenceReader(
         var enrollment = c.Training.Id;
         var items = new List<TrainingEvidenceItem>();
         var checks = new List<TrainingEvidenceCheck>();
-        void Check(string code, CheckOutcome outcome, string explanation, string field = "*", Guid? item = null) =>
+        void Check(string code, CheckOutcome outcome, string explanation, string field = "*", Guid? item = null)
+        {
             checks.Add(
                 new()
                 {
@@ -34,6 +35,8 @@ public sealed class TrainingEvidenceReader(
                     Explanation = explanation,
                 }
             );
+        }
+
         var definitionIds = (await programRepository.ListRequiredDefinitionVersionsAsync(c.Version.Id, ct))
             .Select(x => x.Id)
             .ToArray();

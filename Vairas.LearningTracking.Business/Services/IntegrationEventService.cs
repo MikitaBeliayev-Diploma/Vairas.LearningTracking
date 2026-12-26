@@ -260,6 +260,8 @@ public sealed class IntegrationEventService(
         await ReconcileEnrollment(school, enrollment, authority, actor, ct);
     }
 
-    public async Task ReconcileLessonAsync(Guid school, Guid lesson, CancellationToken ct) =>
+    public async Task ReconcileLessonAsync(Guid school, Guid lesson, CancellationToken ct)
+    {
         await lessonSources.FetchAsync(school, lesson, LearningActor.System(Guid.NewGuid().ToString("D")), ct);
+    }
 }
