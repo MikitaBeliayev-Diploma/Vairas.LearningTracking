@@ -1,12 +1,12 @@
 # Vairas.LearningTracking — code coverage
 
-**Line coverage 82.98 %** (7047/8492 executable lines), branch coverage 60.74 % — threshold 70 % **met**. Generated 2026-12-26.
+**Line coverage 83.18 %** (7120/8560 executable lines), branch coverage 60.84 % — threshold 70 % **met**. Generated 2026-12-26.
 
 | Assembly | Line % | Lines | Branch % |
 |---|---:|---:|---:|
 | Vairas.LearningTracking | 62.29 | 1645/2641 | 33.43 |
-| Vairas.LearningTracking.Business | 92.12 | 3950/4288 | 69.42 |
-| Vairas.LearningTracking.Domain | 99.17 | 717/723 | 78.96 |
+| Vairas.LearningTracking.Business | 92.3 | 3993/4326 | 69.43 |
+| Vairas.LearningTracking.Domain | 99.2 | 747/753 | 79.46 |
 | Vairas.LearningTracking.Persistence | 87.5 | 735/840 | 52.27 |
 
 ## How it was measured
