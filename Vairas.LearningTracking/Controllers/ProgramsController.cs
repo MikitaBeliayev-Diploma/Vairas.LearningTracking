@@ -6,21 +6,21 @@ using Vairas.LearningTracking.Integrations;
 namespace Vairas.LearningTracking.Controllers;
 
 [ApiController, Authorize(Policy = "LearningEntry"), Route("api/v1/training-programs")]
-public sealed class ProgramsController(ILearningService service, ILearningActorFactory actors)
+public sealed class ProgramsController(ITrainingProgramService programs, ILearningActorFactory actors)
     : BaseApiController(actors)
 {
     /// <summary>Create a school-owned programme identity.</summary>
     [HttpPost(Name = "createTrainingProgram"), ProducesResponseType<ProgramResponse>(201)]
     public async Task<ActionResult<ProgramResponse>> Create(CreateProgramRequest request, CancellationToken ct)
     {
-        var r = await service.CreateProgramAsync(request, Operation(), await Actor(ct), ct);
+        var r = await programs.CreateProgramAsync(request, Operation(), await Actor(ct), ct);
         return CreatedOrReplay(r, $"/api/v1/training-programs?schoolId={request.SchoolId:D}");
     }
 
     /// <summary>List the current administrator's school programmes.</summary>
     [HttpGet(Name = "listTrainingPrograms")]
     public async Task<ActionResult<ProgramResponse[]>> List(Guid schoolId, CancellationToken ct) =>
-        Ok(await service.ProgramsAsync(schoolId, await Actor(ct), ct));
+        Ok(await programs.ProgramsAsync(schoolId, await Actor(ct), ct));
 
     /// <summary>List all retained draft, published and retired versions in the administrator's school.</summary>
     [HttpGet("{programId:guid}/versions", Name = "listProgramVersions")]
@@ -28,7 +28,7 @@ public sealed class ProgramsController(ILearningService service, ILearningActorF
         Guid programId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await service.ProgramVersionsAsync(schoolId, programId, await Actor(ct), ct));
+    ) => Ok(await programs.ProgramVersionsAsync(schoolId, programId, await Actor(ct), ct));
 
     /// <summary>Create an editable curriculum version under optimistic programme revision.</summary>
     [
@@ -41,7 +41,7 @@ public sealed class ProgramsController(ILearningService service, ILearningActorF
         CancellationToken ct
     )
     {
-        var r = await service.SaveVersionAsync(programId, null, request, Operation(), await Actor(ct), ct);
+        var r = await programs.SaveVersionAsync(programId, null, request, Operation(), await Actor(ct), ct);
         return CreatedOrReplay(
             r,
             $"/api/v1/training-program-versions/{r.Value.ProgramVersionId:D}?schoolId={request.SchoolId:D}"
@@ -55,12 +55,12 @@ public sealed class ProgramsController(ILearningService service, ILearningActorF
         Guid versionId,
         ProgramVersionRequest request,
         CancellationToken ct
-    ) => Ok((await service.SaveVersionAsync(programId, versionId, request, Operation(), await Actor(ct), ct)).Value);
+    ) => Ok((await programs.SaveVersionAsync(programId, versionId, request, Operation(), await Actor(ct), ct)).Value);
 
     /// <summary>Read the complete exact curriculum version.</summary>
     [HttpGet("/api/v1/training-program-versions/{versionId:guid}", Name = "getProgramVersion")]
     public async Task<ActionResult<ProgramVersionResponse>> Get(Guid versionId, Guid schoolId, CancellationToken ct) =>
-        Ok(await service.VersionAsync(schoolId, versionId, await Actor(ct), ct));
+        Ok(await programs.VersionAsync(schoolId, versionId, await Actor(ct), ct));
 
     /// <summary>Publish or retire a version with current verified applicability and explicit revision.</summary>
     [HttpPost(
@@ -76,7 +76,15 @@ public sealed class ProgramsController(ILearningService service, ILearningActorF
     ) =>
         Ok(
             (
-                await service.LifecycleAsync(schoolId, versionId, transition, request, Operation(), await Actor(ct), ct)
+                await programs.LifecycleAsync(
+                    schoolId,
+                    versionId,
+                    transition,
+                    request,
+                    Operation(),
+                    await Actor(ct),
+                    ct
+                )
             ).Value
         );
 }

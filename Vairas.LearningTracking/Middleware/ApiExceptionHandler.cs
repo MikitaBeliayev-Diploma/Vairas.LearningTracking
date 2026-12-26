@@ -1,13 +1,9 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Vairas.LearningTracking.Business;
-using Vairas.LearningTracking.Persistence;
 
 namespace Vairas.LearningTracking.Middleware;
 
-/// <summary>
-/// Maps application exception categories to HTTP problem responses. Provider-specific database failures are translated
-/// at the persistence boundary (<see cref="DatabaseExceptionTranslator"/>) and never classified here.
-/// </summary>
+/// <summary>Maps application exception categories to HTTP problem responses. Anything else is a 500.</summary>
 public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext http, Exception exception, CancellationToken ct)
@@ -24,15 +20,11 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : I
             _ => (500, "INTERNAL_ERROR", "An unexpected error occurred."),
         };
         // Never log exception messages: database/dependency errors can contain private parameters.
-        var failure =
-            exception as PersistenceFailureException ?? exception.InnerException as PersistenceFailureException;
         logger.Log(
             status >= 500 ? LogLevel.Error : LogLevel.Warning,
-            "Request failed: {Code}; exception type {ExceptionType}; sqlstate {SqlState}; constraint {Constraint}",
+            "Request failed: {Code}; exception type {ExceptionType}",
             code,
-            exception.GetType().Name,
-            failure?.SqlState,
-            failure?.Constraint
+            exception.GetType().Name
         );
         await http.WriteProblemAsync(status, code, title, ct);
         return true;

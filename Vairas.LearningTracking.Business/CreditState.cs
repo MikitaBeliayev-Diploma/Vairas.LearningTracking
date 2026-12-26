@@ -1,6 +1,6 @@
 namespace Vairas.LearningTracking.Business;
 
-internal sealed record CreditState(
+public sealed record CreditState(
     StudentTraining Training,
     TrainingProgramVersion Version,
     ChecklistPolicy? Policy,

@@ -6,8 +6,13 @@ using Vairas.LearningTracking.Integrations;
 namespace Vairas.LearningTracking.Controllers;
 
 [ApiController, Authorize(Policy = "LearningEntry"), Route("api/v1/student-trainings")]
-public sealed class TrainingController(ILearningService service, ILearningActorFactory actors)
-    : BaseApiController(actors)
+public sealed class TrainingController(
+    ITrainingProgramService programs,
+    IReadinessService readiness,
+    IAssessmentService assessments,
+    ITrainingEvidenceService evidence,
+    ILearningActorFactory actors
+) : BaseApiController(actors)
 {
     /// <summary>Read the exact assessment definitions and prerequisites pinned to an authorized enrollment.</summary>
     [HttpGet("{enrollmentId:guid}/assessment-definitions", Name = "getEnrollmentAssessmentDefinitions")]
@@ -15,12 +20,12 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await service.EnrollmentDefinitionsAsync(schoolId, enrollmentId, await Actor(ct), ct));
+    ) => Ok(await programs.EnrollmentDefinitionsAsync(schoolId, enrollmentId, await Actor(ct), ct));
 
     /// <summary>Read the topics of the programme version an authorized enrollment follows.</summary>
     [HttpGet("{enrollmentId:guid}/topics", Name = "getEnrollmentTopics")]
     public async Task<ActionResult<TopicInput[]>> Topics(Guid enrollmentId, Guid schoolId, CancellationToken ct) =>
-        Ok(await service.EnrollmentTopicsAsync(schoolId, enrollmentId, await Actor(ct), ct));
+        Ok(await programs.EnrollmentTopicsAsync(schoolId, enrollmentId, await Actor(ct), ct));
 
     /// <summary>Pin a verified published programme to one School-owned enrollment.</summary>
     [HttpPost(Name = "startStudentTraining"), ProducesResponseType<TrainingEnrollmentResponse>(201)]
@@ -29,7 +34,7 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
         CancellationToken ct
     )
     {
-        var r = await service.StartAsync(request, Operation(), await Actor(ct), ct);
+        var r = await programs.StartAsync(request, Operation(), await Actor(ct), ct);
         return CreatedOrReplay(
             r,
             $"/api/v1/student-trainings/{r.Value.EnrollmentId:D}/progress?schoolId={request.SchoolId:D}"
@@ -42,7 +47,7 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await service.ProgressAsync(schoolId, enrollmentId, await Actor(ct), ct));
+    ) => Ok(await readiness.ProgressAsync(schoolId, enrollmentId, await Actor(ct), ct));
 
     /// <summary>Evaluate the selected final assessment's formal pre-assessment prerequisites.</summary>
     [
@@ -56,7 +61,7 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
         CancellationToken ct
     )
     {
-        var r = await service.EvaluateAsync(schoolId, enrollmentId, request, Operation(), await Actor(ct), ct);
+        var r = await readiness.EvaluateAsync(schoolId, enrollmentId, request, Operation(), await Actor(ct), ct);
         return CreatedOrReplay(r, $"/api/v1/student-trainings/{enrollmentId:D}/readiness?schoolId={schoolId:D}");
     }
 
@@ -67,7 +72,7 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
         Guid schoolId,
         ReadinessDecisionRequest request,
         CancellationToken ct
-    ) => Ok((await service.DecideAsync(schoolId, enrollmentId, request, Operation(), await Actor(ct), ct)).Value);
+    ) => Ok((await readiness.DecideAsync(schoolId, enrollmentId, request, Operation(), await Actor(ct), ct)).Value);
 
     /// <summary>Read current evaluations, decisions and invalidation state.</summary>
     [HttpGet("{enrollmentId:guid}/readiness", Name = "getReadiness")]
@@ -75,7 +80,7 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await service.ReadinessAsync(schoolId, enrollmentId, await Actor(ct), ct));
+    ) => Ok(await readiness.ReadinessAsync(schoolId, enrollmentId, await Actor(ct), ct));
 
     /// <summary>Read the whole readiness decision history of the enrollment (actor, time, decision, reason, basis, invalidation), newest first.</summary>
     [HttpGet("{enrollmentId:guid}/readiness-decisions", Name = "listReadinessDecisions")]
@@ -83,7 +88,7 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await service.ReadinessDecisionsAsync(schoolId, enrollmentId, await Actor(ct), ct));
+    ) => Ok(await readiness.ReadinessDecisionsAsync(schoolId, enrollmentId, await Actor(ct), ct));
 
     /// <summary>Record a performed assessment attempt separately from scheduling and readiness.</summary>
     [
@@ -101,7 +106,7 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
             throw new BadRequestException(FailureReasons.ValidationFailed);
         }
 
-        var r = await service.AssessAsync(request, Operation(), await Actor(ct), ct);
+        var r = await assessments.AssessAsync(request, Operation(), await Actor(ct), ct);
         return CreatedOrReplay(
             r,
             $"/api/v1/student-trainings/{enrollmentId:D}/assessments?schoolId={request.SchoolId:D}"
@@ -114,7 +119,7 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await service.AssessmentsAsync(schoolId, enrollmentId, await Actor(ct), ct));
+    ) => Ok(await assessments.AssessmentsAsync(schoolId, enrollmentId, await Actor(ct), ct));
 
     /// <summary>Append an assessment correction, annulment or documented historical review.</summary>
     [HttpPost("/api/v1/assessments/{assessmentId:guid}/versions", Name = "reviseAssessmentResult")]
@@ -126,7 +131,14 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
     ) =>
         Ok(
             (
-                await service.CorrectAssessmentAsync(schoolId, assessmentId, request, Operation(), await Actor(ct), ct)
+                await assessments.CorrectAssessmentAsync(
+                    schoolId,
+                    assessmentId,
+                    request,
+                    Operation(),
+                    await Actor(ct),
+                    ct
+                )
             ).Value
         );
 
@@ -136,7 +148,7 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
         Guid assessmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await service.AssessmentHistoryAsync(schoolId, assessmentId, await Actor(ct), ct));
+    ) => Ok(await assessments.AssessmentHistoryAsync(schoolId, assessmentId, await Actor(ct), ct));
 
     /// <summary>Prepare immutable journal or completion evidence with explicit missing checklist items.</summary>
     [
@@ -150,14 +162,14 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
         CancellationToken ct
     )
     {
-        var r = await service.PrepareEvidenceAsync(schoolId, enrollmentId, request, Operation(), await Actor(ct), ct);
+        var r = await evidence.PrepareEvidenceAsync(schoolId, enrollmentId, request, Operation(), await Actor(ct), ct);
         return CreatedOrReplay(r, $"/api/v1/training-evidence/{r.Value.SnapshotId:D}?schoolId={schoolId:D}");
     }
 
     /// <summary>Read historical evidence plus its current release eligibility.</summary>
     [HttpGet("/api/v1/training-evidence/{snapshotId:guid}", Name = "getTrainingEvidence")]
     public async Task<ActionResult<EvidenceResponse>> Evidence(Guid snapshotId, Guid schoolId, CancellationToken ct) =>
-        Ok(await service.EvidenceAsync(schoolId, snapshotId, await Actor(ct), ct));
+        Ok(await evidence.EvidenceAsync(schoolId, snapshotId, await Actor(ct), ct));
 
     /// <summary>Record a declaration of manual external reporting; no submission is performed.</summary>
     [
@@ -171,7 +183,7 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
         CancellationToken ct
     )
     {
-        var r = await service.DeclareAsync(schoolId, enrollmentId, request, Operation(), await Actor(ct), ct);
+        var r = await evidence.DeclareAsync(schoolId, enrollmentId, request, Operation(), await Actor(ct), ct);
         return CreatedOrReplay(r, $"/api/v1/training-evidence/{r.Value.SnapshotId:D}?schoolId={schoolId:D}");
     }
 
@@ -181,5 +193,5 @@ public sealed class TrainingController(ILearningService service, ILearningActorF
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await service.DeclarationsAsync(schoolId, enrollmentId, await Actor(ct), ct));
+    ) => Ok(await evidence.DeclarationsAsync(schoolId, enrollmentId, await Actor(ct), ct));
 }

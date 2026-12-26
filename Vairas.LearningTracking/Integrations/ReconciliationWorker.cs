@@ -60,7 +60,7 @@ public sealed class ReconciliationWorker(
                     {
                         using var scope = scopes.CreateScope();
                         await scope
-                            .ServiceProvider.GetRequiredService<ILearningIntegrationService>()
+                            .ServiceProvider.GetRequiredService<IIntegrationEventService>()
                             .ReconcileLessonAsync(source.School, source.Lesson, ct);
                     }
                     catch (Exception e) when (!ct.IsCancellationRequested)
@@ -74,7 +74,7 @@ public sealed class ReconciliationWorker(
                     {
                         using var scope = scopes.CreateScope();
                         await scope
-                            .ServiceProvider.GetRequiredService<ILearningIntegrationService>()
+                            .ServiceProvider.GetRequiredService<IIntegrationEventService>()
                             .ReconcileEnrollmentAsync(enrollment.School, enrollment.Enrollment, ct);
                     }
                     catch (Exception e) when (!ct.IsCancellationRequested)

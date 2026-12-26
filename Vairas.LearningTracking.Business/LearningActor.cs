@@ -13,4 +13,19 @@ public sealed record LearningActor(
     DateTimeOffset ValidUntil,
     string CorrelationId,
     Channel Channel = Channel.Web
-);
+)
+{
+    /// <summary>The service itself, acting on an event of another service or on a scheduled check.</summary>
+    public static LearningActor System(string correlationId)
+    {
+        return new(
+            Guid.Empty,
+            Guid.Parse("c0631ba1-81c9-4ce0-9e04-840def1f0a13"),
+            null,
+            null,
+            DateTimeOffset.MaxValue,
+            correlationId,
+            Channel.Integration
+        );
+    }
+}

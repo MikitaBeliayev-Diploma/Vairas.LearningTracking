@@ -5,8 +5,7 @@ using Vairas.LearningTracking.Business;
 namespace Vairas.LearningTracking.Controllers;
 
 [ApiController, Route("internal/v1")]
-public sealed class InternalController(ILearningService service, ILearningIntegrationService integration)
-    : ControllerBase
+public sealed class InternalController(ITrainingEvidenceService evidence, IPlanningService planning) : ControllerBase
 {
     /// <summary>Return exact current confirmed practical versions for an authorized document workload.</summary>
     [
@@ -20,7 +19,7 @@ public sealed class InternalController(ILearningService service, ILearningIntegr
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await service.ConfirmedAsync(schoolId, enrollmentId, ct));
+    ) => Ok(await evidence.ConfirmedAsync(schoolId, enrollmentId, ct));
 
     /// <summary>Return prepared completion evidence and its current release eligibility.</summary>
     [
@@ -31,7 +30,7 @@ public sealed class InternalController(ILearningService service, ILearningIntegr
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await service.CompletionAsync(schoolId, enrollmentId, ct));
+    ) => Ok(await evidence.CompletionAsync(schoolId, enrollmentId, ct));
 
     /// <summary>Resolve finite versioned curriculum demands for the exact Scheduling input basis.</summary>
     [
@@ -39,7 +38,7 @@ public sealed class InternalController(ILearningService service, ILearningIntegr
         Authorize(Policy = "learning.planning.read")
     ]
     public async Task<ActionResult<LearningPlan>> Plan(PlanningInputsRequest request, CancellationToken ct) =>
-        Ok(await integration.PlanAsync(request, ct));
+        Ok(await planning.PlanAsync(request, ct));
 
     /// <summary>Verify the exact current assessment applicability and readiness basis.</summary>
     [
@@ -49,7 +48,7 @@ public sealed class InternalController(ILearningService service, ILearningIntegr
     public async Task<ActionResult<AssessmentEvidence>> Assessment(
         AssessmentEvidenceRequest request,
         CancellationToken ct
-    ) => Ok(await integration.AssessmentEvidenceAsync(request, ct));
+    ) => Ok(await planning.AssessmentEvidenceAsync(request, ct));
 
     /// <summary>Report whether an additional lesson of the given kind addresses an outstanding requirement of the enrollment (US-010).</summary>
     [
@@ -59,7 +58,7 @@ public sealed class InternalController(ILearningService service, ILearningIntegr
     public async Task<ActionResult<TrainingRequirementEvidence>> Requirement(
         TrainingRequirementRequest request,
         CancellationToken ct
-    ) => Ok(await integration.RequirementAsync(request, ct));
+    ) => Ok(await planning.RequirementAsync(request, ct));
 
     /// <summary>Verify a prospective School association without circularly requiring the association itself.</summary>
     [
@@ -69,5 +68,5 @@ public sealed class InternalController(ILearningService service, ILearningIntegr
     public async Task<ActionResult<ProgrammeApplicabilityResponse>> Applicability(
         ProgrammeApplicabilityRequest request,
         CancellationToken ct
-    ) => Ok(await integration.ApplicabilityAsync(request, ct));
+    ) => Ok(await planning.ApplicabilityAsync(request, ct));
 }

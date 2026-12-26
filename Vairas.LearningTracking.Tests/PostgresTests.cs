@@ -29,18 +29,18 @@ public sealed class PostgresTests
         }
     }
 
-    private TestWorld World() => new() { Store = pg.Store };
+    private TestWorld World() => new() { Persistence = pg.Persistence };
 
     [Test]
     public async Task Same_person_in_two_schools_keeps_programme_and_confirmed_credit_enrollment_specific()
     {
         var first = World();
-        var second = new TestWorld(first.Student, first.StudentUser) { Store = pg.Store };
+        var second = new TestWorld(first.Student, first.StudentUser) { Persistence = pg.Persistence };
         await first.Published();
         await second.Published();
         await first.Practical(true);
-        var a = await first.Service.ProgressAsync(first.School, first.Enrollment, first.Learner, default);
-        var b = await second.Service.ProgressAsync(second.School, second.Enrollment, second.Learner, default);
+        var a = await first.Readiness.ProgressAsync(first.School, first.Enrollment, first.Learner, default);
+        var b = await second.Readiness.ProgressAsync(second.School, second.Enrollment, second.Learner, default);
         Assert.Multiple(() =>
         {
             Assert.That(a.EnrollmentId, Is.EqualTo(first.Enrollment));
@@ -51,10 +51,10 @@ public sealed class PostgresTests
             Assert.That(first.ProgramVersion, Is.Not.EqualTo(second.ProgramVersion));
         });
         var denied = Business.ThrowsBusinessAsync(async () =>
-            await first.Service.ProgressAsync(first.School, second.Enrollment, first.Learner, default)
+            await first.Readiness.ProgressAsync(first.School, second.Enrollment, first.Learner, default)
         );
         Assert.That(denied!.HttpStatus(), Is.EqualTo(404));
-        var unchanged = await first.Service.ProgressAsync(first.School, first.Enrollment, first.Learner, default);
+        var unchanged = await first.Readiness.ProgressAsync(first.School, first.Enrollment, first.Learner, default);
         Assert.That(unchanged.PracticalMinutes, Is.EqualTo(60));
     }
 
@@ -63,7 +63,7 @@ public sealed class PostgresTests
     {
         var w = World();
         await w.Published();
-        var programme = (await w.Service.ProgramsAsync(w.School, w.Admin, default)).Single();
+        var programme = (await w.Programs.ProgramsAsync(w.School, w.Admin, default)).Single();
         var topic = Guid.NewGuid();
         var curriculum = w.Curriculum(programme.Revision);
         // A new version of the same programme gives a new assessment the code "final", which the first version uses.
@@ -90,10 +90,13 @@ public sealed class PostgresTests
             Sources = [curriculum.Sources[0] with { SourceId = Guid.NewGuid() }],
         };
         var refused = Business.ThrowsBusinessAsync(async () =>
-            await w.Service.SaveVersionAsync(w.Program, null, request, Guid.NewGuid(), w.Admin, default)
+            await w.Programs.SaveVersionAsync(w.Program, null, request, Guid.NewGuid(), w.Admin, default)
         );
         Assert.That(refused.HttpStatus(), Is.EqualTo(409));
-        Assert.That(await w.Service.ProgramVersionsAsync(w.School, w.Program, w.Admin, default), Has.Length.EqualTo(1));
+        Assert.That(
+            await w.Programs.ProgramVersionsAsync(w.School, w.Program, w.Admin, default),
+            Has.Length.EqualTo(1)
+        );
     }
 
     [Test]
@@ -104,7 +107,7 @@ public sealed class PostgresTests
         var practical = await w.Practical(true);
         await w.Theory(true);
         var snapshot = (
-            await w.Service.PrepareEvidenceAsync(
+            await w.Evidence.PrepareEvidenceAsync(
                 w.School,
                 w.Enrollment,
                 new(EvidenceKind.Journal),
@@ -125,8 +128,8 @@ public sealed class PostgresTests
             new string('a', 64),
             "Publication"
         );
-        var release = w.Service.DecideDocumentAsync(operation, request, default);
-        var correction = w.Service.PracticalAsync(
+        var release = w.Documents.DecideDocumentAsync(operation, request, default);
+        var correction = w.PracticalJournal.PracticalAsync(
             practical.RecordId,
             practical.Facts with
             {
@@ -152,16 +155,22 @@ public sealed class PostgresTests
 
         Assert.That(
             (
-                await w.Service.DecideDocumentAsync(Guid.NewGuid(), request with { Purpose = "CurrentUse" }, default)
+                await w.Documents.DecideDocumentAsync(Guid.NewGuid(), request with { Purpose = "CurrentUse" }, default)
             ).Status,
             Is.EqualTo("Rejected")
         );
         Assert.That(
-            await w.Service.DocumentDecisionAsync(w.School, operation, w.AdminUser, default),
+            await w.Documents.DocumentDecisionAsync(w.School, operation, w.AdminUser, default),
             Is.EqualTo(result)
         );
-        await using var s = await pg.Store.OpenAsync(w.School, false, default);
-        Assert.That((await s.ListAsync<DocumentReleaseDecision>(x => true, default)).Count, Is.EqualTo(2));
+        await using var scope = w.Scope();
+        await using var s = await scope
+            .ServiceProvider.GetRequiredService<IUnitOfWork>()
+            .BeginTransactionAsync(w.School, false, default);
+        Assert.That(
+            await scope.ServiceProvider.GetRequiredService<LearningDbContext>().DocumentReleaseDecisions.CountAsync(),
+            Is.EqualTo(2)
+        );
     }
 
     [Test]
@@ -193,7 +202,7 @@ public sealed class PostgresTests
         await w.Published();
         await w.Practical(true);
         await w.Theory(true);
-        var progress = await w.Service.ProgressAsync(w.School, w.Enrollment, w.Learner, default);
+        var progress = await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Learner, default);
         Assert.That(progress.PracticalMinutes, Is.EqualTo(60));
         Assert.That(progress.TheoryMinutes, Is.EqualTo(60));
         Assert.That(progress.Percent, Is.EqualTo(100));
@@ -208,7 +217,7 @@ public sealed class PostgresTests
         var key = Guid.NewGuid();
         var request = new CreateProgramRequest(w.School, "B", "Concurrent");
         var results = await Task.WhenAll(
-            Enumerable.Range(0, 6).Select(_ => w.Service.CreateProgramAsync(request, key, w.Admin, default))
+            Enumerable.Range(0, 6).Select(_ => w.Programs.CreateProgramAsync(request, key, w.Admin, default))
         );
         Assert.That(results.Select(x => x.Value.ProgramId).Distinct().Count(), Is.EqualTo(1));
         Assert.That(results.Count(x => !x.Replayed), Is.EqualTo(1));
@@ -226,7 +235,7 @@ public sealed class PostgresTests
         {
             try
             {
-                await w.Service.RespondAsync(
+                await w.PracticalJournal.RespondAsync(
                     w.School,
                     record.RecordId,
                     record.Revision,
@@ -246,7 +255,7 @@ public sealed class PostgresTests
         var results = await Task.WhenAll(Sign(w.Instructor), Sign(w.Learner));
         Assert.That(results.Count(x => x), Is.EqualTo(1));
         Assert.That(
-            (await w.Service.ProgressAsync(w.School, w.Enrollment, w.Learner, default)).PracticalMinutes,
+            (await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Learner, default)).PracticalMinutes,
             Is.Zero
         );
     }
@@ -277,7 +286,7 @@ public sealed class PostgresTests
             LessonRevision = 2,
             ActualEnd = w.Sources[w.PracticalLesson].ActualEnd!.Value.AddMinutes(-1),
         };
-        await w.Service.ProgressAsync(w.School, w.Enrollment, w.Admin, default);
+        await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Admin, default);
         Assert.ThrowsAsync<PostgresException>(async () =>
             await Scoped(
                 $"UPDATE readiness_decision SET invalidated_at=NULL,invalidated_by=NULL,invalidation_reason=NULL,invalidation_dependency_revision=NULL,invalidation_scope=NULL,invalidation_effective_at=NULL WHERE id='{approval.DecisionId}'"
@@ -312,15 +321,15 @@ public sealed class PostgresTests
             w.Vehicle,
             null
         );
-        var source = await w.Service.VerifySourceAsync(w.School, lesson, w.Instructor, default);
-        await w.Service.PracticalAsync(
+        var source = await w.LessonSources.VerifySourceAsync(w.School, lesson, w.Instructor, default);
+        await w.PracticalJournal.PracticalAsync(
             null,
             new(w.School, w.Enrollment, lesson, w.ProgramVersion, source.SourceSnapshotId, 60, 12, [w.Topic]),
             Guid.NewGuid(),
             w.Instructor,
             default
         );
-        var standing = (await w.Service.ReadinessAsync(w.School, w.Enrollment, w.Admin, default)).Single(x =>
+        var standing = (await w.Readiness.ReadinessAsync(w.School, w.Enrollment, w.Admin, default)).Single(x =>
             x.DecisionId == approval.DecisionId
         );
         Assert.That(standing.Status, Is.EqualTo("Approved"));
@@ -348,7 +357,7 @@ public sealed class PostgresTests
         await w.Published();
         await w.Practical(true);
         var snapshot = (
-            await w.Service.PrepareEvidenceAsync(
+            await w.Evidence.PrepareEvidenceAsync(
                 w.School,
                 w.Enrollment,
                 new(EvidenceKind.Journal),
@@ -388,8 +397,8 @@ public sealed class PostgresTests
             "synthetic-event",
             "{}"
         );
-        await w.Service.ConsumeAsync(message, default);
-        await w.Service.ConsumeAsync(message, default);
+        await w.Events.ConsumeAsync(message, default);
+        await w.Events.ConsumeAsync(message, default);
         await using var db = pg.OwnerDb();
         Assert.That(await db.Set<InboxMessage>().CountAsync(x => x.Id == message.EventId), Is.EqualTo(1));
         Assert.That(await db.Set<LessonSourceSnapshot>().CountAsync(x => x.SchoolId == w.School), Is.EqualTo(1));
@@ -409,7 +418,7 @@ public sealed class PostgresTests
             pg.Owner,
             $"UPDATE outbox_message SET next_attempt_at=clock_timestamp()-interval '1 second' WHERE school_id='{w.School}'"
         );
-        var sender = new OutboxStore(pg.Delivery);
+        var sender = new OutboxDeliveryRepository(pg.Delivery);
         var first = await sender.ClaimAsync(default);
         Assert.That(first, Is.Not.Null);
         await sender.FinishAsync(first!.Id, Guid.NewGuid(), true, default);

@@ -25,7 +25,7 @@ public sealed class BrokerTests
         );
         await using var pg = new PostgresFixture();
         await pg.Start();
-        var w = new TestWorld { Store = pg.Store };
+        var w = new TestWorld { Persistence = pg.Persistence };
         w.Clock.Now = DateTimeOffset.UtcNow;
         await w.Published();
         await w.Practical(true);
@@ -36,7 +36,7 @@ public sealed class BrokerTests
             MaxDeliveryCount = 3,
         };
         await using var services = new ServiceCollection()
-            .AddScoped<ILearningIntegrationService>(_ => w.Service)
+            .AddScoped<IIntegrationEventService>(_ => w.Events)
             .BuildServiceProvider();
         using var worker = new InboxWorker(
             services.GetRequiredService<IServiceScopeFactory>(),
@@ -131,7 +131,7 @@ public sealed class BrokerTests
                 pg.Owner,
                 $"UPDATE outbox_message SET next_attempt_at=clock_timestamp()-interval '1 second' WHERE school_id='{w.School}'"
             );
-            var store = new OutboxStore(pg.Delivery);
+            var store = new OutboxDeliveryRepository(pg.Delivery);
             var outgoing = await store.ClaimAsync(default);
             Assert.That(outgoing, Is.Not.Null);
             await using var publisher = new LearningSender(Microsoft.Extensions.Options.Options.Create(options));

@@ -6,13 +6,17 @@ using Vairas.LearningTracking.Integrations;
 namespace Vairas.LearningTracking.Controllers;
 
 [ApiController, Authorize(Policy = "LearningEntry"), Route("api/v1")]
-public sealed class JournalController(ILearningService service, ILearningActorFactory actors)
-    : BaseApiController(actors)
+public sealed class JournalController(
+    ITheoryJournalService theoryJournal,
+    IPracticalJournalService practicalJournal,
+    ILessonSourceService lessonSources,
+    ILearningActorFactory actors
+) : BaseApiController(actors)
 {
     /// <summary>Read the exact retained historical roster for a theory lesson.</summary>
     [HttpGet("lessons/{lessonId:guid}/theory-roster", Name = "getTheoryLessonRoster")]
     public async Task<ActionResult<Roster>> Roster(Guid lessonId, Guid schoolId, CancellationToken ct) =>
-        Ok(await service.TheoryRosterAsync(schoolId, lessonId, await Actor(ct), ct));
+        Ok(await theoryJournal.TheoryRosterAsync(schoolId, lessonId, await Actor(ct), ct));
 
     /// <summary>Discover existing theory records independently of browser state.</summary>
     [HttpGet("lessons/{lessonId:guid}/theory-records", Name = "listTheoryLessonRecords")]
@@ -20,7 +24,7 @@ public sealed class JournalController(ILearningService service, ILearningActorFa
         Guid lessonId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await service.TheoryRecordsAsync(schoolId, lessonId, await Actor(ct), ct));
+    ) => Ok(await theoryJournal.TheoryRecordsAsync(schoolId, lessonId, await Actor(ct), ct));
 
     /// <summary>List practical records for one currently authorized enrollment.</summary>
     [HttpGet("student-trainings/{enrollmentId:guid}/practical-records", Name = "listPracticalRecords")]
@@ -28,7 +32,7 @@ public sealed class JournalController(ILearningService service, ILearningActorFa
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await service.PracticalRecordsAsync(schoolId, enrollmentId, await Actor(ct), ct));
+    ) => Ok(await practicalJournal.PracticalRecordsAsync(schoolId, enrollmentId, await Actor(ct), ct));
 
     /// <summary>Verify one authoritative lesson source and obtain its immutable snapshot identity.</summary>
     [HttpPost("lessons/{lessonId:guid}/source-verifications", Name = "verifyLessonSource")]
@@ -36,7 +40,7 @@ public sealed class JournalController(ILearningService service, ILearningActorFa
         Guid lessonId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await service.VerifySourceAsync(schoolId, lessonId, await Actor(ct), ct));
+    ) => Ok(await lessonSources.VerifySourceAsync(schoolId, lessonId, await Actor(ct), ct));
 
     /// <summary>Create one practical record against a completed physical lesson.</summary>
     [HttpPost("practical-records", Name = "createPracticalRecord"), ProducesResponseType<PracticalRecordResult>(201)]
@@ -45,7 +49,7 @@ public sealed class JournalController(ILearningService service, ILearningActorFa
         CancellationToken ct
     )
     {
-        var r = await service.PracticalAsync(null, request, Operation(), await Actor(ct), ct);
+        var r = await practicalJournal.PracticalAsync(null, request, Operation(), await Actor(ct), ct);
         return CreatedOrReplay(r, $"/api/v1/practical-records/{r.Value.RecordId:D}?schoolId={request.SchoolId:D}");
     }
 
@@ -55,7 +59,7 @@ public sealed class JournalController(ILearningService service, ILearningActorFa
         Guid recordId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(await service.PracticalReadAsync(schoolId, recordId, await Actor(ct), ct));
+    ) => Ok(await practicalJournal.PracticalReadAsync(schoolId, recordId, await Actor(ct), ct));
 
     /// <summary>Append corrected facts. Both participants must confirm the new version.</summary>
     [
@@ -68,7 +72,7 @@ public sealed class JournalController(ILearningService service, ILearningActorFa
         CancellationToken ct
     )
     {
-        var r = await service.PracticalAsync(recordId, request, Operation(), await Actor(ct), ct);
+        var r = await practicalJournal.PracticalAsync(recordId, request, Operation(), await Actor(ct), ct);
         return CreatedOrReplay(r, $"/api/v1/practical-records/{recordId:D}?schoolId={request.SchoolId:D}");
     }
 
@@ -82,7 +86,7 @@ public sealed class JournalController(ILearningService service, ILearningActorFa
     ) =>
         Ok(
             (
-                await service.RespondAsync(
+                await practicalJournal.RespondAsync(
                     schoolId,
                     recordId,
                     request.Revision,
@@ -105,7 +109,7 @@ public sealed class JournalController(ILearningService service, ILearningActorFa
     ) =>
         Ok(
             (
-                await service.RespondAsync(
+                await practicalJournal.RespondAsync(
                     schoolId,
                     recordId,
                     request.Revision,
@@ -122,14 +126,14 @@ public sealed class JournalController(ILearningService service, ILearningActorFa
     [HttpPost("theory-records", Name = "recordTheoryAttendance"), ProducesResponseType<TheoryRecordResult>(201)]
     public async Task<ActionResult<TheoryRecordResult>> Theory(TheoryFactsRequest request, CancellationToken ct)
     {
-        var r = await service.TheoryAsync(null, request, Operation(), await Actor(ct), ct);
+        var r = await theoryJournal.TheoryAsync(null, request, Operation(), await Actor(ct), ct);
         return CreatedOrReplay(r, $"/api/v1/theory-records/{r.Value.RecordId:D}?schoolId={request.SchoolId:D}");
     }
 
     /// <summary>Read the full roster only under assigned-teacher or administrator journal authority.</summary>
     [HttpGet("theory-records/{recordId:guid}", Name = "getTheoryRecord")]
     public async Task<ActionResult<TheoryRecordResult>> TheoryGet(Guid recordId, Guid schoolId, CancellationToken ct) =>
-        Ok(await service.TheoryReadAsync(schoolId, recordId, await Actor(ct), ct));
+        Ok(await theoryJournal.TheoryReadAsync(schoolId, recordId, await Actor(ct), ct));
 
     /// <summary>Append a complete corrected theory version without retaining its former confirmation.</summary>
     [
@@ -142,7 +146,7 @@ public sealed class JournalController(ILearningService service, ILearningActorFa
         CancellationToken ct
     )
     {
-        var r = await service.TheoryAsync(recordId, request, Operation(), await Actor(ct), ct);
+        var r = await theoryJournal.TheoryAsync(recordId, request, Operation(), await Actor(ct), ct);
         return CreatedOrReplay(r, $"/api/v1/theory-records/{recordId:D}?schoolId={request.SchoolId:D}");
     }
 
@@ -156,7 +160,14 @@ public sealed class JournalController(ILearningService service, ILearningActorFa
     ) =>
         Ok(
             (
-                await service.ConfirmTheoryAsync(schoolId, recordId, request.Revision, Operation(), await Actor(ct), ct)
+                await theoryJournal.ConfirmTheoryAsync(
+                    schoolId,
+                    recordId,
+                    request.Revision,
+                    Operation(),
+                    await Actor(ct),
+                    ct
+                )
             ).Value
         );
 }

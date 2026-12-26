@@ -14,9 +14,9 @@ public sealed class ClockRegressionTests
     {
         var w = new TestWorld();
         await w.Published();
-        var v = await w.Service.VersionAsync(w.School, w.ProgramVersion, w.Admin, default);
+        var v = await w.Programs.VersionAsync(w.School, w.ProgramVersion, w.Admin, default);
         w.Clock.Now = w.Clock.Now.AddSeconds(-2);
-        await w.Service.LifecycleAsync(
+        await w.Programs.LifecycleAsync(
             w.School,
             w.ProgramVersion,
             "retire",

@@ -18,14 +18,14 @@ public sealed class EventContractTests
         var approval = await w.Approved();
         w.Clock.Now = w.Clock.Now.AddSeconds(1);
         var assessment = (
-            await w.Service.AssessAsync(
+            await w.Assessments.AssessAsync(
                 new(w.School, w.Enrollment, w.FinalDefinition, 8, w.Clock.Now, approval.DecisionId),
                 Guid.NewGuid(),
                 w.Instructor,
                 default
             )
         ).Value;
-        await w.Service.CorrectAssessmentAsync(
+        await w.Assessments.CorrectAssessmentAsync(
             w.School,
             assessment.AssessmentId,
             new(assessment.Revision, 9, ResultStatus.Recorded, "Corrected recorded grade"),
@@ -33,7 +33,7 @@ public sealed class EventContractTests
             w.Instructor,
             default
         );
-        await w.Service.PracticalAsync(
+        await w.PracticalJournal.PracticalAsync(
             practical.RecordId,
             practical.Facts with
             {
@@ -45,7 +45,7 @@ public sealed class EventContractTests
             w.Instructor,
             default
         );
-        await w.Service.AssessAsync(
+        await w.Assessments.AssessAsync(
             new(w.School, w.Enrollment, w.MidtermDefinition, 3, w.Clock.Now),
             Guid.NewGuid(),
             w.Instructor,
@@ -89,10 +89,17 @@ public sealed class EventContractTests
         await w.Practical(true);
         await w.Theory(true);
         w.SchoolRevision = 2;
-        await w.Service.EvaluateAsync(w.School, w.Enrollment, new(w.FinalDefinition), Guid.NewGuid(), w.Admin, default);
+        await w.Readiness.EvaluateAsync(
+            w.School,
+            w.Enrollment,
+            new(w.FinalDefinition),
+            Guid.NewGuid(),
+            w.Admin,
+            default
+        );
         var approved = await w.Approved();
         var dependency = w.Memory.Rows.OfType<StudentTraining>().Single().DependencyRevision;
-        await w.Service.ConsumeAsync(
+        await w.Events.ConsumeAsync(
             new(
                 Guid.NewGuid(),
                 "SchoolLearningAuthorityChanged",

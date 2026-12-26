@@ -31,7 +31,7 @@ public sealed class OutboxWorker(
             try
             {
                 using var scope = scopes.CreateScope();
-                var store = scope.ServiceProvider.GetRequiredService<IOutboxStore>();
+                var store = scope.ServiceProvider.GetRequiredService<IOutboxDeliveryRepository>();
                 var message = await store.ClaimAsync(ct);
                 if (message is null)
                 {

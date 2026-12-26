@@ -1,6 +1,6 @@
 namespace Vairas.LearningTracking.Business;
 
-internal sealed record PracticalCredit(
+public sealed record PracticalCredit(
     PracticalTrainingRecord Record,
     PracticalRecordVersion Version,
     PracticalRecordResponse[] Responses,

@@ -24,7 +24,7 @@ public sealed class ReadinessStandingDecisionTests
             : who == "instructor" ? w.Instructor
             : w.Admin;
         var again = (
-            await w.Service.EvaluateAsync(
+            await w.Readiness.EvaluateAsync(
                 w.School,
                 w.Enrollment,
                 new(w.FinalDefinition),
@@ -52,7 +52,7 @@ public sealed class ReadinessStandingDecisionTests
         var approval = await w.Approved();
         w.Clock.Now = w.Clock.Now.AddSeconds(1);
         var result = (
-            await w.Service.AssessAsync(
+            await w.Assessments.AssessAsync(
                 new(w.School, w.Enrollment, w.FinalDefinition, 8, w.Clock.Now, approval.DecisionId),
                 Guid.NewGuid(),
                 w.Instructor,
@@ -61,7 +61,7 @@ public sealed class ReadinessStandingDecisionTests
         ).Value;
         // The recorded result changed the evidence: a new evaluation is allowed and a further assessment needs a new decision.
         var again = (
-            await w.Service.EvaluateAsync(
+            await w.Readiness.EvaluateAsync(
                 w.School,
                 w.Enrollment,
                 new(w.FinalDefinition),
@@ -87,7 +87,7 @@ public sealed class ReadinessStandingDecisionTests
         await w.Practical(true);
         await w.Theory(true);
         var evaluation = (
-            await w.Service.EvaluateAsync(
+            await w.Readiness.EvaluateAsync(
                 w.School,
                 w.Enrollment,
                 new(w.FinalDefinition),
@@ -97,7 +97,7 @@ public sealed class ReadinessStandingDecisionTests
             )
         ).Value;
         var declined = (
-            await w.Service.DecideAsync(
+            await w.Readiness.DecideAsync(
                 w.School,
                 w.Enrollment,
                 new(evaluation.EvaluationId, Decision.NotApproved, "Needs more practice", evaluation.Revision),
@@ -107,7 +107,7 @@ public sealed class ReadinessStandingDecisionTests
             )
         ).Value;
         var byLearner = (
-            await w.Service.EvaluateAsync(
+            await w.Readiness.EvaluateAsync(
                 w.School,
                 w.Enrollment,
                 new(w.FinalDefinition),
@@ -122,7 +122,7 @@ public sealed class ReadinessStandingDecisionTests
             "the learner cannot clear the assessor's decline"
         );
         var byStaff = (
-            await w.Service.EvaluateAsync(
+            await w.Readiness.EvaluateAsync(
                 w.School,
                 w.Enrollment,
                 new(w.FinalDefinition),
@@ -145,7 +145,7 @@ public sealed class ProgressExplanationTests
     {
         var w = new TestWorld();
         await w.Published();
-        var progress = await w.Service.ProgressAsync(w.School, w.Enrollment, w.Learner, default);
+        var progress = await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Learner, default);
         Assert.That(progress.ProgramVersionId, Is.EqualTo(w.ProgramVersion));
         Assert.That(progress.ProgramVersion, Is.GreaterThan(0));
     }
@@ -156,7 +156,7 @@ public sealed class ProgressExplanationTests
         var w = new TestWorld();
         await w.Published();
         var readiness = (
-            await w.Service.EvaluateAsync(
+            await w.Readiness.EvaluateAsync(
                 w.School,
                 w.Enrollment,
                 new(w.FinalDefinition),
@@ -185,28 +185,28 @@ public sealed class AssessorScopeTests
         var w = new TestWorld();
         await w.Published();
         Assert.DoesNotThrowAsync(async () =>
-            await w.Service.PracticalRecordsAsync(w.School, w.Enrollment, w.Instructor, default)
+            await w.PracticalJournal.PracticalRecordsAsync(w.School, w.Enrollment, w.Instructor, default)
         );
         w.AssignedToGroup = false;
         // The instructor of the lesson still reads the record of that lesson; another assessor sees no record at all.
         var record = await w.Practical(true);
         Assert.That(
-            (await w.Service.PracticalRecordsAsync(w.School, w.Enrollment, w.Instructor, default)).Select(x =>
+            (await w.PracticalJournal.PracticalRecordsAsync(w.School, w.Enrollment, w.Instructor, default)).Select(x =>
                 x.RecordId
             ),
             Is.EqualTo(new[] { record.RecordId })
         );
         var other = w.Instructor with { TeacherId = Guid.NewGuid() };
-        Assert.That(await w.Service.PracticalRecordsAsync(w.School, w.Enrollment, other, default), Is.Empty);
+        Assert.That(await w.PracticalJournal.PracticalRecordsAsync(w.School, w.Enrollment, other, default), Is.Empty);
         Assert.ThrowsAsync<NotFoundException>(async () =>
-            await w.Service.PracticalReadAsync(w.School, record.RecordId, other, default)
+            await w.PracticalJournal.PracticalReadAsync(w.School, record.RecordId, other, default)
         );
         Assert.DoesNotThrowAsync(async () =>
-            await w.Service.PracticalReadAsync(w.School, record.RecordId, w.Instructor, default)
+            await w.PracticalJournal.PracticalReadAsync(w.School, record.RecordId, w.Instructor, default)
         );
         // The decision the grant exists for stays available.
         Assert.DoesNotThrowAsync(async () =>
-            await w.Service.EvaluateAsync(
+            await w.Readiness.EvaluateAsync(
                 w.School,
                 w.Enrollment,
                 new(w.FinalDefinition),
@@ -216,10 +216,10 @@ public sealed class AssessorScopeTests
             )
         );
         Assert.DoesNotThrowAsync(async () =>
-            await w.Service.PracticalRecordsAsync(w.School, w.Enrollment, w.Admin, default)
+            await w.PracticalJournal.PracticalRecordsAsync(w.School, w.Enrollment, w.Admin, default)
         );
         Assert.DoesNotThrowAsync(async () =>
-            await w.Service.PracticalRecordsAsync(w.School, w.Enrollment, w.Learner, default)
+            await w.PracticalJournal.PracticalRecordsAsync(w.School, w.Enrollment, w.Learner, default)
         );
     }
 }
@@ -253,9 +253,9 @@ public sealed class MaterialChangeTests
             w.Vehicle,
             null
         );
-        var source = await w.Service.VerifySourceAsync(w.School, lesson, w.Instructor, default);
+        var source = await w.LessonSources.VerifySourceAsync(w.School, lesson, w.Instructor, default);
         var record = (
-            await w.Service.PracticalAsync(
+            await w.PracticalJournal.PracticalAsync(
                 null,
                 new(w.School, w.Enrollment, lesson, w.ProgramVersion, source.SourceSnapshotId, 60, 12, [w.Topic]),
                 Guid.NewGuid(),
@@ -264,7 +264,7 @@ public sealed class MaterialChangeTests
             )
         ).Value;
         record = (
-            await w.Service.RespondAsync(
+            await w.PracticalJournal.RespondAsync(
                 w.School,
                 record.RecordId,
                 record.Revision,
@@ -278,7 +278,7 @@ public sealed class MaterialChangeTests
         // A new record and the first of two confirmations change no confirmed fact.
         var decision = w.Memory.Rows.OfType<ReadinessDecision>().Single(x => x.Id == approval.DecisionId);
         Assert.That(decision.InvalidatedAt, Is.Null);
-        var standing = (await w.Service.ReadinessAsync(w.School, w.Enrollment, w.Admin, default)).Single(x =>
+        var standing = (await w.Readiness.ReadinessAsync(w.School, w.Enrollment, w.Admin, default)).Single(x =>
             x.DecisionId == approval.DecisionId
         );
         Assert.That(standing.Status, Is.EqualTo("Approved"), "the approval is not reported as stale");
@@ -287,7 +287,7 @@ public sealed class MaterialChangeTests
             Is.GreaterThan(0)
         );
         // The second confirmation credits sixty minutes: a material change.
-        await w.Service.RespondAsync(
+        await w.PracticalJournal.RespondAsync(
             w.School,
             record.RecordId,
             record.Revision,
@@ -316,16 +316,16 @@ public sealed class LessonInstructorTests
         w.AssignedToGroup = false;
         // No lesson source yet: the teacher has no connection to the enrollment.
         Assert.ThrowsAsync<NotFoundException>(async () =>
-            await w.Service.ProgressAsync(w.School, w.Enrollment, w.Instructor, default)
+            await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Instructor, default)
         );
         var record = await w.Practical(true);
         Assert.That(record.CreditEligible, Is.True);
         Assert.That(
-            (await w.Service.ProgressAsync(w.School, w.Enrollment, w.Instructor, default)).PracticalMinutes,
+            (await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Instructor, default)).PracticalMinutes,
             Is.EqualTo(60)
         );
         Assert.That(
-            (await w.Service.EnrollmentTopicsAsync(w.School, w.Enrollment, w.Instructor, default)).Select(x =>
+            (await w.Programs.EnrollmentTopicsAsync(w.School, w.Enrollment, w.Instructor, default)).Select(x =>
                 x.TopicId
             ),
             Does.Contain(w.Topic)
@@ -333,7 +333,7 @@ public sealed class LessonInstructorTests
         // Another teacher of the school, who gave this learner no lesson, stays outside.
         var other = w.Instructor with { TeacherId = Guid.NewGuid() };
         Assert.ThrowsAsync<NotFoundException>(async () =>
-            await w.Service.ProgressAsync(w.School, w.Enrollment, other, default)
+            await w.Readiness.ProgressAsync(w.School, w.Enrollment, other, default)
         );
     }
 
@@ -364,7 +364,7 @@ public sealed class LessonInstructorTests
             }
         );
         Assert.ThrowsAsync<NotFoundException>(async () =>
-            await w.Service.ProgressAsync(w.School, w.Enrollment, w.Instructor, default)
+            await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Instructor, default)
         );
     }
 }

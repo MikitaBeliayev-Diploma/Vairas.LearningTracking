@@ -165,7 +165,7 @@ public sealed class StoredFormatTests
     {
         var w = new TestWorld();
         var admin = w.Admin;
-        await w.Service.CreateProgramAsync(new(w.School, "B", "Synthetic programme"), Guid.NewGuid(), admin, default);
+        await w.Programs.CreateProgramAsync(new(w.School, "B", "Synthetic programme"), Guid.NewGuid(), admin, default);
         var created = w.Memory.Rows.OfType<LearningOperation>().Single();
         Assert.That(created.Command, Is.EqualTo("CreateProgram"));
         Assert.That(
@@ -186,7 +186,7 @@ public sealed class StoredFormatTests
         var w = new TestWorld();
         await w.Published();
         var practical = await w.Practical();
-        await w.Service.RespondAsync(
+        await w.PracticalJournal.RespondAsync(
             w.School,
             practical.RecordId,
             practical.Revision,
@@ -197,7 +197,7 @@ public sealed class StoredFormatTests
             default
         );
         var theory = await w.Theory();
-        await w.Service.ConfirmTheoryAsync(
+        await w.TheoryJournal.ConfirmTheoryAsync(
             w.School,
             theory.RecordId,
             theory.Revision,
@@ -236,7 +236,7 @@ public sealed class StoredFormatTests
         var w = new TestWorld();
         var operation = Guid.NewGuid();
         var admin = w.Admin;
-        var first = await w.Service.CreateProgramAsync(
+        var first = await w.Programs.CreateProgramAsync(
             new(w.School, "B", "Synthetic programme"),
             operation,
             admin,
@@ -251,7 +251,7 @@ public sealed class StoredFormatTests
                     .Replace("<1>", w.School.ToString("D"))
             )
         );
-        var replay = await w.Service.CreateProgramAsync(
+        var replay = await w.Programs.CreateProgramAsync(
             new(w.School, "B", "Synthetic programme"),
             operation,
             admin,
@@ -271,14 +271,14 @@ public sealed class StoredFormatTests
         var approval = await w.Approved();
         w.Clock.Now = w.Clock.Now.AddSeconds(1);
         var assessment = (
-            await w.Service.AssessAsync(
+            await w.Assessments.AssessAsync(
                 new(w.School, w.Enrollment, w.FinalDefinition, 8, w.Clock.Now, approval.DecisionId),
                 Guid.NewGuid(),
                 w.Instructor,
                 default
             )
         ).Value;
-        await w.Service.CorrectAssessmentAsync(
+        await w.Assessments.CorrectAssessmentAsync(
             w.School,
             assessment.AssessmentId,
             new(assessment.Revision, 9, ResultStatus.Recorded, "Corrected recorded grade"),
@@ -286,7 +286,7 @@ public sealed class StoredFormatTests
             w.Instructor,
             default
         );
-        await w.Service.PracticalAsync(
+        await w.PracticalJournal.PracticalAsync(
             practical.RecordId,
             practical.Facts with
             {
@@ -298,7 +298,7 @@ public sealed class StoredFormatTests
             w.Instructor,
             default
         );
-        await w.Service.AssessAsync(
+        await w.Assessments.AssessAsync(
             new(w.School, w.Enrollment, w.MidtermDefinition, 3, w.Clock.Now),
             Guid.NewGuid(),
             w.Instructor,

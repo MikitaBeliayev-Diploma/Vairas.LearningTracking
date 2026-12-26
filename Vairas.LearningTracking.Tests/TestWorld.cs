@@ -5,7 +5,11 @@ using Vairas.LearningTracking.Business;
 
 namespace Vairas.LearningTracking.Tests;
 
-internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
+/// <summary>
+/// One school with two learners, a teacher and a programme, and the services under test. The neighbouring services
+/// are Moq doubles that answer from the fields of this class, so a test changes an answer by changing a field.
+/// </summary>
+internal sealed class TestWorld
 {
     public readonly Guid School = Guid.NewGuid(),
         Enrollment = Guid.NewGuid(),
@@ -44,8 +48,13 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
         SchoolRevision = 1;
     public string EnrollmentStatus = "Active";
     public readonly TestClock Clock = new();
-    public readonly MemoryStore Memory = new();
-    public ILearningStore Store { get; set; }
+    public readonly TestDatabase Memory = new();
+
+    /// <summary>Registers a real data layer instead of the rows in memory. Set by the tests that run on PostgreSQL.</summary>
+    public Action<IServiceCollection>? Persistence { get; init; }
+    private readonly Mock<ILearningOwners> owners = new(MockBehavior.Strict);
+    private readonly Mock<IChecklistRegistry> checklists = new(MockBehavior.Strict);
+    private ServiceProvider? provider;
     public Dictionary<Guid, TrainingSource> Sources { get; } = [];
     public Roster? RosterOverride;
     public Allocation[] Allocated = [];
@@ -62,7 +71,7 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
             StudentUser = user;
         }
 
-        Store = Memory;
+        SetUpOwners();
         Sources[PracticalLesson] = new(
             PracticalLesson,
             School,
@@ -129,7 +138,126 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
         );
     }
 
-    public LearningService Service => new(Store, this, this, Clock);
+    public ITrainingProgramService Programs => Resolve<ITrainingProgramService>();
+    public IPracticalJournalService PracticalJournal => Resolve<IPracticalJournalService>();
+    public ITheoryJournalService TheoryJournal => Resolve<ITheoryJournalService>();
+    public IReadinessService Readiness => Resolve<IReadinessService>();
+    public IAssessmentService Assessments => Resolve<IAssessmentService>();
+    public ITrainingEvidenceService Evidence => Resolve<ITrainingEvidenceService>();
+    public IDocumentEvidenceService Documents => Resolve<IDocumentEvidenceService>();
+    public IPlanningService Planning => Resolve<IPlanningService>();
+    public IIntegrationEventService Events => Resolve<IIntegrationEventService>();
+    public ILessonSourceService LessonSources => Resolve<ILessonSourceService>();
+
+    /// <summary>Every call gets services of its own scope, as every request does.</summary>
+    public T Resolve<T>()
+        where T : notnull
+    {
+        return Scope().ServiceProvider.GetRequiredService<T>();
+    }
+
+    public AsyncServiceScope Scope()
+    {
+        provider ??= BuildProvider();
+        return provider.CreateAsyncScope();
+    }
+
+    private ServiceProvider BuildProvider()
+    {
+        var services = new ServiceCollection();
+        services.AddBusiness();
+        services.AddSingleton<TimeProvider>(Clock);
+        services.AddSingleton(owners.Object);
+        services.AddSingleton(checklists.Object);
+        if (Persistence is null)
+        {
+            Memory.Register(services);
+        }
+        else
+        {
+            Persistence(services);
+        }
+
+        return services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }
+        );
+    }
+
+    private void SetUpOwners()
+    {
+        owners
+            .Setup(x =>
+                x.AuthorityAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid?>(),
+                    It.IsAny<Guid?>(),
+                    It.IsAny<Guid?>(),
+                    It.IsAny<CancellationToken>(),
+                    It.IsAny<bool>()
+                )
+            )
+            .Returns(AuthorityAsync);
+        owners
+            .Setup(x =>
+                x.ApproverAuthorityAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .Returns(
+                (Guid school, Guid actor, Guid enrollment, CancellationToken ct) =>
+                    AuthorityAsync(school, actor, enrollment, null, null, ct)
+            );
+        owners
+            .Setup(x => x.SourceAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .Returns(SourceAsync);
+        owners
+            .Setup(x =>
+                x.RosterAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<long>(),
+                    It.IsAny<DateTimeOffset>(),
+                    It.IsAny<DateTimeOffset>(),
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .Returns(RosterAsync);
+        owners
+            .Setup(x =>
+                x.ResourcesAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid?>(),
+                    It.IsAny<Guid?>(),
+                    It.IsAny<Guid>(),
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .Returns(ResourcesAsync);
+        owners
+            .Setup(x =>
+                x.AllocationsAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<Guid[]>(),
+                    It.IsAny<Guid[]>(),
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .Returns(AllocationsAsync);
+        owners
+            .Setup(x => x.AppointmentAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .Returns(AppointmentAsync);
+        checklists
+            .Setup(x =>
+                x.Find(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateOnly>())
+            )
+            .Returns(Find);
+    }
+
     public LearningActor Admin =>
         new(Guid.NewGuid(), AdminUser, null, null, Clock.Now.AddSeconds(30), Guid.NewGuid().ToString("D"));
     public LearningActor Instructor =>
@@ -337,14 +465,14 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
 
     public async Task Published(int theory = 60, int practical = 60)
     {
-        var program = await Service.CreateProgramAsync(
+        var program = await Programs.CreateProgramAsync(
             new(School, "B", "Synthetic programme"),
             Guid.NewGuid(),
             Admin,
             default
         );
         Program = program.Value.ProgramId;
-        var version = await Service.SaveVersionAsync(
+        var version = await Programs.SaveVersionAsync(
             Program,
             null,
             Curriculum(program.Value.Revision, theory, practical),
@@ -353,7 +481,7 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
             default
         );
         ProgramVersion = version.Value.ProgramVersionId;
-        await Service.LifecycleAsync(
+        await Programs.LifecycleAsync(
             School,
             ProgramVersion,
             "publish",
@@ -362,14 +490,14 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
             Admin,
             default
         );
-        await Service.StartAsync(new(School, Enrollment, ProgramVersion), Guid.NewGuid(), Admin, default);
+        await Programs.StartAsync(new(School, Enrollment, ProgramVersion), Guid.NewGuid(), Admin, default);
     }
 
     public async Task<PracticalRecordResult> Practical(bool confirmed = false)
     {
-        var source = await Service.VerifySourceAsync(School, PracticalLesson, Instructor, default);
+        var source = await LessonSources.VerifySourceAsync(School, PracticalLesson, Instructor, default);
         var record = (
-            await Service.PracticalAsync(
+            await PracticalJournal.PracticalAsync(
                 null,
                 new(School, Enrollment, PracticalLesson, ProgramVersion, source.SourceSnapshotId, 60, 12, [Topic]),
                 Guid.NewGuid(),
@@ -383,7 +511,7 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
         }
 
         record = (
-            await Service.RespondAsync(
+            await PracticalJournal.RespondAsync(
                 School,
                 record.RecordId,
                 record.Revision,
@@ -395,7 +523,7 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
             )
         ).Value;
         return (
-            await Service.RespondAsync(
+            await PracticalJournal.RespondAsync(
                 School,
                 record.RecordId,
                 record.Revision,
@@ -410,9 +538,9 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
 
     public async Task<TheoryRecordResult> Theory(bool confirmed = false, Attendance attendance = Attendance.Present)
     {
-        var source = await Service.VerifySourceAsync(School, TheoryLesson, Instructor, default);
+        var source = await LessonSources.VerifySourceAsync(School, TheoryLesson, Instructor, default);
         var record = (
-            await Service.TheoryAsync(
+            await TheoryJournal.TheoryAsync(
                 null,
                 new(School, TheoryLesson, source.SourceSnapshotId, 60, [new(Enrollment, Student, attendance)]),
                 Guid.NewGuid(),
@@ -422,7 +550,7 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
         ).Value;
         return confirmed
             ? (
-                await Service.ConfirmTheoryAsync(
+                await TheoryJournal.ConfirmTheoryAsync(
                     School,
                     record.RecordId,
                     record.Revision,
@@ -437,7 +565,7 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
     /// <summary>Takes the second learner through programme start, confirmed practical and theory evidence, and an approved readiness decision.</summary>
     public async Task ApprovedPeer()
     {
-        await Service.ConsumeAsync(
+        await Events.ConsumeAsync(
             new(
                 Guid.NewGuid(),
                 "StudentEnrollmentStarted",
@@ -452,10 +580,10 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
             ),
             default
         );
-        await Service.StartAsync(new(School, PeerEnrollment, ProgramVersion), Guid.NewGuid(), Admin, default);
-        var practical = await Service.VerifySourceAsync(School, PeerPracticalLesson, Instructor, default);
+        await Programs.StartAsync(new(School, PeerEnrollment, ProgramVersion), Guid.NewGuid(), Admin, default);
+        var practical = await LessonSources.VerifySourceAsync(School, PeerPracticalLesson, Instructor, default);
         var record = (
-            await Service.PracticalAsync(
+            await PracticalJournal.PracticalAsync(
                 null,
                 new(
                     School,
@@ -473,7 +601,7 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
             )
         ).Value;
         record = (
-            await Service.RespondAsync(
+            await PracticalJournal.RespondAsync(
                 School,
                 record.RecordId,
                 record.Revision,
@@ -484,7 +612,7 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
                 default
             )
         ).Value;
-        await Service.RespondAsync(
+        await PracticalJournal.RespondAsync(
             School,
             record.RecordId,
             record.Revision,
@@ -494,9 +622,9 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
             Peer,
             default
         );
-        var theory = await Service.VerifySourceAsync(School, PeerTheoryLesson, Instructor, default);
+        var theory = await LessonSources.VerifySourceAsync(School, PeerTheoryLesson, Instructor, default);
         var attendance = (
-            await Service.TheoryAsync(
+            await TheoryJournal.TheoryAsync(
                 null,
                 new(
                     School,
@@ -510,7 +638,7 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
                 default
             )
         ).Value;
-        await Service.ConfirmTheoryAsync(
+        await TheoryJournal.ConfirmTheoryAsync(
             School,
             attendance.RecordId,
             attendance.Revision,
@@ -519,9 +647,9 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
             default
         );
         var evaluation = (
-            await Service.EvaluateAsync(School, PeerEnrollment, new(FinalDefinition), Guid.NewGuid(), Peer, default)
+            await Readiness.EvaluateAsync(School, PeerEnrollment, new(FinalDefinition), Guid.NewGuid(), Peer, default)
         ).Value;
-        await Service.DecideAsync(
+        await Readiness.DecideAsync(
             School,
             PeerEnrollment,
             new(evaluation.EvaluationId, Decision.Approved, "Observed synthetic competence", evaluation.Revision),
@@ -534,10 +662,10 @@ internal sealed class TestWorld : ILearningOwners, IChecklistRegistry
     public async Task<ReadinessResponse> Approved()
     {
         var evaluation = (
-            await Service.EvaluateAsync(School, Enrollment, new(FinalDefinition), Guid.NewGuid(), Learner, default)
+            await Readiness.EvaluateAsync(School, Enrollment, new(FinalDefinition), Guid.NewGuid(), Learner, default)
         ).Value;
         return (
-            await Service.DecideAsync(
+            await Readiness.DecideAsync(
                 School,
                 Enrollment,
                 new(evaluation.EvaluationId, Decision.Approved, "Observed synthetic competence", evaluation.Revision),

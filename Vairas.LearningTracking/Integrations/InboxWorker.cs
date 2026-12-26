@@ -139,7 +139,7 @@ public sealed class InboxWorker(
                         var message = Decode(args.Message, producer);
                         using var scope = scopes.CreateScope();
                         await scope
-                            .ServiceProvider.GetRequiredService<ILearningIntegrationService>()
+                            .ServiceProvider.GetRequiredService<IIntegrationEventService>()
                             .ConsumeAsync(message, args.CancellationToken);
                         await args.CompleteMessageAsync(args.Message, args.CancellationToken);
                     }

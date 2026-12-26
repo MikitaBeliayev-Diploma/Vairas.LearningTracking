@@ -9,7 +9,7 @@ namespace Vairas.LearningTracking.Controllers;
 
 [ApiController, Route("internal/v1/documents")]
 public sealed class DocumentIntegrationController(
-    ILearningDocuments service,
+    IDocumentEvidenceService documents,
     IDependencyTransport transport,
     IOptions<DependencyOptions> optionsSettings
 ) : ControllerBase
@@ -45,7 +45,7 @@ public sealed class DocumentIntegrationController(
     )
     {
         await Active(actorUserId, ct);
-        return Ok(await service.DocumentEvidenceAsync(schoolId, enrollmentId, snapshotId, actorUserId, ct));
+        return Ok(await documents.DocumentEvidenceAsync(schoolId, enrollmentId, snapshotId, actorUserId, ct));
     }
 
     /// <summary>Evaluate the authoritative current dependency revision after source reconciliation.</summary>
@@ -57,7 +57,7 @@ public sealed class DocumentIntegrationController(
         Guid enrollmentId,
         Guid schoolId,
         CancellationToken ct
-    ) => Ok(new DocumentRevisionResponse(await service.DocumentRevisionAsync(schoolId, enrollmentId, ct)));
+    ) => Ok(new DocumentRevisionResponse(await documents.DocumentRevisionAsync(schoolId, enrollmentId, ct)));
 
     /// <summary>Commit an idempotent Ready decision under the same local lock as evidence corrections.</summary>
     [
@@ -71,7 +71,7 @@ public sealed class DocumentIntegrationController(
     )
     {
         await Active(request.ActorUserId, ct);
-        return Ok(await service.DecideDocumentAsync(operationId, request, ct));
+        return Ok(await documents.DecideDocumentAsync(operationId, request, ct));
     }
 
     /// <summary>Recover the historical outcome of a decision after a lost response.</summary>
@@ -87,7 +87,7 @@ public sealed class DocumentIntegrationController(
     )
     {
         await Active(actorUserId, ct);
-        var result = await service.DocumentDecisionAsync(schoolId, operationId, actorUserId, ct);
+        var result = await documents.DocumentDecisionAsync(schoolId, operationId, actorUserId, ct);
         return result is null ? NotFound() : Ok(result);
     }
 

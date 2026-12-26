@@ -95,6 +95,10 @@ public static class FailureReasons
         "ASSESSMENT_IDENTITY_MISMATCH",
         "The assessment identifier already belongs to another programme or another code."
     );
+    public static readonly FailureReason AssessmentCodeTaken = new(
+        "ASSESSMENT_CODE_TAKEN",
+        "Another assessment of the programme already has this code."
+    );
     public static readonly FailureReason ProgrammeTransferUnsupported = new(
         "PROGRAMME_TRANSFER_UNSUPPORTED",
         "The enrollment already follows another programme version."

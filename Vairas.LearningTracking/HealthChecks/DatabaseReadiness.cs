@@ -5,13 +5,12 @@ using Vairas.LearningTracking.Persistence;
 
 namespace Vairas.LearningTracking.HealthChecks;
 
-public sealed class DatabaseReadiness(IDbContextFactory<LearningDbContext> factory) : IHealthCheck
+public sealed class DatabaseReadiness(LearningDbContext db) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken ct = default)
     {
         try
         {
-            await using var db = await factory.CreateDbContextAsync(ct);
             await db.Database.OpenConnectionAsync(ct);
             await using var command = db.Database.GetDbConnection().CreateCommand();
             command.CommandText =

@@ -10,11 +10,7 @@ public static class ConfigureDependencyInjection
     {
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IChecklistRegistry, ChecklistRegistry>();
-        services.AddScoped<INotificationSourceService, NotificationSourceService>();
-        services.AddScoped<LearningService>();
-        services.AddScoped<ILearningService>(provider => provider.GetRequiredService<LearningService>());
-        services.AddScoped<ILearningDocuments>(provider => provider.GetRequiredService<LearningService>());
-        services.AddScoped<ILearningIntegrationService>(provider => provider.GetRequiredService<LearningService>());
+        services.AddBusiness();
         services.AddScoped<ILearningOwners, LearningOwners>();
         services.AddScoped<ILearningActorFactory, LearningActorFactory>();
         return services;

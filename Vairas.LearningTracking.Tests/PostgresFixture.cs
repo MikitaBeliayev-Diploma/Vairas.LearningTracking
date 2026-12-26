@@ -93,12 +93,8 @@ internal sealed class PostgresFixture : IAsyncDisposable
     public LearningDbContext OwnerDb() =>
         new(new DbContextOptionsBuilder<LearningDbContext>().UseLearning(Owner).Options);
 
-    public ILearningStore Store =>
-        new LearningStore(
-            new PooledDbContextFactory<LearningDbContext>(
-                new DbContextOptionsBuilder<LearningDbContext>().UseLearning(Runtime).Options
-            )
-        );
+    /// <summary>The data layer of the service on the restricted runtime role, as the service registers it.</summary>
+    public Action<IServiceCollection> Persistence => services => services.AddPersistence(_ => Runtime, _ => Delivery);
 
     public static async Task Sql(string connection, string sql)
     {
