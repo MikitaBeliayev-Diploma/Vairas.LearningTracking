@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Domain;
-
 namespace Vairas.LearningTracking.Business;
 
 /// <summary>Current practical fact version with independent aggregate revision and response state.</summary>

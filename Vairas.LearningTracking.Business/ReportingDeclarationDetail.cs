@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Domain;
-
 namespace Vairas.LearningTracking.Business;
 
 /// <summary>An internal declaration that reporting was done manually outside the system; never an external acknowledgement.</summary>

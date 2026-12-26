@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Domain;
-
 namespace Vairas.LearningTracking.Business;
 
 /// <summary>Bounded slot option; it grants no reservation or vehicle eligibility.</summary>

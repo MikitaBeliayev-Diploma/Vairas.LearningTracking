@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Domain;
-
 namespace Vairas.LearningTracking.Business;
 
 /// <summary>Validated at-least-once integration message metadata and unchanged body.</summary>

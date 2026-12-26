@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Domain;
-
 namespace Vairas.LearningTracking.Business;
 
 /// <summary>Latest result version and current historical validity.</summary>

@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Domain;
-
 namespace Vairas.LearningTracking.Business;
 
 /// <summary>Compatible Scheduling input set. Preferences are informational; hard constraints remain owned by Scheduling.</summary>

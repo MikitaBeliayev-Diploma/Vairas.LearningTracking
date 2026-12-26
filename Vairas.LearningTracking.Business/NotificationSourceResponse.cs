@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Domain;
-
 namespace Vairas.LearningTracking.Business;
 
 /// <summary>Current minimal assessment outcome. Marks, journal details and comments are deliberately absent.</summary>

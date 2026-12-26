@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Domain;
-
 namespace Vairas.LearningTracking.Business;
 
 /// <summary>Immutable evidence with a current release assessment; historical Ready alone grants no release.</summary>

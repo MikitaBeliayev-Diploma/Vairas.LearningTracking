@@ -23,7 +23,6 @@ using NUnit.Framework;
 using Vairas.LearningTracking.Business;
 using Vairas.LearningTracking.Configuration;
 using Vairas.LearningTracking.Configuration.Options;
-using Vairas.LearningTracking.Domain;
 using Vairas.Scheduling.Persistance;
 using SchoolEnvironment = SchoolTests::Vairas.SchoolManagement.Tests.IntegrationEnvironment;
 using TestUser = SchoolTests::Vairas.SchoolManagement.Tests.TestUser;

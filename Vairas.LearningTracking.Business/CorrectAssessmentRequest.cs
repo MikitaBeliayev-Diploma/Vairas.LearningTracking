@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Domain;
-
 namespace Vairas.LearningTracking.Business;
 
 /// <summary>Append an authorized correction or historical review outcome without rewriting the performed attempt.</summary>

@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Domain;
-
 namespace Vairas.LearningTracking.Business;
 
 /// <summary>Planning basis version includes curriculum, learning dependencies, School evidence and current allocations.</summary>

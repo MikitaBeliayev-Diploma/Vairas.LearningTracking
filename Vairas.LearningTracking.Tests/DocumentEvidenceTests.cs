@@ -1,6 +1,5 @@
 using NUnit.Framework;
 using Vairas.LearningTracking.Business;
-using Vairas.LearningTracking.Domain;
 
 namespace Vairas.LearningTracking.Tests;
 

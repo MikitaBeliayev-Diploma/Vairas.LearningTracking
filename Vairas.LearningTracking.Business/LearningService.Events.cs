@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Vairas.LearningTracking.Domain;
 
 namespace Vairas.LearningTracking.Business;
 

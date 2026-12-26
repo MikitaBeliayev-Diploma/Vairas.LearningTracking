@@ -3,7 +3,6 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Vairas.LearningTracking.Business;
-using Vairas.LearningTracking.Domain;
 
 namespace Vairas.LearningTracking.Persistence;
 

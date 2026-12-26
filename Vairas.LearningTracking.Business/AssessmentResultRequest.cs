@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Domain;
-
 namespace Vairas.LearningTracking.Business;
 
 /// <summary>A performed attempt; the server derives its pass/fail outcome from the pinned scale.</summary>

@@ -2,7 +2,6 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Npgsql.NameTranslation;
-using Vairas.LearningTracking.Domain;
 
 namespace Vairas.LearningTracking.Persistence;
 

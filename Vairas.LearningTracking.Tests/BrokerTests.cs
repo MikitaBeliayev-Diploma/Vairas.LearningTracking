@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
 using Vairas.LearningTracking.Business;
 using Vairas.LearningTracking.Configuration.Options;
-using Vairas.LearningTracking.Domain;
 using Vairas.LearningTracking.Integrations;
 using Vairas.LearningTracking.Persistence;
 using LearningSender = Vairas.LearningTracking.Integrations.ServiceBusSender;

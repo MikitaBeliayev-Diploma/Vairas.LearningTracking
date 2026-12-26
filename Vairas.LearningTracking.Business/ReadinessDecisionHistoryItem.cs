@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Domain;
-
 namespace Vairas.LearningTracking.Business;
 
 /// <summary>One recorded readiness decision (AC-064/065), current or superseded: who decided what, when, why, on which

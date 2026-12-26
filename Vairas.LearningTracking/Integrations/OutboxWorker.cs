@@ -5,7 +5,6 @@ using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Options;
 using Vairas.LearningTracking.Business;
 using Vairas.LearningTracking.Configuration.Options;
-using Vairas.LearningTracking.Domain;
 
 namespace Vairas.LearningTracking.Integrations;
 

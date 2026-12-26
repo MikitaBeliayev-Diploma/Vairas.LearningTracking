@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Vairas.LearningTracking.Business;
-using Vairas.LearningTracking.Domain;
 using Vairas.LearningTracking.Integrations;
 
 namespace Vairas.LearningTracking.Controllers;

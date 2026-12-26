@@ -9,7 +9,6 @@ using Npgsql;
 using NUnit.Framework;
 using Vairas.DocumentManagement.Rendering;
 using Vairas.LearningTracking.Business;
-using Vairas.LearningTracking.Domain;
 using DocEntities = Vairas.DocumentManagement.Domain.Entities;
 using DocInterfaces = Vairas.DocumentManagement.Business.Interfaces;
 using DocModels = Vairas.DocumentManagement.Business.Models;

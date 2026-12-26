@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Domain;
-
 namespace Vairas.LearningTracking.Business;
 
 public sealed class NotificationSourceService(ILearningStore store) : INotificationSourceService

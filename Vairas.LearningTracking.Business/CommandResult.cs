@@ -1,5 +1,3 @@
-using Vairas.LearningTracking.Domain;
-
 namespace Vairas.LearningTracking.Business;
 
 /// <summary>Internal command outcome; the HTTP adapter returns Value with appropriate replay semantics.</summary>

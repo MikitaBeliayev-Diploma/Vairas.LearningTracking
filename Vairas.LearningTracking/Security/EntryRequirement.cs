@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Vairas.LearningTracking.Business;
-using Vairas.LearningTracking.Domain;
 using Vairas.LearningTracking.Middleware;
 
 namespace Vairas.LearningTracking.Security;

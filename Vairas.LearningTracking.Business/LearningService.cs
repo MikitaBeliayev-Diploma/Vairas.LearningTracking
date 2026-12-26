@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text;
-using Vairas.LearningTracking.Domain;
 
 namespace Vairas.LearningTracking.Business;
 
