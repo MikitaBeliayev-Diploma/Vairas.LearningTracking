@@ -59,6 +59,44 @@ public sealed class PostgresTests
     }
 
     [Test]
+    public async Task A_code_that_another_assessment_of_the_programme_already_has_is_refused_as_a_conflict()
+    {
+        var w = World();
+        await w.Published();
+        var programme = (await w.Service.ProgramsAsync(w.School, w.Admin, default)).Single();
+        var topic = Guid.NewGuid();
+        var curriculum = w.Curriculum(programme.Revision);
+        // A new version of the same programme gives a new assessment the code "final", which the first version uses.
+        var request = curriculum with
+        {
+            Topics = [new(topic, "topic-1", "Synthetic topic")],
+            Assessments =
+            [
+                new(
+                    Guid.NewGuid(),
+                    Guid.NewGuid(),
+                    "final",
+                    "Another final",
+                    TrainingKind.Practical,
+                    AssessmentStage.Final,
+                    0,
+                    10,
+                    7,
+                    true,
+                    [topic],
+                    []
+                ),
+            ],
+            Sources = [curriculum.Sources[0] with { SourceId = Guid.NewGuid() }],
+        };
+        var refused = Business.ThrowsBusinessAsync(async () =>
+            await w.Service.SaveVersionAsync(w.Program, null, request, Guid.NewGuid(), w.Admin, default)
+        );
+        Assert.That(refused.HttpStatus(), Is.EqualTo(409));
+        Assert.That(await w.Service.ProgramVersionsAsync(w.School, w.Program, w.Admin, default), Has.Length.EqualTo(1));
+    }
+
+    [Test]
     public async Task Concurrent_document_release_and_practical_correction_keep_a_historical_decision_and_deny_new_current_use()
     {
         var w = World();
