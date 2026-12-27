@@ -233,7 +233,7 @@ public sealed partial class FiveServiceTests
         );
         await using (
             var db = new SchedulingDbContext(
-                new DbContextOptionsBuilder<SchedulingDbContext>().UseScheduling(schedulingOwner).Options
+                new DbContextOptionsBuilder<SchedulingDbContext>().UseNpgsql(schedulingOwner).Options
             )
         )
         {
