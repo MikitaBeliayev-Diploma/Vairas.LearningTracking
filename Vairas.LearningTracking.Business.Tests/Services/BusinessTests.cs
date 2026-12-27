@@ -410,7 +410,7 @@ public sealed class BusinessTests
             2,
             [w.Topic]
         );
-        Assert.ThrowsAsync<RuleViolation>(async () =>
+        Assert.ThrowsAsync<UnprocessableEntityException>(async () =>
             await w.PracticalJournal.PracticalAsync(null, input, Guid.NewGuid(), w.Instructor, default)
         );
         Expect.ThrowsBusinessAsync(async () =>

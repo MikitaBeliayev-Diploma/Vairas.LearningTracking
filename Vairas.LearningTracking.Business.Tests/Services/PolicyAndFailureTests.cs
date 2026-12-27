@@ -52,7 +52,7 @@ public sealed class PolicyAndFailureTests
         var draft = (
             await w.ProgramVersions.SaveVersionAsync(p.ProgramId, null, r, Guid.NewGuid(), w.Admin, default)
         ).Value;
-        var cycle = Assert.ThrowsAsync<RuleViolation>(async () =>
+        var cycle = Assert.ThrowsAsync<UnprocessableEntityException>(async () =>
             await w.ProgramVersions.LifecycleAsync(
                 w.School,
                 draft.ProgramVersionId,
@@ -63,7 +63,7 @@ public sealed class PolicyAndFailureTests
                 default
             )
         );
-        Assert.That(cycle!.Code, Is.EqualTo("CYCLIC_PREREQUISITES"));
+        Assert.That(cycle!.Reason.Code, Is.EqualTo("CYCLIC_PREREQUISITES"));
         var edited = (
             await w.ProgramVersions.SaveVersionAsync(
                 p.ProgramId,
@@ -78,7 +78,7 @@ public sealed class PolicyAndFailureTests
                 default
             )
         ).Value;
-        Assert.ThrowsAsync<RuleViolation>(async () =>
+        Assert.ThrowsAsync<UnprocessableEntityException>(async () =>
             await w.ProgramVersions.LifecycleAsync(
                 w.School,
                 draft.ProgramVersionId,

@@ -81,6 +81,34 @@ public sealed class ExceptionHandlingTests
     }
 
     [Test]
+    public async Task A_broken_rule_of_the_journal_is_refused_with_422_and_never_reported_as_a_server_error()
+    {
+        var source = new LessonSourceSnapshot
+        {
+            Id = Guid.NewGuid(),
+            SchoolId = Guid.NewGuid(),
+            LessonId = Guid.NewGuid(),
+            InstructorId = Guid.NewGuid(),
+        };
+        var broken = Assert.Throws<UnprocessableEntityException>(() => LearningRules.TeachingMinutes(source, 45, null));
+
+        var (publicStatus, publicBody) = await Handle(broken!);
+        var (internalStatus, internalBody) = await Handle(broken!, path: InternalRoute);
+        using var problem = JsonDocument.Parse(publicBody);
+        Assert.Multiple(() =>
+        {
+            Assert.That(publicStatus, Is.EqualTo(422));
+            Assert.That(problem.RootElement.GetProperty("code").GetString(), Is.EqualTo("BUSINESS_RULE_REJECTED"));
+            Assert.That(
+                problem.RootElement.GetProperty("title").GetString(),
+                Is.EqualTo("Only a lesson that was actually completed can be recorded.")
+            );
+            Assert.That(internalStatus, Is.EqualTo(422));
+            Assert.That(internalBody, Does.Contain("\"code\":\"COMPLETED_SOURCE_REQUIRED\""));
+        });
+    }
+
+    [Test]
     public async Task Unexpected_failures_are_a_generic_500_without_internal_details()
     {
         var (status, body) = await Handle(

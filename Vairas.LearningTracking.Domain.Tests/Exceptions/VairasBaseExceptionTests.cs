@@ -50,14 +50,20 @@ public sealed class VairasBaseExceptionTests
     }
 
     [Test]
-    public void A_broken_rule_of_the_journal_names_its_code()
+    public void A_broken_rule_is_a_refusal_that_names_its_reason()
     {
-        var violation = new RuleViolation("DURATION_EXPLANATION_REQUIRED");
+        var refusal = Assert.Throws<UnprocessableEntityException>(() =>
+            LearningRules.Require(false, FailureReasons.DurationExplanationRequired)
+        );
 
         Assert.Multiple(() =>
         {
-            Assert.That(violation.Code, Is.EqualTo("DURATION_EXPLANATION_REQUIRED"));
-            Assert.That(violation.Message, Is.EqualTo("DURATION_EXPLANATION_REQUIRED"));
+            Assert.That(refusal!.Reason.Code, Is.EqualTo("DURATION_EXPLANATION_REQUIRED"));
+            Assert.That(
+                refusal.Message,
+                Is.EqualTo("Explain why fewer teaching minutes than the lesson interval are recorded.")
+            );
+            Assert.DoesNotThrow(() => LearningRules.Require(true, FailureReasons.DurationExplanationRequired));
         });
     }
 }

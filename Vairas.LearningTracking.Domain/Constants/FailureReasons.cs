@@ -290,6 +290,72 @@ public static class FailureReasons
         "The request is too large to plan at once."
     );
 
+    // A rule of the curriculum or of the journal, checked by LearningRules.
+    public static readonly FailureReason TrainingMinutesOutsideInterval = new(
+        "TRAINING_MINUTES_OUTSIDE_INTERVAL",
+        "Teaching minutes must be greater than zero and within the actual interval of the lesson."
+    );
+    public static readonly FailureReason DurationExplanationRequired = new(
+        "DURATION_EXPLANATION_REQUIRED",
+        "Explain why fewer teaching minutes than the lesson interval are recorded."
+    );
+    public static readonly FailureReason InvalidProgrammeMinutes = new(
+        "INVALID_PROGRAMME_MINUTES",
+        "Required minutes cannot be negative, and a training unit must be longer than zero minutes."
+    );
+    public static readonly FailureReason InvalidEffectivePeriod = new(
+        "INVALID_EFFECTIVE_PERIOD",
+        "The programme version cannot end before it takes effect."
+    );
+    public static readonly FailureReason VerifiedRulesRequired = new(
+        "VERIFIED_RULES_REQUIRED",
+        "A programme version is published with a checklist and with verified legal sources that cover its whole period."
+    );
+    public static readonly FailureReason ProgrammeExpired = new(
+        "PROGRAMME_EXPIRED",
+        "The programme version has already ended and cannot be published."
+    );
+    public static readonly FailureReason InvalidAssessmentScale = new(
+        "INVALID_ASSESSMENT_SCALE",
+        "The lowest mark of an assessment must be below the highest, and the passing mark must lie between them."
+    );
+    public static readonly FailureReason DuplicateDefinition = new(
+        "DUPLICATE_DEFINITION",
+        "An assessment appears in the programme version more than once."
+    );
+    public static readonly FailureReason RequirementDefinitionMismatch = new(
+        "REQUIREMENT_DEFINITION_MISMATCH",
+        "An admission requirement belongs to an assessment of another programme version."
+    );
+    public static readonly FailureReason InvalidRequirementKind = new(
+        "INVALID_REQUIREMENT_KIND",
+        "An admission requirement has an unknown kind."
+    );
+    public static readonly FailureReason InvalidMinuteRequirement = new(
+        "INVALID_MINUTE_REQUIREMENT",
+        "A requirement of training minutes names minutes only: no earlier assessment and no mark."
+    );
+    public static readonly FailureReason InvalidAssessmentPrerequisite = new(
+        "INVALID_ASSESSMENT_PREREQUISITE",
+        "A requirement of an earlier assessment names another assessment of the same programme version and no minutes."
+    );
+    public static readonly FailureReason InvalidMarkRequirement = new(
+        "INVALID_MARK_REQUIREMENT",
+        "A requirement of a passed assessment names no mark; a requirement of a mark names one within the scale of that assessment."
+    );
+    public static readonly FailureReason CyclicPrerequisites = new(
+        "CYCLIC_PREREQUISITES",
+        "The assessments of the programme version require each other in a circle."
+    );
+    public static readonly FailureReason InvalidPlanningPolicy = new(
+        "INVALID_PLANNING_POLICY",
+        "The lesson planning policy of the programme version is not usable: check the lesson length and the shortest final lesson."
+    );
+    public static readonly FailureReason RemainderNotPlannable = new(
+        "REMAINDER_NOT_PLANNABLE",
+        "The training left does not divide into lessons of the configured length, and a shorter final lesson is not allowed."
+    );
+
     // Something this service depends on did not answer, or answered what cannot be trusted.
     public static readonly FailureReason DependencyUnavailable = new(
         "DEPENDENCY_UNAVAILABLE",

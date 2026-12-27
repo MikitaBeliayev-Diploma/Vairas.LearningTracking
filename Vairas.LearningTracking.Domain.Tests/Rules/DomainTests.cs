@@ -31,7 +31,7 @@ public sealed class DomainTests
     [TestCase(-1, true)]
     public void Unplannable_remainders_are_explained_instead_of_rounded_up(int minutes, bool allowShort)
     {
-        Assert.Throws<RuleViolation>(() =>
+        Assert.Throws<UnprocessableEntityException>(() =>
             LearningRules.SplitDemand(
                 minutes,
                 new()
@@ -87,8 +87,8 @@ public sealed class DomainTests
         Assert.That(LearningRules.SourceShape(s), Is.False);
         s.ActualEnd = now.AddHours(1);
         Assert.That(LearningRules.SourceShape(s), Is.True);
-        Assert.Throws<RuleViolation>(() => LearningRules.TeachingMinutes(s, 61, null));
-        Assert.Throws<RuleViolation>(() => LearningRules.TeachingMinutes(s, 50, null));
+        Assert.Throws<UnprocessableEntityException>(() => LearningRules.TeachingMinutes(s, 61, null));
+        Assert.Throws<UnprocessableEntityException>(() => LearningRules.TeachingMinutes(s, 50, null));
         Assert.DoesNotThrow(() => LearningRules.TeachingMinutes(s, 50, "Ten-minute break"));
         s.PhysicallyCompleted = false;
         s.SourceValid = false;

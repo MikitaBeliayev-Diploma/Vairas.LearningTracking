@@ -2,11 +2,12 @@ namespace Vairas.LearningTracking.Domain.Rules;
 
 public static class LearningRules
 {
-    public static void Require(bool value, string code)
+    /// <summary>A broken rule is a refusal the caller can act on, not a failure of the service.</summary>
+    public static void Require(bool value, FailureReason reason)
     {
         if (!value)
         {
-            throw new RuleViolation(code);
+            throw new UnprocessableEntityException(reason);
         }
     }
 
@@ -75,10 +76,16 @@ public static class LearningRules
 
     public static void TeachingMinutes(LessonSourceSnapshot source, int minutes, string? explanation)
     {
-        Require(SourceShape(source) && source.PhysicallyCompleted && source.SourceValid, "COMPLETED_SOURCE_REQUIRED");
+        Require(
+            SourceShape(source) && source.PhysicallyCompleted && source.SourceValid,
+            FailureReasons.CompletedSourceRequired
+        );
         var physical = (source.ActualEnd!.Value - source.ActualStart!.Value).TotalMinutes;
-        Require(minutes > 0 && minutes <= physical, "TRAINING_MINUTES_OUTSIDE_INTERVAL");
-        Require(minutes == physical || !string.IsNullOrWhiteSpace(explanation), "DURATION_EXPLANATION_REQUIRED");
+        Require(minutes > 0 && minutes <= physical, FailureReasons.TrainingMinutesOutsideInterval);
+        Require(
+            minutes == physical || !string.IsNullOrWhiteSpace(explanation),
+            FailureReasons.DurationExplanationRequired
+        );
     }
 
     public static bool PracticalEligible(
@@ -181,11 +188,11 @@ public static class LearningRules
                 && version.RequiredPracticalMinutes >= 0
                 && version.TheoryMinutesPerUnit > 0
                 && version.PracticalMinutesPerUnit > 0,
-            "INVALID_PROGRAMME_MINUTES"
+            FailureReasons.InvalidProgrammeMinutes
         );
         Require(
             version.EffectiveTo is null || version.EffectiveTo >= version.EffectiveFrom,
-            "INVALID_EFFECTIVE_PERIOD"
+            FailureReasons.InvalidEffectivePeriod
         );
         Require(
             version.JournalChecklistVersionId is not null
@@ -203,9 +210,9 @@ public static class LearningRules
                         s.EffectiveTo is null || version.EffectiveTo is not null && s.EffectiveTo >= version.EffectiveTo
                     )
                 ),
-            "VERIFIED_RULES_REQUIRED"
+            FailureReasons.VerifiedRulesRequired
         );
-        Require(version.EffectiveTo is null || version.EffectiveTo >= today, "PROGRAMME_EXPIRED");
+        Require(version.EffectiveTo is null || version.EffectiveTo >= today, FailureReasons.ProgrammeExpired);
     }
 
     /// <summary>Each assessment has a scale its passing mark belongs to, and appears once.</summary>
@@ -215,11 +222,14 @@ public static class LearningRules
         {
             Require(
                 d.MinimumMark < d.MaximumMark && d.PassingMark >= d.MinimumMark && d.PassingMark <= d.MaximumMark,
-                "INVALID_ASSESSMENT_SCALE"
+                FailureReasons.InvalidAssessmentScale
             );
         }
 
-        Require(definitions.Select(x => x.Id).Distinct().Count() == definitions.Count, "DUPLICATE_DEFINITION");
+        Require(
+            definitions.Select(x => x.Id).Distinct().Count() == definitions.Count,
+            FailureReasons.DuplicateDefinition
+        );
     }
 
     /// <summary>A requirement asks either for minutes or for an earlier assessment of the same version.</summary>
@@ -230,13 +240,13 @@ public static class LearningRules
     {
         foreach (var r in requirements)
         {
-            Require(definitions.Any(d => d.Id == r.DefinitionVersionId), "REQUIREMENT_DEFINITION_MISMATCH");
-            Require(Enum.IsDefined(r.Kind), "INVALID_REQUIREMENT_KIND");
+            Require(definitions.Any(d => d.Id == r.DefinitionVersionId), FailureReasons.RequirementDefinitionMismatch);
+            Require(Enum.IsDefined(r.Kind), FailureReasons.InvalidRequirementKind);
             if (r.Kind is RequirementKind.MinimumTheoryMinutes or RequirementKind.MinimumPracticalMinutes)
             {
                 Require(
                     r.MinimumMinutes >= 0 && r.PrerequisiteDefinitionVersionId is null && r.MinimumMark is null,
-                    "INVALID_MINUTE_REQUIREMENT"
+                    FailureReasons.InvalidMinuteRequirement
                 );
             }
             else
@@ -244,13 +254,13 @@ public static class LearningRules
                 var prerequisite = definitions.SingleOrDefault(d => d.Id == r.PrerequisiteDefinitionVersionId);
                 Require(
                     prerequisite is not null && prerequisite.Id != r.DefinitionVersionId && r.MinimumMinutes is null,
-                    "INVALID_ASSESSMENT_PREREQUISITE"
+                    FailureReasons.InvalidAssessmentPrerequisite
                 );
                 Require(
                     r.Kind == RequirementKind.AssessmentPassed
                         ? r.MinimumMark is null
                         : r.MinimumMark >= prerequisite!.MinimumMark && r.MinimumMark <= prerequisite.MaximumMark,
-                    "INVALID_MARK_REQUIREMENT"
+                    FailureReasons.InvalidMarkRequirement
                 );
             }
         }
@@ -271,7 +281,7 @@ public static class LearningRules
                 return;
             }
 
-            Require(visiting.Add(id), "CYCLIC_PREREQUISITES");
+            Require(visiting.Add(id), FailureReasons.CyclicPrerequisites);
             foreach (
                 var r in requirements.Where(x =>
                     x.DefinitionVersionId == id && x.PrerequisiteDefinitionVersionId is not null
@@ -301,7 +311,7 @@ public static class LearningRules
                     && policy.LessonMinutes > 0
                     && policy.MinimumFinalLessonMinutes > 0
                     && policy.MinimumFinalLessonMinutes <= policy.LessonMinutes,
-                "PLANNING_POLICY_REQUIRED"
+                FailureReasons.PlanningPolicyRequired
             );
         }
     }
@@ -313,14 +323,14 @@ public static class LearningRules
                 && policy.LessonMinutes > 0
                 && policy.MinimumFinalLessonMinutes > 0
                 && policy.MinimumFinalLessonMinutes <= policy.LessonMinutes,
-            "INVALID_PLANNING_POLICY"
+            FailureReasons.InvalidPlanningPolicy
         );
         var full = remaining / policy.LessonMinutes;
         var rest = remaining % policy.LessonMinutes;
-        Require(full <= 1000, "PLANNING_LIMIT_EXCEEDED");
+        Require(full <= 1000, FailureReasons.PlanningLimitExceeded);
         Require(
             rest == 0 || policy.AllowShortFinalLesson && rest >= policy.MinimumFinalLessonMinutes,
-            "REMAINDER_NOT_PLANNABLE"
+            FailureReasons.RemainderNotPlannable
         );
         return Enumerable.Repeat(policy.LessonMinutes, full).Concat(rest == 0 ? [] : new[] { rest }).ToArray();
     }
