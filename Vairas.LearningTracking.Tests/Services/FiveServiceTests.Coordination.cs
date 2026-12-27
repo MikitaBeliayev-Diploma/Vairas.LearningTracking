@@ -92,17 +92,17 @@ public sealed partial class FiveServiceTests
             );
         }
         await using var scheduling = new SchedulingDbContext(
-            new DbContextOptionsBuilder<SchedulingDbContext>().UseScheduling(schedulingOwner).Options
+            new DbContextOptionsBuilder<SchedulingDbContext>().UseNpgsql(schedulingOwner).Options
         );
         Assert.That(
             (
-                await scheduling.Set<Vairas.Scheduling.Domain.SchoolTransition>().SingleAsync(x => x.Id == operation)
+                await scheduling.Set<Vairas.Scheduling.Domain.Entities.SchoolTransition>().SingleAsync(x => x.Id == operation)
             ).Status,
             Is.EqualTo("Committed")
         );
         Assert.That(
             (
-                await scheduling.Set<Vairas.Scheduling.Domain.SchoolBarrier>().SingleAsync(x => x.SchoolId == school)
+                await scheduling.Set<Vairas.Scheduling.Domain.Entities.SchoolBarrier>().SingleAsync(x => x.SchoolId == school)
             ).PendingOperationId,
             Is.Null
         );

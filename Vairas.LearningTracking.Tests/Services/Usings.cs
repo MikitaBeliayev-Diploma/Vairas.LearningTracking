@@ -7,7 +7,7 @@ global using Microsoft.AspNetCore.Authentication.JwtBearer;
 global using Microsoft.IdentityModel.Protocols;
 global using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 global using Microsoft.OpenApi;
-global using Vairas.Scheduling.Persistance;
+global using Vairas.Scheduling.Persistence.DataAccess;
 global using SchoolBusiness = Vairas.SchoolManagement.Business;
 global using SchoolDomain = Vairas.SchoolManagement.Domain.Entities;
 global using SchoolEnvironment = SchoolTests::Vairas.SchoolManagement.Tests.Infrastructure.IntegrationEnvironment;
