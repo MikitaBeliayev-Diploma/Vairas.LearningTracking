@@ -19,11 +19,13 @@ evaluated.
 
 | Project | Responsibility |
 |---|---|
-| `Vairas.LearningTracking` | HTTP API: controllers, `Configuration/Configure*`, security, owner clients, workers |
-| `Vairas.LearningTracking.Business` | Learning service, ports and contracts |
-| `Vairas.LearningTracking.Domain` | Training entities and rules |
-| `Vairas.LearningTracking.Persistance` | `LearningDbContext`, migrations, stores, outbox |
-| `Vairas.LearningTracking.Tests` | NUnit tests (PostgreSQL via Testcontainers; multi-service HTTP scenarios) |
+| `Vairas.LearningTracking` | HTTP API: `Controllers/<Subject>` with their requests and responses, `Configuration/`, `Middleware/`, `Security/`, typed clients of the owner services in `Integrations/`, `Workers/` |
+| `Vairas.LearningTracking.Business` | Services by subject, commands, DTOs, repository interfaces, events |
+| `Vairas.LearningTracking.Domain` | Entities with their state changes, rules, exceptions, the vocabulary of refusal reasons |
+| `Vairas.LearningTracking.Persistence` | `LearningDbContext`, entity configurations, repositories, unit of work, migrations |
+| `Vairas.LearningTracking.Domain.Tests` | Unit tests of entities, rules and the reason vocabulary |
+| `Vairas.LearningTracking.Business.Tests` | Unit tests of the services on Moq doubles; no Docker |
+| `Vairas.LearningTracking.Tests` | The services on PostgreSQL (Testcontainers), five services over HTTP, unit tests of API classes |
 
 ## Dependencies
 
@@ -56,21 +58,23 @@ migrations are applied by the migration role, never on startup.
 ## Tests
 
 ```powershell
-dotnet test Vairas.LearningTracking.slnx        # Docker required; broker tests also need a Service Bus emulator
-./scripts/verify.ps1 -SkipIntegration           # unit tests with the coverage gate
-./scripts/test-broker.ps1                       # Service Bus emulator tests
+./scripts/verify.ps1 -SkipIntegration           # build, unit tests of three projects, 70 % coverage gates; no Docker
+./scripts/verify.ps1                            # the same and the PostgreSQL / five-service tests (Docker)
+./scripts/test-broker.ps1 -AcceptMicrosoftEula  # Service Bus emulator test
 ```
+
+Domain is measured by `Domain.Tests` and Business by `Business.Tests`; each must reach 70 % of lines.
 
 Contract notes: [CONTRACT-NOTES.md](CONTRACT-NOTES.md). API exports: `api/`. Extended notes, policy documentation,
 validation reports and evidence: `../../Documentation/Communication/Api/learning-tracking.openapi.yaml` (published contract) and `../../Documentation/Database/learning-tracking/` (database).
 
 ## Tests and coverage
 
-Requirements: .NET SDK 10 and Docker (PostgreSQL integration tests start a throw-away container via Testcontainers).
+Requirements: .NET SDK 10; Docker for `Vairas.LearningTracking.Tests` (a throw-away PostgreSQL container).
 
 ```powershell
-dotnet test Vairas.LearningTracking.slnx                  # unit + integration tests
-dotnet test Vairas.LearningTracking.slnx --collect:"XPlat Code Coverage" --settings coverage.runsettings --results-directory TestResults   # measure coverage
+dotnet test Vairas.LearningTracking.slnx --filter "TestCategory!=Broker"     # all three test projects
+dotnet test Vairas.LearningTracking.Business.Tests --collect:"XPlat Code Coverage" --settings coverage.runsettings --results-directory TestResults   # measure coverage
 ```
 
 Broker tests (category `Broker`) need the Azure Service Bus emulator (Docker, Microsoft EULA): run `./scripts/test-broker.ps1 -AcceptMicrosoftEula` or set `VAIRAS_TEST_SERVICEBUS_CONNECTION`; exclude them with `--filter "TestCategory!=Broker"`.

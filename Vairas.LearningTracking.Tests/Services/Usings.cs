@@ -1,0 +1,15 @@
+extern alias SchoolTests;
+extern alias UserApi;
+global using System.Net;
+global using System.Net.Http.Json;
+global using System.Security.Cryptography;
+global using Microsoft.AspNetCore.Authentication.JwtBearer;
+global using Microsoft.IdentityModel.Protocols;
+global using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+global using Microsoft.OpenApi;
+global using Vairas.Scheduling.Persistance;
+global using SchoolBusiness = Vairas.SchoolManagement.Business;
+global using SchoolDomain = Vairas.SchoolManagement.Domain;
+global using SchoolEnvironment = SchoolTests::Vairas.SchoolManagement.Tests.IntegrationEnvironment;
+global using TestUser = SchoolTests::Vairas.SchoolManagement.Tests.TestUser;
+global using UmJwt = UserApi::Vairas.UserManagement.Configuration.Options.JwtOptions;

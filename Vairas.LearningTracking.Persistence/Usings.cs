@@ -1,0 +1,17 @@
+global using System.Buffers.Binary;
+global using System.Data;
+global using System.Text.RegularExpressions;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Design;
+global using Microsoft.EntityFrameworkCore.Metadata.Builders;
+global using Microsoft.EntityFrameworkCore.Storage;
+global using Microsoft.Extensions.DependencyInjection;
+global using Npgsql;
+global using Vairas.LearningTracking.Business.Interfaces;
+global using Vairas.LearningTracking.Business.Models;
+global using Vairas.LearningTracking.Domain.Constants;
+global using Vairas.LearningTracking.Domain.Entities;
+global using Vairas.LearningTracking.Domain.Exceptions;
+global using Vairas.LearningTracking.Domain.Rules;
+global using Vairas.LearningTracking.Persistence.DataAccess;
+global using Vairas.LearningTracking.Persistence.Repositories;

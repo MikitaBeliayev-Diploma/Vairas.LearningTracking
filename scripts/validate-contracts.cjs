@@ -20,7 +20,10 @@ function check(value, message) { if (!value) throw Error(message); }
   const async = YAML.parse(source);
   const ajv = new Ajv({ strict: false, allErrors: true }); formats(ajv);
   let eventCount = 0;
-  const schoolConsumed = JSON.parse(read('Vairas.LearningTracking.Business/LearningService.Events.cs').match(/SchoolEvents = \[([^\]]+)\]/)[1].replace(/^/, '[') + ']');
+  // The service names the School events it accepts by constant; the constants hold the event types on the wire.
+  const eventTypes = Object.fromEntries([...read('Vairas.LearningTracking.Business/Constants/IncomingEventTypes.cs').matchAll(/const string (\w+) = "([^"]+)"/g)].map(m => [m[1], m[2]]));
+  const schoolConsumed = [...read('Vairas.LearningTracking.Business/Services/IntegrationEventService.cs').match(/SchoolEvents =\s*\[([^\]]+)\]/)[1].matchAll(/IncomingEventTypes\.(\w+)/g)].map(m => eventTypes[m[1]]);
+  check(schoolConsumed.every(Boolean), 'A School event type Learning consumes has no constant.');
   check(schoolConsumed.length > 0, 'Cannot read the School event types Learning consumes.');
   for (const file of ['evidence/learning-event-samples.json', 'evidence/school-event-samples.json']) {
     if (!fs.existsSync(path.join(root, file)) && file.includes('school-') && !fs.existsSync(path.join(root, '../Vairas.SchoolManagement'))) continue;
