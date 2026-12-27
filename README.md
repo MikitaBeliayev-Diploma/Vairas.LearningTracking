@@ -34,7 +34,7 @@ PostgreSQL 17, Authentication, User Management, School Management, Scheduling; S
 
 ## Essential configuration
 
-Options are bound and validated at startup (`Configuration/ConfigureOptions.cs`). Use `__` in environment variables.
+Options are bound and validated at startup (`Configuration/OptionsConfiguration.cs`). Use `__` in environment variables.
 Outside Testing the runtime database role must be `v_learning_tracking_runtime` and dependency origins must be HTTPS.
 
 | Section | Notes |
