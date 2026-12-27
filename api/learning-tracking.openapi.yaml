@@ -45,19 +45,19 @@ paths:
                 items:
                   $ref: '#/components/schemas/DefinitionInput'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/student-trainings/{enrollmentId}/topics':
@@ -99,19 +99,19 @@ paths:
                 items:
                   $ref: '#/components/schemas/TopicInput'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   /api/v1/student-trainings:
@@ -154,19 +154,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/TrainingEnrollmentResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/student-trainings/{enrollmentId}/progress':
@@ -202,19 +202,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProgressResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/student-trainings/{enrollmentId}/readiness-evaluations':
@@ -269,19 +269,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReadinessResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/student-trainings/{enrollmentId}/readiness-decisions':
@@ -336,19 +336,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReadinessResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
     get:
@@ -389,19 +389,19 @@ paths:
                 items:
                   $ref: '#/components/schemas/ReadinessDecisionHistoryItem'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/student-trainings/{enrollmentId}/readiness':
@@ -443,19 +443,19 @@ paths:
                 items:
                   $ref: '#/components/schemas/ReadinessResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/student-trainings/{enrollmentId}/assessments':
@@ -504,19 +504,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/AssessmentResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
     get:
@@ -557,19 +557,19 @@ paths:
                 items:
                   $ref: '#/components/schemas/AssessmentResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/assessments/{assessmentId}/versions':
@@ -624,19 +624,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/AssessmentResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
     get:
@@ -677,19 +677,19 @@ paths:
                 items:
                   $ref: '#/components/schemas/AssessmentVersionHistory'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/student-trainings/{enrollmentId}/evidence-snapshots':
@@ -744,19 +744,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/EvidenceResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/training-evidence/{snapshotId}':
@@ -792,19 +792,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/EvidenceResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/student-trainings/{enrollmentId}/reporting-declarations':
@@ -859,19 +859,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReportingDeclarationResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
     get:
@@ -912,19 +912,19 @@ paths:
                 items:
                   $ref: '#/components/schemas/ReportingDeclarationDetail'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   /api/v1/training-programs:
@@ -967,19 +967,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProgramResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
     get:
@@ -1014,19 +1014,19 @@ paths:
                 items:
                   $ref: '#/components/schemas/ProgramResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/training-programs/{programId}/versions':
@@ -1068,19 +1068,19 @@ paths:
                 items:
                   $ref: '#/components/schemas/ProgramVersionResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
     post:
@@ -1128,19 +1128,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProgramVersionResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/training-programs/{programId}/versions/{versionId}':
@@ -1195,19 +1195,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProgramVersionResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/training-program-versions/{versionId}':
@@ -1243,19 +1243,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProgramVersionResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/training-program-versions/{versionId}/{transition}':
@@ -1316,19 +1316,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProgramVersionResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/internal/v1/notifications/assessments/{assessmentId}':
@@ -1364,19 +1364,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/NotificationSourceResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - workloadBearer: [ ]
   '/api/v1/lessons/{lessonId}/theory-roster':
@@ -1412,19 +1412,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/Roster'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/lessons/{lessonId}/theory-records':
@@ -1466,19 +1466,19 @@ paths:
                 items:
                   $ref: '#/components/schemas/TheoryRecordResult'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/student-trainings/{enrollmentId}/practical-records':
@@ -1520,19 +1520,19 @@ paths:
                 items:
                   $ref: '#/components/schemas/PracticalRecordResult'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/lessons/{lessonId}/source-verifications':
@@ -1568,19 +1568,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/LessonSourceSnapshotResult'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   /api/v1/practical-records:
@@ -1623,19 +1623,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/PracticalRecordResult'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/practical-records/{recordId}':
@@ -1671,19 +1671,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/PracticalRecordResult'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/practical-records/{recordId}/versions':
@@ -1732,19 +1732,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/PracticalRecordResult'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/practical-records/{recordId}/confirmations':
@@ -1799,19 +1799,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/PracticalRecordResult'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/practical-records/{recordId}/disputes':
@@ -1866,19 +1866,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/PracticalRecordResult'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   /api/v1/theory-records:
@@ -1921,19 +1921,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/TheoryRecordResult'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/theory-records/{recordId}':
@@ -1969,19 +1969,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/TheoryRecordResult'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/theory-records/{recordId}/versions':
@@ -2030,19 +2030,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/TheoryRecordResult'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/api/v1/theory-records/{recordId}/confirmations':
@@ -2097,19 +2097,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/TheoryRecordResult'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - bearerAuth: [ ]
   '/internal/v1/student-trainings/{enrollmentId}/confirmed-practical-records':
@@ -2145,19 +2145,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ConfirmedPracticalRecordsResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - workloadBearer: [ ]
   '/internal/v1/student-trainings/{enrollmentId}/completion-evidence':
@@ -2193,19 +2193,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/EvidenceResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - workloadBearer: [ ]
   /internal/v1/scheduling/planning-inputs:
@@ -2240,19 +2240,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/LearningPlan'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - workloadBearer: [ ]
   /internal/v1/scheduling/assessment-evidence:
@@ -2287,19 +2287,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/AssessmentEvidence'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - workloadBearer: [ ]
   /internal/v1/scheduling/training-requirement:
@@ -2334,19 +2334,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/TrainingRequirementEvidence'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - workloadBearer: [ ]
   /internal/v1/scheduling/programme-applicability:
@@ -2381,19 +2381,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProgrammeApplicabilityResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - workloadBearer: [ ]
   '/internal/v1/documents/evidence/{snapshotId}':
@@ -2439,19 +2439,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/DocumentEvidencePayload'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - workloadBearer: [ ]
   '/internal/v1/documents/enrollments/{enrollmentId}/revision':
@@ -2487,19 +2487,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/DocumentRevisionResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - workloadBearer: [ ]
   '/internal/v1/documents/decisions/{operationId}':
@@ -2541,19 +2541,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/DocumentReleaseResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - workloadBearer: [ ]
     get:
@@ -2593,19 +2593,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/DocumentReleaseResponse'
         '400':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '401':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '403':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '404':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '409':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '422':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
         '503':
-          description: ProblemDetails with stable code and correlationId; another school's state is never disclosed.
+          description: 'ProblemDetails with stable code and correlationId; a refusal on /api/v1 also carries reason, the stable code of what exactly was refused. Another school''s state is never disclosed.'
       security:
         - workloadBearer: [ ]
 components:

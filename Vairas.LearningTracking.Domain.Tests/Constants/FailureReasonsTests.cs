@@ -75,27 +75,17 @@ public sealed partial class FailureReasonsTests
     }
 
     /// <summary>
-    /// On the public routes a refusal carries the sentence and not the code, and the web client recognises these three
-    /// by their sentence: it offers the existing record, reads the lesson again, names the roster. A new wording has
-    /// to be made in the web client (core/problem-messages.ts, learningReasons) at the same time.
+    /// The web client acts on these three refusals: it offers the existing record, reads the lesson again or names
+    /// the roster. It tells them apart by the reason of the problem response, so the codes are part of the public API.
     /// </summary>
     [Test]
-    public void The_sentences_the_web_client_acts_on_keep_their_wording()
+    public void The_reasons_the_web_client_acts_on_keep_their_codes()
     {
         Assert.Multiple(() =>
         {
-            Assert.That(
-                FailureReasons.TheoryRecordExists.Message,
-                Is.EqualTo("This lesson already has a theory record. Correct that record instead.")
-            );
-            Assert.That(
-                FailureReasons.SourceStale.Message,
-                Is.EqualTo("The lesson changed after it was verified. Verify the lesson again.")
-            );
-            Assert.That(
-                FailureReasons.RosterMismatch.Message,
-                Is.EqualTo("The submitted learners differ from the group roster of this lesson.")
-            );
+            Assert.That(FailureReasons.TheoryRecordExists.Code, Is.EqualTo("THEORY_RECORD_EXISTS"));
+            Assert.That(FailureReasons.SourceStale.Code, Is.EqualTo("SOURCE_STALE"));
+            Assert.That(FailureReasons.RosterMismatch.Code, Is.EqualTo("ROSTER_MISMATCH"));
         });
     }
 

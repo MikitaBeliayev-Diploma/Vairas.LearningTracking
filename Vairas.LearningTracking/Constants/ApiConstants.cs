@@ -16,6 +16,7 @@ public static class ApiConstants
     public const string ProblemContentType = "application/problem+json";
     public const string ProblemCodeField = "code";
     public const string ProblemCorrelationIdField = "correlationId";
+    public const string ProblemReasonField = "reason";
 
     public const string InvalidRequestTitle = "The request is invalid.";
     public const string RequestNotCompletedTitle = "The request could not be completed.";

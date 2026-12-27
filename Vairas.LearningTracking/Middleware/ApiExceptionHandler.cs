@@ -2,8 +2,9 @@ namespace Vairas.LearningTracking.Middleware;
 
 /// <summary>
 /// Answers every failure of a request as a problem. A refusal of the service gets the status of its kind and names
-/// its reason in the title. The code depends on who asked: a public route answers the code of the kind, an internal
-/// route answers the code of the reason, because the calling service acts on it. Anything else is a 500.
+/// its reason in the title. The code depends on who asked: a public route answers the code of the kind and the code
+/// of the reason beside it, an internal route answers the code of the reason, because the calling service acts on
+/// it. Anything else is a 500.
 /// </summary>
 public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExceptionHandler
 {
@@ -39,7 +40,8 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : I
             (exception as VairasBaseException)?.Reason.Code,
             CorrelationMiddleware.GetId(http)
         );
-        await http.WriteProblemAsync(status, code, title, ct);
+        var reason = exception is VairasBaseException named && !http.IsInternalRoute() ? named.Reason.Code : null;
+        await http.WriteProblemAsync(status, code, title, ct, reason);
         return true;
     }
 }

@@ -81,6 +81,28 @@ public sealed class ExceptionHandlingTests
     }
 
     [Test]
+    public async Task A_refusal_on_a_public_route_names_the_code_of_its_reason_beside_the_code_of_its_kind()
+    {
+        var refusal = new ConflictException(FailureReasons.TheoryRecordExists);
+
+        var (_, publicBody) = await Handle(refusal);
+        var (_, internalBody) = await Handle(refusal, path: InternalRoute);
+        var (_, unexpectedBody) = await Handle(new InvalidOperationException("not a refusal"));
+        using var onPublic = JsonDocument.Parse(publicBody);
+        using var onInternal = JsonDocument.Parse(internalBody);
+        using var unexpected = JsonDocument.Parse(unexpectedBody);
+        Assert.Multiple(() =>
+        {
+            Assert.That(onPublic.RootElement.GetProperty("code").GetString(), Is.EqualTo("RESOURCE_CONFLICT"));
+            Assert.That(onPublic.RootElement.GetProperty("reason").GetString(), Is.EqualTo("THEORY_RECORD_EXISTS"));
+            // The services that call the internal routes read the reason from the code, as before.
+            Assert.That(onInternal.RootElement.GetProperty("code").GetString(), Is.EqualTo("THEORY_RECORD_EXISTS"));
+            Assert.That(onInternal.RootElement.TryGetProperty("reason", out _), Is.False);
+            Assert.That(unexpected.RootElement.TryGetProperty("reason", out _), Is.False);
+        });
+    }
+
+    [Test]
     public async Task A_broken_rule_of_the_journal_is_refused_with_422_and_never_reported_as_a_server_error()
     {
         var source = new LessonSourceSnapshot
