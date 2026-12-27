@@ -429,7 +429,7 @@ public sealed partial class FiveServiceTests
         // Assessor grant is genuine School authority under the configured synthetic platform operator.
         using (var db = env.OwnerDb())
         {
-            var membership = await db.Set<global::Vairas.SchoolManagement.Domain.SchoolMembership>()
+            var membership = await db.Set<global::Vairas.SchoolManagement.Domain.Entities.SchoolMembership>()
                 .SingleAsync(x => x.SchoolId == school && x.UserId == env.Target.UserId);
             await Send(
                 env.Client,
@@ -567,7 +567,7 @@ public sealed partial class FiveServiceTests
         {
             roster =
                 (
-                    await db.Set<global::Vairas.SchoolManagement.Domain.TrainingGroup>()
+                    await db.Set<global::Vairas.SchoolManagement.Domain.Entities.TrainingGroup>()
                         .SingleAsync(x => x.SchoolId == school && x.GroupId == group)
                 ).MembershipRevision + 1;
         }
@@ -874,7 +874,7 @@ public sealed partial class FiveServiceTests
         );
         using (var db = env.OwnerDb())
         {
-            var events = await db.Set<global::Vairas.SchoolManagement.Domain.SchoolLearningOutbox>()
+            var events = await db.Set<global::Vairas.SchoolManagement.Domain.Entities.SchoolLearningOutbox>()
                 .Where(x => x.SchoolId == school)
                 .ToArrayAsync();
             var samples = events.Select(e => new
@@ -905,11 +905,11 @@ public sealed partial class FiveServiceTests
                     Wire.Json
                 )
             );
-            var history = await db.Set<global::Vairas.SchoolManagement.Domain.EnrollmentStatusHistory>()
+            var history = await db.Set<global::Vairas.SchoolManagement.Domain.Entities.EnrollmentStatusHistory>()
                 .SingleAsync(x =>
                     x.SchoolId == school
                     && x.EnrollmentId == enrollment
-                    && x.ToStatus == global::Vairas.SchoolManagement.Domain.EnrollmentStatus.Completed
+                    && x.ToStatus == global::Vairas.SchoolManagement.Domain.Entities.EnrollmentStatus.Completed
                 );
             Assert.That(history.CompletionEvidenceId, Is.Not.Null);
             Assert.That(history.CompletionDependencyRevision, Is.GreaterThan(0));

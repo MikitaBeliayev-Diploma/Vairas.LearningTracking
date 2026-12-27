@@ -252,7 +252,7 @@ public sealed partial class FiveServiceTests
             );
             var operation = Guid.NewGuid();
             using (
-                var response = await SchoolTests::Vairas.SchoolManagement.Tests.IntegrationEnvironment.Send(
+                var response = await SchoolTests::Vairas.SchoolManagement.Tests.Infrastructure.IntegrationEnvironment.Send(
                     client,
                     HttpMethod.Post,
                     $"/api/v1/documents/{documentId}/versions/{versionId}/publish?schoolId={school}",
@@ -293,7 +293,7 @@ public sealed partial class FiveServiceTests
             );
             // US-016 / AC-042: the completion report is an administrative document; the learner cannot fetch it.
             using (
-                var hidden = await SchoolTests::Vairas.SchoolManagement.Tests.IntegrationEnvironment.Send(
+                var hidden = await SchoolTests::Vairas.SchoolManagement.Tests.Infrastructure.IntegrationEnvironment.Send(
                     client,
                     HttpMethod.Get,
                     $"/api/v1/documents/{documentId}/download?schoolId={school}",
@@ -311,7 +311,7 @@ public sealed partial class FiveServiceTests
                 env.Administrator
             );
             using (
-                var response = await SchoolTests::Vairas.SchoolManagement.Tests.IntegrationEnvironment.Send(
+                var response = await SchoolTests::Vairas.SchoolManagement.Tests.Infrastructure.IntegrationEnvironment.Send(
                     client,
                     HttpMethod.Get,
                     download.GetProperty("downloadUrl").GetString()!,
@@ -333,7 +333,7 @@ public sealed partial class FiveServiceTests
                 );
             }
             using (
-                var denied = await SchoolTests::Vairas.SchoolManagement.Tests.IntegrationEnvironment.Send(
+                var denied = await SchoolTests::Vairas.SchoolManagement.Tests.Infrastructure.IntegrationEnvironment.Send(
                     client,
                     HttpMethod.Get,
                     download.GetProperty("downloadUrl").GetString()!,

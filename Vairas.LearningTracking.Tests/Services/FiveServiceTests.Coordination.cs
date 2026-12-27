@@ -48,11 +48,11 @@ public sealed partial class FiveServiceTests
                         try
                         {
                             await scope
-                                .ServiceProvider.GetRequiredService<SchoolBusiness.ISchoolSchedulingService>()
+                                .ServiceProvider.GetRequiredService<SchoolBusiness.Interfaces.ISchoolChangeCoordinator>()
                                 .ResumeAsync(school, operation, default);
                         }
-                        catch (SchoolBusiness.NotFoundException) { }
-                        catch (SchoolBusiness.ServiceUnavailableException) { }
+                        catch (Vairas.SchoolManagement.Domain.Exceptions.NotFoundException) { }
+                        catch (Vairas.SchoolManagement.Domain.Exceptions.ServiceUnavailableException) { }
                         catch (Exception e)
                         {
                             failures.Add(e.GetType().Name + ": " + e.Message);
