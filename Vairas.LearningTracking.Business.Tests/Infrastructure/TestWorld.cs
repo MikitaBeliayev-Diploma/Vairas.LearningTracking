@@ -36,6 +36,7 @@ public sealed class TestWorld
     public bool PolicyAvailable = true,
         SourceAvailable = true,
         AuthorityAvailable = true,
+        ApproverAuthorityAvailable = true,
         GrantAssessor = true,
         AssociationAvailable = true,
         AssignedToGroup = true;
@@ -212,7 +213,9 @@ public sealed class TestWorld
             )
             .Returns(
                 (Guid school, Guid actor, Guid enrollment, CancellationToken ct) =>
-                    AuthorityAsync(school, actor, enrollment, null, null, ct)
+                    ApproverAuthorityAvailable
+                        ? AuthorityAsync(school, actor, enrollment, null, null, ct)
+                        : throw new ServiceUnavailableException(FailureReasons.DependencyUnavailable)
             );
         owners
             .Setup(x => x.SourceAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))

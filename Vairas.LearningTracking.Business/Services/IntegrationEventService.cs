@@ -258,6 +258,9 @@ public sealed class IntegrationEventService(
         var actor = LearningActor.System(Guid.NewGuid().ToString("D"));
         var authority = await owners.AuthorityAsync(school, Guid.Empty, enrollment, null, null, ct);
         await ReconcileEnrollment(school, enrollment, authority, actor, ct);
+        // An event is given up after a few deliveries, so an outage of School can outlast it. The approver is checked
+        // here as well.
+        await approverRevalidation.RevalidateAsync(school, enrollment, actor, ct);
     }
 
     public async Task ReconcileLessonAsync(Guid school, Guid lesson, CancellationToken ct)

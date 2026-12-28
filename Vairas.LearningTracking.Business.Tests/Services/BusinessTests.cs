@@ -1274,6 +1274,49 @@ public sealed class BusinessTests
     }
 
     [Test]
+    public async Task School_outage_during_the_approver_check_keeps_the_approval_and_the_event_is_retried()
+    {
+        var (w, started) = await ApprovedLearner();
+        var message = AuthorityChanged(w, started, 2);
+        w.ApproverAuthorityAvailable = false;
+        var outage = Expect.ThrowsBusinessAsync(async () => await w.Events.ConsumeAsync(message, default));
+        Assert.That(outage.HttpStatus(), Is.EqualTo(503));
+        Assert.That(Approval(w).InvalidatedAt, Is.Null);
+        Assert.That(w.Memory.Rows.OfType<InboxMessage>().Any(x => x.Id == message.EventId), Is.False);
+        w.ApproverAuthorityAvailable = true;
+        await w.Events.ConsumeAsync(message, default);
+        Assert.That(Approval(w).InvalidatedAt, Is.Null);
+    }
+
+    [Test]
+    public async Task Command_during_the_approver_check_outage_is_refused_and_keeps_the_approval()
+    {
+        var (w, _) = await ApprovedLearner();
+        w.ApproverAuthorityAvailable = false;
+        var outage = Expect.ThrowsBusinessAsync(async () =>
+            await w.Readiness.ReadinessAsync(w.School, w.Enrollment, w.Admin, default)
+        );
+        Assert.That(outage.HttpStatus(), Is.EqualTo(503));
+        Assert.That(Approval(w).InvalidatedAt, Is.Null);
+    }
+
+    [Test]
+    public async Task Reconciliation_repeats_the_approver_check_after_the_outage()
+    {
+        // The approver lost the authority while School was unavailable and the event was given up.
+        var (w, _) = await ApprovedLearner();
+        w.GrantAssessor = false;
+        w.ApproverAuthorityAvailable = false;
+        Expect.ThrowsBusinessAsync(async () =>
+            await w.Events.ReconcileEnrollmentAsync(w.School, w.Enrollment, default)
+        );
+        Assert.That(Approval(w).InvalidatedAt, Is.Null);
+        w.ApproverAuthorityAvailable = true;
+        await w.Events.ReconcileEnrollmentAsync(w.School, w.Enrollment, default);
+        Assert.That(Approval(w).InvalidationReason, Is.EqualTo("APPROVAL_AUTHORITY_OR_POLICY_UNVERIFIED"));
+    }
+
+    [Test]
     public async Task School_events_and_reconciliation_keep_external_enrollment_ownership()
     {
         var w = new TestWorld();
