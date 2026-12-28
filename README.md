@@ -21,7 +21,9 @@ up, by the reconciliation (`Reconciliation:Enabled`), which visits every enrollm
 
 The same holds for Scheduling. While a lesson cannot be read, it is not credited and the approval cannot be used: a
 final assessment is neither planned nor recorded. When Scheduling answers again and the lesson is unchanged, the
-approval is usable as before; a lesson that changed or that Scheduling no longer has withdraws it.
+approval is usable as before; a lesson that changed or that Scheduling no longer has withdraws it. For as long as
+the lessons cannot be verified, readiness is shown with the status `ReevaluationRequired` instead of `Approved`; the
+decision itself is still named and is not marked as invalidated.
 
 ## Reporting declarations
 

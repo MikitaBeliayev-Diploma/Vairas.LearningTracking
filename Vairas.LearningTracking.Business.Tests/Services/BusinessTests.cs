@@ -763,6 +763,37 @@ public sealed class BusinessTests
     }
 
     [Test]
+    public async Task An_approval_is_not_shown_as_one_while_its_lessons_cannot_be_verified()
+    {
+        var w = new TestWorld();
+        await w.Published();
+        await w.Practical(true);
+        await w.Theory(true);
+        await w.Approved();
+        Assert.That(
+            (await w.Readiness.ReadinessAsync(w.School, w.Enrollment, w.Admin, default)).Single().Status,
+            Is.EqualTo("Approved")
+        );
+
+        w.SourceAvailable = false;
+        var held = (await w.Readiness.ReadinessAsync(w.School, w.Enrollment, w.Admin, default)).Single();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(held.Status, Is.EqualTo("ReevaluationRequired"));
+            Assert.That(held.Decision, Is.EqualTo(Decision.Approved));
+            Assert.That(held.Invalidated, Is.False);
+            Assert.That(held.DecisionInvalidatedAt, Is.Null);
+        });
+
+        w.SourceAvailable = true;
+        Assert.That(
+            (await w.Readiness.ReadinessAsync(w.School, w.Enrollment, w.Admin, default)).Single().Status,
+            Is.EqualTo("Approved")
+        );
+    }
+
+    [Test]
     public async Task Lesson_that_disappeared_withdraws_the_approval_once_even_when_an_outage_came_first()
     {
         var (w, _) = await ApprovedLearner();
