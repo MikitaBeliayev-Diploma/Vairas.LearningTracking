@@ -227,6 +227,51 @@ public sealed class PostgresTests
         Assert.That((await w.DecideReport(unpublished, "CurrentUse")).Status, Is.EqualTo("Accepted"));
         Assert.That(await Declare(unpublished.SnapshotId), Is.EqualTo("PUBLISHED_COMPLETION_REPORT_REQUIRED"));
         Assert.That(await Declare(published.SnapshotId), Is.EqualTo("declared"));
+        // A withdrawn publication no longer stands; publishing the same evidence again restores it.
+        var withdrawn = await Report();
+        Assert.That((await w.DecideReport(withdrawn)).Status, Is.EqualTo("Accepted"));
+        w.Clock.Now = w.Clock.Now.AddSeconds(1);
+        Assert.That((await w.DecideReport(withdrawn, "Withdrawal")).Status, Is.EqualTo("Accepted"));
+        Assert.That(await Declare(withdrawn.SnapshotId), Is.EqualTo("PUBLISHED_COMPLETION_REPORT_REQUIRED"));
+        w.Clock.Now = w.Clock.Now.AddSeconds(1);
+        Assert.That((await w.DecideReport(withdrawn)).Status, Is.EqualTo("Accepted"));
+        Assert.That(await Declare(withdrawn.SnapshotId), Is.EqualTo("declared"));
+    }
+
+    [Test]
+    public async Task Reconciliation_visits_lesson_sources_in_turn_whenever_they_were_last_verified()
+    {
+        // A lesson that cannot be verified keeps its old time; it must not hold the others back.
+        var first = World();
+        await first.Published();
+        await first.Practical();
+        var second = World();
+        await second.Published();
+        await second.Practical();
+        await PostgresFixture.Sql(
+            pg.Owner,
+            $"UPDATE lesson_source_state SET last_verified_at='2000-01-01T00:00:00Z' WHERE school_id='{first.School}'"
+        );
+        var queue = new ReconciliationQueueRepository(pg.Delivery);
+        var mine = new[] { first.School, second.School };
+        var seen = new List<LessonSourceReference>();
+        var last = new LessonSourceReference(Guid.Empty, Guid.Empty);
+        while (true)
+        {
+            var page = await queue.ListLessonSourcesAfterAsync(last, 1, default);
+            if (page.Length == 0)
+            {
+                break;
+            }
+
+            Assert.That(page, Has.Length.EqualTo(1));
+            last = page[0];
+            seen.Add(last);
+        }
+
+        var visited = seen.Where(x => mine.Contains(x.SchoolId)).ToArray();
+        Assert.That(visited.Select(x => x.SchoolId), Is.EquivalentTo(mine));
+        Assert.That(seen, Is.Unique);
     }
 
     [Test]
@@ -234,7 +279,7 @@ public sealed class PostgresTests
     {
         await using var db = pg.OwnerDb();
         await db.Database.MigrateAsync();
-        Assert.That((await db.Database.GetAppliedMigrationsAsync()).Count(), Is.EqualTo(7));
+        Assert.That((await db.Database.GetAppliedMigrationsAsync()).Count(), Is.EqualTo(8));
         Assert.That(await PostgresFixture.Scalar(pg.Runtime, "SELECT count(*) FROM training_program"), Is.EqualTo(0L));
         Assert.ThrowsAsync<PostgresException>(async () =>
             await PostgresFixture.Sql(pg.Runtime, "CREATE TABLE forbidden(id integer)")

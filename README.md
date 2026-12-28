@@ -29,7 +29,11 @@ An administrator can declare a completion report as reported only when Learning 
 the same evidence snapshot and the evidence is still current. Document Management asks for that decision only after an
 administrator reviewed the document. Otherwise the answer is 422 `PUBLISHED_COMPLETION_REPORT_REQUIRED`. Decisions
 made before migration `ReleaseDecisionSubject` do not name their snapshot, so a report published earlier has to be
-generated, reviewed and published again. Learning Tracking is not told when a published document is withdrawn.
+generated, reviewed and published again.
+
+When an administrator withdraws a published document, Document Management tells Learning Tracking with a decision of
+purpose `Withdrawal`. It is recorded as told, without a look at the evidence. The latest accepted publication or
+withdrawal of a snapshot counts, so a withdrawn report cannot be declared until the same evidence is published again.
 
 ## Projects
 

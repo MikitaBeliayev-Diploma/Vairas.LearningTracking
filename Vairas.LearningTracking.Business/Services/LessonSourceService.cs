@@ -113,6 +113,12 @@ public sealed class LessonSourceService(
         CancellationToken ct
     )
     {
+        // The same conflict seen again changes nothing: it was recorded when the source was first held.
+        if (state.Freshness == Freshness.ReconciliationPending && state.Reason == SourceChangeReasons.RevisionConflict)
+        {
+            return;
+        }
+
         state.Hold(SourceChangeReasons.RevisionConflict);
         await readinessWithdrawal.RecordChangeAsync(
             school,

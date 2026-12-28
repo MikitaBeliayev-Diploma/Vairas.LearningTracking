@@ -714,7 +714,13 @@ public sealed class TestDatabase
             .ReturnsAsync(
                 (Guid snapshotId, CancellationToken _) =>
                     Of<DocumentReleaseDecision>()
-                        .Any(x => x is { Purpose: "Publication", Status: "Accepted" } && x.SnapshotId == snapshotId)
+                        .Where(x =>
+                            x is { Purpose: "Publication" or "Withdrawal", Status: "Accepted" }
+                            && x.SnapshotId == snapshotId
+                        )
+                        .OrderByDescending(x => x.DecidedAt)
+                        .FirstOrDefault()
+                        ?.Purpose == "Publication"
             );
         trainingEvidenceRepository
             .Setup(x => x.Add(It.IsAny<TrainingEvidenceSnapshot>()))

@@ -6,13 +6,21 @@ namespace Vairas.LearningTracking.Persistence.Repositories;
 /// </summary>
 public sealed class ReconciliationQueueRepository(string connectionString) : IReconciliationQueueRepository
 {
-    public async Task<LessonSourceReference[]> ListLessonSourcesAsync(int take, CancellationToken ct)
+    public async Task<LessonSourceReference[]> ListLessonSourcesAfterAsync(
+        LessonSourceReference last,
+        int take,
+        CancellationToken ct
+    )
     {
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync(ct);
         await using var command = connection.CreateCommand();
+        // In turn, not by the time of the last verification: a lesson that cannot be verified keeps its old time and
+        // would otherwise stay at the head of the queue for ever.
         command.CommandText =
-            "SELECT school_id,lesson_id FROM lesson_source_state ORDER BY last_verified_at,school_id,lesson_id LIMIT @take";
+            "SELECT school_id,lesson_id FROM lesson_source_state WHERE (school_id,lesson_id)>(@school,@lesson) ORDER BY school_id,lesson_id LIMIT @take";
+        command.Parameters.AddWithValue("school", last.SchoolId);
+        command.Parameters.AddWithValue("lesson", last.LessonId);
         command.Parameters.AddWithValue("take", take);
         var sources = new List<LessonSourceReference>();
         await using var reader = await command.ExecuteReaderAsync(ct);

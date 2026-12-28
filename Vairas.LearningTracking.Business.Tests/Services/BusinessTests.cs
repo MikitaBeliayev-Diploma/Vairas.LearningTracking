@@ -987,6 +987,51 @@ public sealed class BusinessTests
     }
 
     [Test]
+    public async Task A_report_whose_publication_was_withdrawn_cannot_be_declared_until_it_is_published_again()
+    {
+        var w = new TestWorld();
+        await w.Published();
+        await w.Practical(true);
+        await w.Theory(true);
+        var approval = await w.Approved();
+        w.Clock.Now = w.Clock.Now.AddSeconds(1);
+        await w.Assessments.AssessAsync(
+            new(w.School, w.Enrollment, w.FinalDefinition, 8, w.Clock.Now, approval.DecisionId),
+            Guid.NewGuid(),
+            w.Instructor,
+            default
+        );
+        var prepared = (
+            await w.Evidence.PrepareEvidenceAsync(
+                w.School,
+                w.Enrollment,
+                new(EvidenceKind.CompletionReport),
+                Guid.NewGuid(),
+                w.Admin,
+                default
+            )
+        ).Value;
+        var request = new DeclareReportingCommand(prepared.SnapshotId, "Administrator reports manual handoff");
+        await w.DecideReport(prepared);
+        w.Clock.Now = w.Clock.Now.AddSeconds(1);
+        // AC-080: the withdrawal is recorded as told, whatever the state of the evidence.
+        var withdrawal = await w.DecideReport(prepared, "Withdrawal");
+        Assert.That(withdrawal.Status, Is.EqualTo("Accepted"));
+        var refused = Expect.ThrowsBusinessAsync(async () =>
+            await w.Evidence.DeclareAsync(w.School, w.Enrollment, request, Guid.NewGuid(), w.Admin, default)
+        );
+        Assert.That(
+            (refused.HttpStatus(), refused.Reason.Code),
+            Is.EqualTo((422, "PUBLISHED_COMPLETION_REPORT_REQUIRED"))
+        );
+        Assert.That(w.Memory.Rows.OfType<ReportingDeclaration>(), Is.Empty);
+        w.Clock.Now = w.Clock.Now.AddSeconds(1);
+        await w.DecideReport(prepared);
+        var declared = await w.Evidence.DeclareAsync(w.School, w.Enrollment, request, Guid.NewGuid(), w.Admin, default);
+        Assert.That(declared.Value.SnapshotId, Is.EqualTo(prepared.SnapshotId));
+    }
+
+    [Test]
     public async Task Missing_confirmations_make_journal_incomplete_and_stale_ready_is_not_current()
     {
         var w = new TestWorld();
@@ -1294,6 +1339,32 @@ public sealed class BusinessTests
             (await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Learner, default)).PracticalMinutes,
             Is.Zero
         );
+    }
+
+    [Test]
+    public async Task A_conflicting_source_is_held_once_however_often_it_is_read_again()
+    {
+        var w = new TestWorld();
+        await w.Published();
+        await w.Practical(true);
+        // The same revision with another body: the lesson waits for reconciliation.
+        w.Sources[w.PracticalLesson] = w.Sources[w.PracticalLesson] with { VehicleId = Guid.NewGuid() };
+        var first = Expect.ThrowsBusinessAsync(async () =>
+            await w.LessonSources.VerifySourceAsync(w.School, w.PracticalLesson, w.Instructor, default)
+        );
+        Assert.That((first.HttpStatus(), first.Reason.Code), Is.EqualTo((503, "SOURCE_RECONCILIATION_REQUIRED")));
+        var state = w.Memory.Rows.OfType<LessonSourceState>().Single(x => x.LessonId == w.PracticalLesson);
+        Assert.That(state.Freshness, Is.EqualTo(Freshness.ReconciliationPending));
+        var revision = w.Memory.Rows.OfType<StudentTraining>().Single().DependencyRevision;
+        var rows = w.Memory.Rows.Count;
+
+        var again = Expect.ThrowsBusinessAsync(async () =>
+            await w.LessonSources.VerifySourceAsync(w.School, w.PracticalLesson, w.Instructor, default)
+        );
+
+        Assert.That(again.Reason.Code, Is.EqualTo("SOURCE_RECONCILIATION_REQUIRED"));
+        Assert.That(w.Memory.Rows.OfType<StudentTraining>().Single().DependencyRevision, Is.EqualTo(revision));
+        Assert.That(w.Memory.Rows.Count, Is.EqualTo(rows));
     }
 
     private static async Task<(TestWorld World, IntegrationMessage Started)> ApprovedLearner()
