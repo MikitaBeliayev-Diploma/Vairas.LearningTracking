@@ -9,4 +9,7 @@ public static class SourceChangeReasons
     public const string RevisionConflict = "SOURCE_REVISION_CONFLICT";
     public const string SchedulingSourceChanged = "SCHEDULING_SOURCE_CHANGED";
     public const string Unavailable = "SOURCE_UNAVAILABLE";
+
+    /// <summary>Scheduling answered that it no longer has the lesson.</summary>
+    public const string Missing = "SOURCE_MISSING";
 }

@@ -32,7 +32,7 @@ public sealed class LessonSourceState : ISchoolRow
         Reason = reason;
     }
 
-    /// <summary>Scheduling no longer has the lesson.</summary>
+    /// <summary>The lesson could not be read from Scheduling; the reason tells an outage from a missing lesson.</summary>
     public void MarkUnavailable(string reason)
     {
         Freshness = Freshness.Unavailable;

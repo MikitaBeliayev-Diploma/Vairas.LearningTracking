@@ -114,7 +114,8 @@ public sealed class TrainingCreditCalculator(
             currentResults,
             t.Where(x => x.Eligible).DistinctBy(x => x.Record.LessonId).Sum(x => x.Version.TrainingMinutes),
             p.Where(x => x.Eligible).DistinctBy(x => x.Record.LessonId).Sum(x => x.Version.TrainingMinutes ?? 0),
-            applicable && lessons.All(id => states.Any(x => x.LessonId == id && x.Freshness == Freshness.Current))
+            applicable && lessons.All(id => states.Any(x => x.LessonId == id && x.Freshness == Freshness.Current)),
+            applicable
         );
     }
 }

@@ -19,6 +19,10 @@ Only an answer of School withdraws an approval. While School is unavailable the 
 the check answers 503 and writes nothing, and the check is repeated: by the redelivered event and, when that is given
 up, by the reconciliation (`Reconciliation:Enabled`), which visits every enrollment in turn.
 
+The same holds for Scheduling. While a lesson cannot be read, it is not credited and the approval cannot be used: a
+final assessment is neither planned nor recorded. When Scheduling answers again and the lesson is unchanged, the
+approval is usable as before; a lesson that changed or that Scheduling no longer has withdraws it.
+
 ## Projects
 
 | Project | Responsibility |
