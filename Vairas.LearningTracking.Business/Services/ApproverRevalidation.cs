@@ -14,7 +14,7 @@ public sealed class ApproverRevalidation(
     public async Task RevalidateAsync(Guid school, Guid enrollment, LearningActor actor, CancellationToken ct)
     {
         ReadinessDecision[] active;
-        bool policyVerified;
+        bool policyApplicable;
         await using (await unitOfWork.BeginTransactionAsync(school, false, ct))
         {
             active = (await readinessRepository.ListStandingApprovalsAsync(enrollment, ct)).ToArray();
@@ -23,10 +23,12 @@ public sealed class ApproverRevalidation(
                 return;
             }
 
+            // Lesson sources are not judged here: one that changed or disappeared has already withdrawn the approval, and
+            // one that cannot be read at the moment withdraws nothing.
             var c = await creditCalculator.CalculateAsync(enrollment, ct);
-            policyVerified = c.SourcesVerified;
+            policyApplicable = c.PolicyApplicable;
         }
-        var authorized = policyVerified;
+        var authorized = policyApplicable;
         foreach (var approver in active.Select(x => x.ActorId).Distinct())
         {
             try

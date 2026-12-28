@@ -655,23 +655,64 @@ public sealed class BusinessTests
     }
 
     [Test]
-    public async Task Owner_outage_blocks_release_and_recovery_does_not_reactivate_old_approval()
+    public async Task Owner_outage_blocks_the_use_of_an_approval_and_recovery_restores_it()
     {
         var w = new TestWorld();
         await w.Published();
         await w.Practical(true);
         await w.Theory(true);
-        await w.Approved();
+        var approval = await w.Approved();
         w.SourceAvailable = false;
         var held = await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Admin, default);
         Assert.That(held.SourcesVerified, Is.False);
         Assert.That(held.PracticalMinutes, Is.Zero);
+        var refused = Expect.ThrowsBusinessAsync(async () => await AssessAsync(w, approval));
+        Assert.That(refused.Reason.Code, Is.EqualTo("CURRENT_READINESS_APPROVAL_REQUIRED"));
         w.SourceAvailable = true;
         var restored = await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Admin, default);
         Assert.That(restored.PracticalMinutes, Is.EqualTo(60));
         Assert.That(
             (await w.Readiness.ReadinessAsync(w.School, w.Enrollment, w.Admin, default)).Single().Invalidated,
-            Is.True
+            Is.False
+        );
+        Assert.That((await AssessAsync(w, approval)).Value.Status, Is.EqualTo(ResultStatus.Recorded));
+    }
+
+    [Test]
+    public async Task Lesson_that_disappeared_withdraws_the_approval_once_even_when_an_outage_came_first()
+    {
+        var (w, _) = await ApprovedLearner();
+        w.SourceAvailable = false;
+        await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Admin, default);
+        Assert.That(Approval(w).InvalidatedAt, Is.Null);
+        w.SourceAvailable = true;
+        w.Sources.Remove(w.PracticalLesson);
+        await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Admin, default);
+        Assert.That(Approval(w).InvalidationReason, Is.EqualTo("SOURCE_UNAVAILABLE"));
+        var dependency = w.Memory.Rows.OfType<StudentTraining>().Single().DependencyRevision;
+        await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Admin, default);
+        Assert.That(w.Memory.Rows.OfType<StudentTraining>().Single().DependencyRevision, Is.EqualTo(dependency));
+    }
+
+    [Test]
+    public async Task Lesson_changed_during_an_outage_withdraws_the_approval_after_it()
+    {
+        var (w, _) = await ApprovedLearner();
+        w.SourceAvailable = false;
+        await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Admin, default);
+        w.SourceAvailable = true;
+        w.Sources[w.PracticalLesson] = w.Sources[w.PracticalLesson] with { LessonRevision = 2 };
+        await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Admin, default);
+        Assert.That(Approval(w).InvalidationReason, Is.EqualTo("SCHEDULING_SOURCE_CHANGED"));
+    }
+
+    private static Task<CommandOutcome<AssessmentDto>> AssessAsync(TestWorld w, ReadinessDto approval)
+    {
+        return w.Assessments.AssessAsync(
+            new(w.School, w.Enrollment, w.FinalDefinition, 8, w.Clock.Now, approval.DecisionId),
+            Guid.NewGuid(),
+            w.Instructor,
+            default
         );
     }
 

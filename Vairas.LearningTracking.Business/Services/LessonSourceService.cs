@@ -172,24 +172,41 @@ public sealed class LessonSourceService(
         auditTrail.Record(source.SchoolId, actor, "SourceReconciled", source.LessonId, source: source.Id);
     }
 
-    private async Task MarkUnavailable(Guid school, Guid lesson, LearningActor actor, CancellationToken ct)
+    /// <summary>
+    /// A source that cannot be read stops being credited, so an approval based on it cannot be used. Only a lesson that
+    /// Scheduling no longer has withdraws the approval; after an outage the retained source is confirmed again.
+    /// </summary>
+    private async Task MarkUnavailable(
+        Guid school,
+        Guid lesson,
+        bool missing,
+        LearningActor actor,
+        CancellationToken ct
+    )
     {
         await using var transaction = await unitOfWork.BeginTransactionAsync(school, true, ct);
         var state = await sourceRepository.FindStateAsync(lesson, ct);
-        if (state is null || state.Freshness == Freshness.Unavailable)
+        if (
+            state is null
+            || state.Freshness == Freshness.Unavailable && (!missing || state.Reason == SourceChangeReasons.Missing)
+        )
         {
             return;
         }
 
-        state.MarkUnavailable(SourceChangeReasons.Unavailable);
+        state.MarkUnavailable(missing ? SourceChangeReasons.Missing : SourceChangeReasons.Unavailable);
         var previous = await sourceRepository.FindSnapshotAsync(state.CurrentSnapshotId, ct).RequiredAsync();
-        await readinessWithdrawal.RecordChangeAsync(
-            school,
-            await SourceEnrollments(previous, ct),
-            actor,
-            SourceChangeReasons.Unavailable,
-            ct
-        );
+        if (missing)
+        {
+            await readinessWithdrawal.RecordChangeAsync(
+                school,
+                await SourceEnrollments(previous, ct),
+                actor,
+                SourceChangeReasons.Unavailable,
+                ct
+            );
+        }
+
         auditTrail.Record(school, actor, "SourceUnavailable", lesson, source: previous.Id);
         await transaction.CommitAsync(ct);
     }
@@ -221,7 +238,7 @@ public sealed class LessonSourceService(
                 throw new NotFoundException(FailureReasons.NotFound);
             }
 
-            await MarkUnavailable(school, lesson, actor, ct);
+            await MarkUnavailable(school, lesson, e is NotFoundException, actor, ct);
             throw new ServiceUnavailableException(FailureReasons.SourceUnavailable);
         }
         return await ReconcileAsync(school, lesson, incoming, actor, ct);

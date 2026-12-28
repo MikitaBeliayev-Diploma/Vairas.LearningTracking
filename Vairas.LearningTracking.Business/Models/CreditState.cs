@@ -9,5 +9,6 @@ public sealed record CreditState(
     ResultCredit[] Results,
     int TheoryMinutes,
     int PracticalMinutes,
-    bool SourcesVerified
+    bool SourcesVerified,
+    bool PolicyApplicable
 );
