@@ -48,13 +48,19 @@ public sealed class TrainingEvidenceRepository(LearningDbContext db) : ITraining
         return db.OfSchool<DocumentReleaseDecision>().SingleOrDefaultAsync(x => x.Id == operationId, ct);
     }
 
-    public Task<bool> IsPublicationAcceptedAsync(Guid snapshotId, CancellationToken ct)
+    public async Task<bool> IsPublicationAcceptedAsync(Guid snapshotId, CancellationToken ct)
     {
-        return db.OfSchool<DocumentReleaseDecision>()
-            .AnyAsync(
-                x => x.SnapshotId == snapshotId && x.Purpose == DocumentPurposes.Publication && x.Status == "Accepted",
-                ct
-            );
+        // The latest word counts: a publication that was withdrawn afterwards no longer stands.
+        var latest = await db.OfSchool<DocumentReleaseDecision>()
+            .Where(x =>
+                x.SnapshotId == snapshotId
+                && x.Status == "Accepted"
+                && (x.Purpose == DocumentPurposes.Publication || x.Purpose == DocumentPurposes.Withdrawal)
+            )
+            .OrderByDescending(x => x.DecidedAt)
+            .Select(x => x.Purpose)
+            .FirstOrDefaultAsync(ct);
+        return latest == DocumentPurposes.Publication;
     }
 
     public void Add(TrainingEvidenceSnapshot snapshot)

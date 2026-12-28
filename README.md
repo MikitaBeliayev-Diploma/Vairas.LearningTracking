@@ -21,7 +21,9 @@ up, by the reconciliation (`Reconciliation:Enabled`), which visits every enrollm
 
 The same holds for Scheduling. While a lesson cannot be read, it is not credited and the approval cannot be used: a
 final assessment is neither planned nor recorded. When Scheduling answers again and the lesson is unchanged, the
-approval is usable as before; a lesson that changed or that Scheduling no longer has withdraws it.
+approval is usable as before; a lesson that changed or that Scheduling no longer has withdraws it. For as long as
+the lessons cannot be verified, readiness is shown with the status `ReevaluationRequired` instead of `Approved`; the
+decision itself is still named and is not marked as invalidated.
 
 ## Reporting declarations
 
@@ -29,7 +31,11 @@ An administrator can declare a completion report as reported only when Learning 
 the same evidence snapshot and the evidence is still current. Document Management asks for that decision only after an
 administrator reviewed the document. Otherwise the answer is 422 `PUBLISHED_COMPLETION_REPORT_REQUIRED`. Decisions
 made before migration `ReleaseDecisionSubject` do not name their snapshot, so a report published earlier has to be
-generated, reviewed and published again. Learning Tracking is not told when a published document is withdrawn.
+generated, reviewed and published again.
+
+When an administrator withdraws a published document, Document Management tells Learning Tracking with a decision of
+purpose `Withdrawal`. It is recorded as told, without a look at the evidence. The latest accepted publication or
+withdrawal of a snapshot counts, so a withdrawn report cannot be declared until the same evidence is published again.
 
 ## Projects
 

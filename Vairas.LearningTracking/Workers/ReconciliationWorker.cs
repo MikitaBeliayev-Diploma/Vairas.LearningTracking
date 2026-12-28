@@ -1,8 +1,8 @@
 namespace Vairas.LearningTracking.Workers;
 
 /// <summary>
-/// Compares what the service retains with its owners again and again: the lesson sources verified longest ago, and
-/// every enrollment in turn. An event that was lost is caught up with here.
+/// Compares what the service retains with its owners again and again: every lesson source and every enrollment in
+/// turn. An event that was lost is caught up with here.
 /// </summary>
 public sealed class ReconciliationWorker(
     IServiceScopeFactory scopes,
@@ -15,6 +15,7 @@ public sealed class ReconciliationWorker(
     private const int LongestIntervalSeconds = 3600;
     private static readonly TimeSpan PauseAfterFailure = TimeSpan.FromSeconds(10);
     private static readonly EnrollmentReference Beginning = new(Guid.Empty, Guid.Empty);
+    private static readonly LessonSourceReference FirstSource = new(Guid.Empty, Guid.Empty);
 
     private readonly ReconciliationOptions options = optionsSettings.Value;
 
@@ -26,11 +27,12 @@ public sealed class ReconciliationWorker(
         }
 
         var last = Beginning;
+        var lastSource = FirstSource;
         while (!ct.IsCancellationRequested)
         {
             try
             {
-                last = await ReconcileBatchAsync(last, ct);
+                (last, lastSource) = await ReconcileBatchAsync(last, lastSource, ct);
                 await Task.Delay(
                     TimeSpan.FromSeconds(
                         Math.Clamp(options.IntervalSeconds, ShortestIntervalSeconds, LongestIntervalSeconds)
@@ -50,8 +52,14 @@ public sealed class ReconciliationWorker(
         }
     }
 
-    /// <summary>Returns the enrollment to continue after; the beginning again once the last enrollment was reached.</summary>
-    private async Task<EnrollmentReference> ReconcileBatchAsync(EnrollmentReference last, CancellationToken ct)
+    /// <summary>
+    /// Returns the enrollment and the lesson source to continue after; the beginning again once the last one was reached.
+    /// </summary>
+    private async Task<(EnrollmentReference, LessonSourceReference)> ReconcileBatchAsync(
+        EnrollmentReference last,
+        LessonSourceReference lastSource,
+        CancellationToken ct
+    )
     {
         var take = Math.Clamp(options.BatchSize, 1, LargestBatch);
         LessonSourceReference[] sources;
@@ -59,7 +67,7 @@ public sealed class ReconciliationWorker(
         using (var scope = scopes.CreateScope())
         {
             var queue = scope.ServiceProvider.GetRequiredService<IReconciliationQueueRepository>();
-            sources = await queue.ListLessonSourcesAsync(take, ct);
+            sources = await queue.ListLessonSourcesAfterAsync(lastSource, take, ct);
             enrollments = await queue.ListEnrollmentsAfterAsync(last, take, ct);
         }
 
@@ -95,6 +103,6 @@ public sealed class ReconciliationWorker(
             last = enrollment;
         }
 
-        return enrollments.Length == 0 ? Beginning : last;
+        return (enrollments.Length == 0 ? Beginning : last, sources.Length == 0 ? FirstSource : sources[^1]);
     }
 }

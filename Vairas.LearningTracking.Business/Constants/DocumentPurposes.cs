@@ -8,4 +8,7 @@ public static class DocumentPurposes
 
     /// <summary>Asked when a published version is selected or downloaded.</summary>
     public const string CurrentUse = "CurrentUse";
+
+    /// <summary>Told when an administrator withdraws a published version; it is recorded, not judged.</summary>
+    public const string Withdrawal = "Withdrawal";
 }
