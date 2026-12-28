@@ -188,6 +188,90 @@ public sealed class BusinessTests
     }
 
     [Test]
+    public async Task A_record_only_the_learner_confirmed_counts_nothing_and_awaits_the_instructor()
+    {
+        // AC-076.
+        var w = new TestWorld();
+        await w.Published();
+        var record = await w.Practical();
+        var answered = await Confirm(w, record, w.Learner);
+        Assert.That(answered.Status, Is.EqualTo("Pending"));
+        Assert.That(answered.Responses.Select(x => x.Role), Is.EqualTo(new[] { ResponseRole.Student }));
+        Assert.That(
+            (await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Learner, default)).PracticalMinutes,
+            Is.Zero
+        );
+        Assert.That((await w.Evidence.ConfirmedAsync(w.School, w.Enrollment, default)).Records, Is.Empty);
+
+        await Confirm(w, answered, w.Instructor);
+        Assert.That(
+            (await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Learner, default)).PracticalMinutes,
+            Is.EqualTo(60)
+        );
+    }
+
+    [Test]
+    public async Task A_correction_of_a_confirmed_record_removes_its_hours_until_both_confirm_the_new_version()
+    {
+        // AC-078.
+        var w = new TestWorld();
+        await w.Published();
+        var confirmed = await w.Practical(true);
+        async Task<int> Minutes() =>
+            (await w.Readiness.ProgressAsync(w.School, w.Enrollment, w.Learner, default)).PracticalMinutes;
+        Assert.That(await Minutes(), Is.EqualTo(60));
+
+        var corrected = (
+            await w.PracticalJournal.PracticalAsync(
+                confirmed.RecordId,
+                confirmed.Facts with
+                {
+                    ExpectedRevision = confirmed.Revision,
+                    CorrectionReason = "Correct distance",
+                    DistanceKm = 13,
+                },
+                Guid.NewGuid(),
+                w.Instructor,
+                default
+            )
+        ).Value;
+        Assert.That((corrected.FactVersion, corrected.Status), Is.EqualTo((2, "Pending")));
+        Assert.That(corrected.Responses, Is.Empty);
+        Assert.That(await Minutes(), Is.Zero);
+        var answered = await Confirm(w, corrected, w.Instructor);
+        Assert.That(await Minutes(), Is.Zero, "the learner confirmed only the version before the correction");
+        await Confirm(w, answered, w.Learner);
+        Assert.That(await Minutes(), Is.EqualTo(60));
+
+        var versions = w.Memory.Rows.OfType<PracticalRecordVersion>().OrderBy(x => x.Version).ToArray();
+        Assert.That(
+            versions.Select(x => (x.Version, x.DistanceKm, x.CorrectionReason)),
+            Is.EqualTo(new (int, decimal?, string?)[] { (1, 12, null), (2, 13, "Correct distance") })
+        );
+        Assert.That(
+            versions.Select(v => w.Memory.Rows.OfType<PracticalRecordResponse>().Count(x => x.RecordVersionId == v.Id)),
+            Is.EqualTo(new[] { 2, 2 }),
+            "the confirmations of both versions are kept"
+        );
+    }
+
+    private static async Task<PracticalRecordDto> Confirm(TestWorld w, PracticalRecordDto record, LearningActor actor)
+    {
+        return (
+            await w.PracticalConfirmations.RespondAsync(
+                w.School,
+                record.RecordId,
+                record.Revision,
+                ResponseKind.Confirm,
+                null,
+                Guid.NewGuid(),
+                actor,
+                default
+            )
+        ).Value;
+    }
+
+    [Test]
     public async Task Administrator_cannot_sign_and_dispute_permanently_closes_version()
     {
         var w = new TestWorld();
@@ -1049,6 +1133,41 @@ public sealed class BusinessTests
             default
         );
         Assert.That(result.Allowed, Is.True);
+    }
+
+    [TestCase("draft")]
+    [TestCase("retired")]
+    [TestCase("not yet effective")]
+    [TestCase("expired")]
+    public async Task A_programme_version_that_is_not_available_is_not_applicable(string state)
+    {
+        // AC-005: School refuses the association on this answer.
+        var w = new TestWorld();
+        await w.Published();
+        w.AssociationAvailable = false;
+        var version = w.Memory.Rows.OfType<TrainingProgramVersion>().Single(x => x.Id == w.ProgramVersion);
+        var today = DateOnly.FromDateTime(w.Clock.Now.UtcDateTime);
+        switch (state)
+        {
+            case "draft":
+                version.Status = ProgramStatus.Draft;
+                break;
+            case "retired":
+                version.Status = ProgramStatus.Retired;
+                break;
+            case "not yet effective":
+                version.EffectiveFrom = today.AddDays(2);
+                break;
+            default:
+                version.EffectiveTo = today.AddDays(-2);
+                break;
+        }
+
+        var result = await w.PlanningEvidence.ApplicabilityAsync(
+            new(w.School, w.Enrollment, w.Group, w.ProgramVersion),
+            default
+        );
+        Assert.That(result.Allowed, Is.False);
     }
 
     [Test]
