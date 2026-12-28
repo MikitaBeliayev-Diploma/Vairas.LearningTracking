@@ -710,6 +710,13 @@ public sealed class TestDatabase
                     Of<DocumentReleaseDecision>().SingleOrDefault(x => x.Id == operationId)
             );
         trainingEvidenceRepository
+            .Setup(x => x.IsPublicationAcceptedAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+                (Guid snapshotId, CancellationToken _) =>
+                    Of<DocumentReleaseDecision>()
+                        .Any(x => x is { Purpose: "Publication", Status: "Accepted" } && x.SnapshotId == snapshotId)
+            );
+        trainingEvidenceRepository
             .Setup(x => x.Add(It.IsAny<TrainingEvidenceSnapshot>()))
             .Callback((TrainingEvidenceSnapshot row) => Add(row));
         trainingEvidenceRepository

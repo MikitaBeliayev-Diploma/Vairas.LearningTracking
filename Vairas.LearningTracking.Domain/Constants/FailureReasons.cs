@@ -265,6 +265,10 @@ public static class FailureReasons
         "CURRENT_READY_COMPLETION_REPORT_REQUIRED",
         "The declaration needs the current completion report of this enrollment, and the report must be ready."
     );
+    public static readonly FailureReason PublishedCompletionReportRequired = new(
+        "PUBLISHED_COMPLETION_REPORT_REQUIRED",
+        "The declaration needs a completion report that an administrator reviewed and published as ready."
+    );
     public static readonly FailureReason CategoryMismatch = new(
         "CATEGORY_MISMATCH",
         "A selected learner or group is of another licence category than the programme."

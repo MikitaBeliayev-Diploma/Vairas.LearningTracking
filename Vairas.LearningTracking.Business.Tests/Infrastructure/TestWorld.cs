@@ -680,6 +680,26 @@ public sealed class TestWorld
         );
     }
 
+    /// <summary>What Document Management asks for when a completion report is published, or used once it is.</summary>
+    public async Task<DocumentReleaseDto> DecideReport(TrainingEvidenceDto report, string purpose = "Publication")
+    {
+        return await DocumentReleases.DecideDocumentAsync(
+            Guid.NewGuid(),
+            new(
+                School,
+                Enrollment,
+                report.SnapshotId,
+                report.DependencyRevision,
+                Guid.NewGuid(),
+                AdminUser,
+                "CompletionReport",
+                new string('a', 64),
+                purpose
+            ),
+            default
+        );
+    }
+
     public async Task<ReadinessDto> Approved()
     {
         var evaluation = (

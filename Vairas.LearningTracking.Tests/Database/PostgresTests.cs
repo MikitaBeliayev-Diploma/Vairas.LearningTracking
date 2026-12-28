@@ -176,11 +176,65 @@ public sealed class PostgresTests
     }
 
     [Test]
+    public async Task Declaration_finds_the_accepted_publication_of_its_own_snapshot_only()
+    {
+        // AC-080 on the real schema: the reference to the snapshot, the purposes and the lookup of the publication.
+        var w = World();
+        await w.Published();
+        await w.Practical(true);
+        await w.Theory(true);
+        var approval = await w.Approved();
+        w.Clock.Now = w.Clock.Now.AddSeconds(1);
+        await w.Assessments.AssessAsync(
+            new(w.School, w.Enrollment, w.FinalDefinition, 8, w.Clock.Now, approval.DecisionId),
+            Guid.NewGuid(),
+            w.Instructor,
+            default
+        );
+        async Task<TrainingEvidenceDto> Report() =>
+            (
+                await w.Evidence.PrepareEvidenceAsync(
+                    w.School,
+                    w.Enrollment,
+                    new(EvidenceKind.CompletionReport),
+                    Guid.NewGuid(),
+                    w.Admin,
+                    default
+                )
+            ).Value;
+        async Task<string> Declare(Guid snapshot)
+        {
+            try
+            {
+                await w.Evidence.DeclareAsync(
+                    w.School,
+                    w.Enrollment,
+                    new(snapshot, "Reported manually"),
+                    Guid.NewGuid(),
+                    w.Admin,
+                    default
+                );
+                return "declared";
+            }
+            catch (UnprocessableEntityException e)
+            {
+                return e.Reason.Code;
+            }
+        }
+        var published = await Report();
+        var unpublished = await Report();
+        Assert.That((await w.DecideReport(published)).Status, Is.EqualTo("Accepted"));
+        Assert.That((await w.DecideReport(unpublished, "CurrentUse")).Status, Is.EqualTo("Accepted"));
+        Assert.That(await Declare(unpublished.SnapshotId), Is.EqualTo("PUBLISHED_COMPLETION_REPORT_REQUIRED"));
+        Assert.That(await Declare(published.SnapshotId), Is.EqualTo("declared"));
+    }
+
+    [Test]
     public async Task Canonical_schema_migrates_and_runtime_has_no_unscoped_access()
     {
         await using var db = pg.OwnerDb();
         await db.Database.MigrateAsync();
-        Assert.That((await db.Database.GetAppliedMigrationsAsync()).Count(), Is.EqualTo(6));
+        Assert.That((await db.Database.GetAppliedMigrationsAsync()).Count(), Is.EqualTo(7));
         Assert.That(await PostgresFixture.Scalar(pg.Runtime, "SELECT count(*) FROM training_program"), Is.EqualTo(0L));
         Assert.ThrowsAsync<PostgresException>(async () =>
             await PostgresFixture.Sql(pg.Runtime, "CREATE TABLE forbidden(id integer)")

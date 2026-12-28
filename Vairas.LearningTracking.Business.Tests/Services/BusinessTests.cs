@@ -840,6 +840,7 @@ public sealed class BusinessTests
         );
         var completion = await w.Evidence.CompletionAsync(w.School, w.Enrollment, default);
         Assert.That(completion.SnapshotId, Is.EqualTo(prepared.SnapshotId));
+        await w.DecideReport(prepared);
         var declaration = await w.Evidence.DeclareAsync(
             w.School,
             w.Enrollment,
@@ -879,6 +880,17 @@ public sealed class BusinessTests
         ).Value;
         var operation = Guid.NewGuid();
         var request = new DeclareReportingCommand(prepared.SnapshotId, "Administrator reports manual handoff");
+        // AC-080: neither a ready snapshot nor the use of a document stands for the review before a publication.
+        await w.DecideReport(prepared, "CurrentUse");
+        var unpublished = Expect.ThrowsBusinessAsync(async () =>
+            await w.Evidence.DeclareAsync(w.School, w.Enrollment, request, Guid.NewGuid(), w.Admin, default)
+        );
+        Assert.That(
+            (unpublished.HttpStatus(), unpublished.Reason.Code),
+            Is.EqualTo((422, "PUBLISHED_COMPLETION_REPORT_REQUIRED"))
+        );
+        Assert.That(w.Memory.Rows.OfType<ReportingDeclaration>(), Is.Empty);
+        await w.DecideReport(prepared);
         var first = await w.Evidence.DeclareAsync(w.School, w.Enrollment, request, operation, w.Admin, default);
         var replay = await w.Evidence.DeclareAsync(w.School, w.Enrollment, request, operation, w.Admin, default);
         var listed = await w.Evidence.DeclarationsAsync(w.School, w.Enrollment, w.Admin, default);

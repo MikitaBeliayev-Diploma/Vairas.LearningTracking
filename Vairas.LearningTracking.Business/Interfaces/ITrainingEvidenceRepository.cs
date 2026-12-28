@@ -15,6 +15,12 @@ public interface ITrainingEvidenceRepository
         CancellationToken ct
     );
     Task<DocumentReleaseDecision?> FindReleaseDecisionAsync(Guid operationId, CancellationToken ct);
+
+    /// <summary>
+    /// Whether a document rendered from the snapshot was accepted for publication. Document Management asks for that
+    /// only after an administrator reviewed the document.
+    /// </summary>
+    Task<bool> IsPublicationAcceptedAsync(Guid snapshotId, CancellationToken ct);
     void Add(TrainingEvidenceSnapshot snapshot);
     void Add(TrainingEvidenceItem item);
     void Add(TrainingEvidenceCheck check);

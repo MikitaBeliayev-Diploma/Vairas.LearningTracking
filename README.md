@@ -23,6 +23,14 @@ The same holds for Scheduling. While a lesson cannot be read, it is not credited
 final assessment is neither planned nor recorded. When Scheduling answers again and the lesson is unchanged, the
 approval is usable as before; a lesson that changed or that Scheduling no longer has withdraws it.
 
+## Reporting declarations
+
+An administrator can declare a completion report as reported only when Learning Tracking accepted its publication for
+the same evidence snapshot and the evidence is still current. Document Management asks for that decision only after an
+administrator reviewed the document. Otherwise the answer is 422 `PUBLISHED_COMPLETION_REPORT_REQUIRED`. Decisions
+made before migration `ReleaseDecisionSubject` do not name their snapshot, so a report published earlier has to be
+generated, reviewed and published again. Learning Tracking is not told when a published document is withdrawn.
+
 ## Projects
 
 | Project | Responsibility |
