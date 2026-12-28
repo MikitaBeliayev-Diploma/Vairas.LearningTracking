@@ -15,6 +15,10 @@ read and one approver check per such enrollment), so missed revisions and redeli
 the broker, School changes are noticed when a command touches the enrollment and when evidence or readiness is
 evaluated.
 
+Only an answer of School withdraws an approval. While School is unavailable the approval stands, a command that needs
+the check answers 503 and writes nothing, and the check is repeated: by the redelivered event and, when that is given
+up, by the reconciliation (`Reconciliation:Enabled`), which visits every enrollment in turn.
+
 ## Projects
 
 | Project | Responsibility |

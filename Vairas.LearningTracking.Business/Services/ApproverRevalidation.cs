@@ -45,9 +45,10 @@ public sealed class ApproverRevalidation(
                     authorized = false;
                 }
             }
-            catch (VairasBaseException e)
-                when (e is ForbiddenException or NotFoundException or ServiceUnavailableException)
+            catch (VairasBaseException e) when (e is ForbiddenException or NotFoundException)
             {
+                // Only School's answer withdraws an approval. When School is unavailable the exception reaches the
+                // caller: nothing is written, and the event or the reconciliation repeats the check.
                 authorized = false;
             }
         }
