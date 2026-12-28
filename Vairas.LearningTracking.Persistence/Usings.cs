@@ -7,6 +7,7 @@ global using Microsoft.EntityFrameworkCore.Metadata.Builders;
 global using Microsoft.EntityFrameworkCore.Storage;
 global using Microsoft.Extensions.DependencyInjection;
 global using Npgsql;
+global using Vairas.LearningTracking.Business.Constants;
 global using Vairas.LearningTracking.Business.Interfaces;
 global using Vairas.LearningTracking.Business.Models;
 global using Vairas.LearningTracking.Domain.Constants;

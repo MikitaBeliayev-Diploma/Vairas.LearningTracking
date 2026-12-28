@@ -169,6 +169,12 @@ public sealed class TrainingEvidenceService(
                     throw new UnprocessableEntityException(FailureReasons.CurrentReadyCompletionReportRequired);
                 }
 
+                // AC-080: only a report an administrator reviewed can be declared as reported.
+                if (!await evidenceRepository.IsPublicationAcceptedAsync(snapshot.Id, ct))
+                {
+                    throw new UnprocessableEntityException(FailureReasons.PublishedCompletionReportRequired);
+                }
+
                 var declaration = new ReportingDeclaration
                 {
                     Id = Guid.NewGuid(),

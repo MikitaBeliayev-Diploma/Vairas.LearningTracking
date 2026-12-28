@@ -22,7 +22,7 @@ public sealed class DocumentReleaseService(
         InputRules.RequireId(command.DocumentVersionId);
         InputRules.RequireId(command.SnapshotId);
         if (
-            command.Purpose is not ("Publication" or "CurrentUse")
+            command.Purpose is not (DocumentPurposes.Publication or DocumentPurposes.CurrentUse)
             || command.Kind is not ("PracticalJournal" or "CompletionReport")
             || command.ArtifactDigest.Length != 64
             || command.ArtifactDigest.Any(c => !Uri.IsHexDigit(c))
@@ -36,7 +36,7 @@ public sealed class DocumentReleaseService(
             command.EnrollmentId,
             command.ActorUserId,
             ct,
-            command.Purpose == "Publication",
+            command.Purpose == DocumentPurposes.Publication,
             command.TeacherId
         );
         await lessonSources.RefreshAsync(
@@ -84,6 +84,8 @@ public sealed class DocumentReleaseService(
             SchoolId = command.SchoolId,
             EnrollmentId = command.EnrollmentId,
             ActorId = command.ActorUserId,
+            SnapshotId = snapshot.Id,
+            Purpose = command.Purpose,
             Fingerprint = fingerprint,
             Status = accepted ? "Accepted" : "Rejected",
             EvaluatedRevision = training.DependencyRevision,
